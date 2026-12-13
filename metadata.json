@@ -1,0 +1,6 @@
+{
+  "name": "Oakridge Academy Operations",
+  "description": "School administration dashboard for student records, faculty schedules, attendance tracking, and academic analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
