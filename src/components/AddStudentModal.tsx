@@ -185,16 +185,19 @@ export function AddStudentModal({
     >
       <div
         onClick={onClose}
-        className="fixed inset-0 bg-black/80 backdrop-blur-sm animate-fade-in motion-reduce:animate-none"
+        className="fixed inset-0 bg-black/75 backdrop-blur-sm animate-fade-in motion-reduce:animate-none"
       />
 
-      <div className="relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-700 bg-[#0d1322] p-5 shadow-2xl animate-fade-in-up opacity-0 sm:p-6 motion-reduce:animate-none motion-reduce:opacity-100">
-        <div className="flex items-start justify-between gap-4 border-b border-slate-800/80 pb-4">
+      <div className="theme-surface-card relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl p-5 shadow-2xl animate-fade-in-up opacity-0 sm:p-6 motion-reduce:animate-none motion-reduce:opacity-100">
+        <div className="flex items-start justify-between gap-4 border-b border-[var(--theme-border)] pb-4">
           <div>
-            <h2 id="add-student-title" className="font-display text-lg font-semibold text-white">
+            <h2
+              id="add-student-title"
+              className="font-display text-lg font-semibold text-[var(--theme-text)]"
+            >
               Enroll New Student
             </h2>
-            <p className="mt-0.5 text-xs text-slate-400">
+            <p className="mt-0.5 text-xs text-[var(--theme-text-subtle)]">
               Create an academic record and assign guardian contact details
             </p>
           </div>
@@ -203,7 +206,7 @@ export function AddStudentModal({
             type="button"
             onClick={onClose}
             aria-label="Close enrollment modal"
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-800 bg-white/5 text-slate-400 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 motion-reduce:transition-none"
+            className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface-alt)] text-[var(--theme-text-subtle)] transition-colors hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -211,7 +214,10 @@ export function AddStudentModal({
 
         <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-4">
           <div>
-            <label htmlFor="student-name" className="block text-xs font-medium text-slate-300">
+            <label
+              htmlFor="student-name"
+              className="block text-xs font-medium text-[var(--theme-text-muted)]"
+            >
               Student Full Name
             </label>
             <input
@@ -227,10 +233,10 @@ export function AddStudentModal({
                 }
               }}
               placeholder="e.g. Jordan Mercer"
-              className="mt-1.5 h-11 w-full rounded-xl border border-slate-800 bg-[#070b14] px-3.5 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400/60 focus:outline-none focus:ring-2 focus:ring-cyan-400/25 aria-[invalid=true]:border-rose-500/70"
+              className="theme-input mt-1.5 h-11 w-full rounded-xl px-3.5 text-sm aria-[invalid=true]:border-rose-500/70"
             />
             {errors.name ? (
-              <p id="student-name-error" className="mt-1 text-xs text-rose-400">
+              <p id="student-name-error" className="mt-1 text-xs text-rose-600 dark:text-rose-400">
                 {errors.name}
               </p>
             ) : null}
@@ -238,7 +244,10 @@ export function AddStudentModal({
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="student-grade" className="block text-xs font-medium text-slate-300">
+              <label
+                htmlFor="student-grade"
+                className="block text-xs font-medium text-[var(--theme-text-muted)]"
+              >
                 Grade Level (6–12)
               </label>
               <input
@@ -255,17 +264,20 @@ export function AddStudentModal({
                     setErrors((prev) => ({ ...prev, grade: undefined }));
                   }
                 }}
-                className="mt-1.5 h-11 w-full rounded-xl border border-slate-800 bg-[#070b14] px-3.5 font-mono text-sm text-white tabular-nums focus:border-cyan-400/60 focus:outline-none focus:ring-2 focus:ring-cyan-400/25 aria-[invalid=true]:border-rose-500/70"
+                className="theme-input mt-1.5 h-11 w-full rounded-xl px-3.5 font-mono text-sm tabular-nums aria-[invalid=true]:border-rose-500/70"
               />
               {errors.grade ? (
-                <p id="student-grade-error" className="mt-1 text-xs text-rose-400">
+                <p id="student-grade-error" className="mt-1 text-xs text-rose-600 dark:text-rose-400">
                   {errors.grade}
                 </p>
               ) : null}
             </div>
 
             <div>
-              <label htmlFor="student-status" className="block text-xs font-medium text-slate-300">
+              <label
+                htmlFor="student-status"
+                className="block text-xs font-medium text-[var(--theme-text-muted)]"
+              >
                 Enrollment Status
               </label>
               <select
@@ -277,7 +289,7 @@ export function AddStudentModal({
                     setForm((prev) => ({ ...prev, status: val }));
                   }
                 }}
-                className="mt-1.5 h-11 w-full rounded-xl border border-slate-800 bg-[#070b14] px-3.5 text-sm text-white focus:border-cyan-400/60 focus:outline-none focus:ring-2 focus:ring-cyan-400/25"
+                className="theme-input mt-1.5 h-11 w-full rounded-xl px-3.5 text-sm"
               >
                 <option value="Active">Active</option>
                 <option value="Probation">Probation</option>
@@ -287,7 +299,10 @@ export function AddStudentModal({
           </div>
 
           <div>
-            <label htmlFor="guardian-name" className="block text-xs font-medium text-slate-300">
+            <label
+              htmlFor="guardian-name"
+              className="block text-xs font-medium text-[var(--theme-text-muted)]"
+            >
               Primary Guardian Name
             </label>
             <input
@@ -303,10 +318,10 @@ export function AddStudentModal({
                 }
               }}
               placeholder="e.g. Elena Mercer"
-              className="mt-1.5 h-11 w-full rounded-xl border border-slate-800 bg-[#070b14] px-3.5 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400/60 focus:outline-none focus:ring-2 focus:ring-cyan-400/25 aria-[invalid=true]:border-rose-500/70"
+              className="theme-input mt-1.5 h-11 w-full rounded-xl px-3.5 text-sm aria-[invalid=true]:border-rose-500/70"
             />
             {errors.guardianName ? (
-              <p id="guardian-name-error" className="mt-1 text-xs text-rose-400">
+              <p id="guardian-name-error" className="mt-1 text-xs text-rose-600 dark:text-rose-400">
                 {errors.guardianName}
               </p>
             ) : null}
@@ -314,7 +329,10 @@ export function AddStudentModal({
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="guardian-phone" className="block text-xs font-medium text-slate-300">
+              <label
+                htmlFor="guardian-phone"
+                className="block text-xs font-medium text-[var(--theme-text-muted)]"
+              >
                 Guardian Phone
               </label>
               <input
@@ -330,17 +348,20 @@ export function AddStudentModal({
                   }
                 }}
                 placeholder="(503) 555-0190"
-                className="mt-1.5 h-11 w-full rounded-xl border border-slate-800 bg-[#070b14] px-3.5 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400/60 focus:outline-none focus:ring-2 focus:ring-cyan-400/25 aria-[invalid=true]:border-rose-500/70"
+                className="theme-input mt-1.5 h-11 w-full rounded-xl px-3.5 text-sm aria-[invalid=true]:border-rose-500/70"
               />
               {errors.guardianPhone ? (
-                <p id="guardian-phone-error" className="mt-1 text-xs text-rose-400">
+                <p id="guardian-phone-error" className="mt-1 text-xs text-rose-600 dark:text-rose-400">
                   {errors.guardianPhone}
                 </p>
               ) : null}
             </div>
 
             <div>
-              <label htmlFor="guardian-email" className="block text-xs font-medium text-slate-300">
+              <label
+                htmlFor="guardian-email"
+                className="block text-xs font-medium text-[var(--theme-text-muted)]"
+              >
                 Guardian Email
               </label>
               <input
@@ -356,21 +377,21 @@ export function AddStudentModal({
                   }
                 }}
                 placeholder="guardian@example.org"
-                className="mt-1.5 h-11 w-full rounded-xl border border-slate-800 bg-[#070b14] px-3.5 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400/60 focus:outline-none focus:ring-2 focus:ring-cyan-400/25 aria-[invalid=true]:border-rose-500/70"
+                className="theme-input mt-1.5 h-11 w-full rounded-xl px-3.5 text-sm aria-[invalid=true]:border-rose-500/70"
               />
               {errors.guardianEmail ? (
-                <p id="guardian-email-error" className="mt-1 text-xs text-rose-400">
+                <p id="guardian-email-error" className="mt-1 text-xs text-rose-600 dark:text-rose-400">
                   {errors.guardianEmail}
                 </p>
               ) : null}
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-3 border-t border-slate-800/80 pt-4">
+          <div className="flex items-center justify-end gap-3 border-t border-[var(--theme-border)] pt-4">
             <button
               type="button"
               onClick={onClose}
-              className="min-h-[42px] rounded-xl border border-slate-800 bg-white/5 px-4 py-2 text-sm font-medium text-slate-300 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 motion-reduce:transition-none"
+              className="min-h-[42px] rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface-alt)] px-4 py-2 text-sm font-medium text-[var(--theme-text-muted)] transition-colors hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none"
             >
               Cancel
             </button>

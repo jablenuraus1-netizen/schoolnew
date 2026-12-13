@@ -56,10 +56,19 @@ import type {
   ToastTone,
   ViewKey,
 } from './types/school';
+import {
+  THEME_STORAGE_KEY,
+  applyThemeToDocument,
+  getInitialThemeId,
+  getThemeById,
+} from './data/themes';
+import type { ThemeId } from './data/themes';
 import { AddStudentModal } from './components/AddStudentModal';
+import { RightPresenceRail } from './components/RightPresenceRail';
 import { Sidebar } from './components/Sidebar';
 import type { SidebarCounts } from './components/Sidebar';
 import { StudentDrawerModal } from './components/StudentDrawerModal';
+import { ThemePickerModal } from './components/ThemePickerModal';
 import { Toast } from './components/Toast';
 import { TopBar } from './components/TopBar';
 import { AdmissionsView } from './components/views/AdmissionsView';
@@ -128,8 +137,21 @@ const VIEW_TO_COLLECTION: Partial<Record<ViewKey, ErpCollectionName>> = {
 
 export default function App() {
   const [activeView, setActiveView] = useState<ViewKey>('overview');
-  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
+  const [activeThemeId, setActiveThemeId] = useState<ThemeId>(() => getInitialThemeId());
+  const [themePickerOpen, setThemePickerOpen] = useState<boolean>(false);
+
+  const activeTheme = useMemo(() => getThemeById(activeThemeId), [activeThemeId]);
+
+  useEffect(() => {
+    applyThemeToDocument(activeTheme);
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, activeTheme.id);
+    } catch {
+      // Ignore storage quota or private browsing errors
+    }
+  }, [activeTheme]);
 
   const [authReady, setAuthReady] = useState<boolean>(false);
   const [user, setUser] = useState<User | null>(null);
@@ -580,47 +602,46 @@ export default function App() {
   };
 
   return (
-    <div className="bg-campus-canvas min-h-screen overflow-x-hidden text-slate-100">
-      <Sidebar
-        activeView={activeView}
-        onNavigate={setActiveView}
-        collapsed={sidebarCollapsed}
-        onToggleCollapse={() => setSidebarCollapsed((prev) => !prev)}
-        mobileOpen={mobileMenuOpen}
-        onCloseMobile={() => setMobileMenuOpen(false)}
-        counts={sidebarCounts}
-        userName={user?.displayName ?? null}
-        userRoleLabel={user ? user.email ?? 'Dean of Academics' : 'Dean of Academics'}
-        isSignedIn={Boolean(user)}
-        onOpenSettings={() =>
-          pushToast(
-            'Academic Term Active',
-            user
-              ? 'Fall Semester 2026 · All 25 ERP modules backed by Cloud Firestore.'
-              : 'Fall Semester 2026 · Sign in with Google to sync changes to Cloud Firestore.',
-            'info'
-          )
-        }
-        onSignOut={() => void handleSignOut()}
-      />
-
-      <div
-        className={`flex min-h-screen min-w-0 flex-col transition-[padding] duration-300 ease-out motion-reduce:transition-none ${
-          sidebarCollapsed ? 'lg:pl-20' : 'lg:pl-64'
-        }`}
-      >
-        <TopBar
+    <div className="bg-stage-canvas min-h-screen overflow-x-clip p-0 text-[var(--theme-text)] sm:p-3 lg:p-5">
+      <div className="bento-shell-frame mx-auto flex min-h-screen w-full max-w-[1440px] sm:min-h-[calc(100vh-1.5rem)] sm:rounded-[28px] lg:min-h-[calc(100vh-2.5rem)]">
+        <Sidebar
           activeView={activeView}
-          onOpenMobileMenu={() => setMobileMenuOpen(true)}
+          onNavigate={setActiveView}
+          collapsed={sidebarCollapsed}
+          onToggleCollapse={() => setSidebarCollapsed((prev) => !prev)}
+          mobileOpen={mobileMenuOpen}
+          onCloseMobile={() => setMobileMenuOpen(false)}
+          counts={sidebarCounts}
+          activeTheme={activeTheme}
+          onOpenThemes={() => setThemePickerOpen(true)}
           onOpenAddStudent={() => setIsAddStudentOpen(true)}
-          authReady={authReady}
-          userEmail={user?.email ?? null}
-          onSignIn={() => void handleSignIn()}
+          userName={user?.displayName ?? null}
+          userRoleLabel={user ? user.email ?? 'Dean of Academics' : 'Dean of Academics'}
+          isSignedIn={Boolean(user)}
+          onOpenSettings={() => setThemePickerOpen(true)}
           onSignOut={() => void handleSignOut()}
         />
 
-        <main className="mx-auto w-full min-w-0 max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
-          <div key={activeView} className="min-w-0">
+        <div className="flex min-w-0 flex-1 flex-col">
+          <TopBar
+            activeView={activeView}
+            activeTheme={activeTheme}
+            userName={user?.displayName ?? null}
+            students={students}
+            unreadCount={announcements.length}
+            onNavigate={setActiveView}
+            onSelectStudent={setSelectedStudent}
+            onOpenThemes={() => setThemePickerOpen(true)}
+            onOpenMobileMenu={() => setMobileMenuOpen(true)}
+            onOpenAddStudent={() => setIsAddStudentOpen(true)}
+            authReady={authReady}
+            userEmail={user?.email ?? null}
+            onSignIn={() => void handleSignIn()}
+            onSignOut={() => void handleSignOut()}
+          />
+
+          <main className="w-full min-w-0 flex-1 px-4 py-5 sm:px-6">
+            <div key={activeView} className="min-w-0">
             {activeView === 'overview' ? (
               <OverviewView
                 students={students}
@@ -1549,8 +1570,19 @@ export default function App() {
                 }}
               />
             ) : null}
-          </div>
-        </main>
+            </div>
+          </main>
+        </div>
+
+        <RightPresenceRail
+          faculty={faculty}
+          parents={parents}
+          activeTheme={activeTheme}
+          userName={user?.displayName ?? null}
+          isSignedIn={Boolean(user)}
+          onNavigate={setActiveView}
+          onAuthAction={() => void handleSignOut()}
+        />
       </div>
 
       <StudentDrawerModal
@@ -1571,6 +1603,21 @@ export default function App() {
             'success'
           );
         }}
+      />
+
+      <ThemePickerModal
+        open={themePickerOpen}
+        activeThemeId={activeThemeId}
+        onSelectTheme={(nextThemeId) => {
+          setActiveThemeId(nextThemeId);
+          const next = getThemeById(nextThemeId);
+          pushToast(
+            `Theme: ${next.name}`,
+            `${next.mode === 'dark' ? 'Dark' : 'Light'} palette applied (${next.primaryName} & ${next.secondaryName}).`,
+            'info'
+          );
+        }}
+        onClose={() => setThemePickerOpen(false)}
       />
 
       <Toast toasts={toasts} onDismiss={dismissToast} />

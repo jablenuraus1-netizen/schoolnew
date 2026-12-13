@@ -54,9 +54,9 @@ const EMPTY_FORM: ParentFormValues = {
 const CHANNEL_FILTERS: Array<'All' | ContactChannel> = ['All', 'Email', 'Phone', 'SMS'];
 
 const CHANNEL_BADGE: Record<ContactChannel, string> = {
-  Email: 'bg-cyan-500/15 text-cyan-300 ring-1 ring-cyan-400/30',
-  Phone: 'bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-400/30',
-  SMS: 'bg-violet-500/15 text-violet-300 ring-1 ring-violet-400/30',
+  Email: 'bg-[rgba(var(--theme-primary-rgb),0.14)] text-[var(--theme-primary-text)] ring-1 ring-[rgba(var(--theme-primary-rgb),0.32)]',
+  Phone: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-400/30',
+  SMS: 'bg-[rgba(var(--theme-secondary-rgb),0.14)] text-[var(--theme-secondary-text)] ring-1 ring-[rgba(var(--theme-secondary-rgb),0.32)]',
 };
 
 export function ParentsView({
@@ -103,11 +103,11 @@ export function ParentsView({
 
   return (
     <div className="space-y-5">
-      <section className="card-enter rounded-2xl bg-white/5 p-4 backdrop-blur ring-1 ring-white/10 sm:p-5 motion-reduce:animate-none">
+      <section className="card-enter rounded-2xl theme-glass-panel p-4 sm:p-5 motion-reduce:animate-none">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="relative flex-1">
             <Search
-              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--theme-text-subtle)]"
               aria-hidden="true"
             />
             <input
@@ -116,7 +116,7 @@ export function ParentsView({
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search parent name, email, or linked student..."
               aria-label="Search parent directory"
-              className="h-11 w-full rounded-xl border border-slate-800 bg-[#0d1322] pl-10 pr-4 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400/60 focus:outline-none focus:ring-2 focus:ring-cyan-400/25"
+              className="h-11 w-full rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] pl-10 pr-4 text-sm text-[var(--theme-text)] placeholder:text-[var(--theme-text-subtle)] focus:border-[var(--theme-primary)] focus:outline-none focus:ring-2 focus:ring-[rgba(var(--theme-primary-rgb),0.25)]"
             />
           </div>
 
@@ -124,7 +124,7 @@ export function ParentsView({
             <div
               role="group"
               aria-label="Filter parents by contact channel"
-              className="flex flex-wrap items-center gap-1 rounded-xl border border-slate-800 bg-[#0d1322] p-1"
+              className="flex flex-wrap items-center gap-1 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-1"
             >
               {CHANNEL_FILTERS.map((ch) => {
                 const active = channelFilter === ch;
@@ -134,10 +134,10 @@ export function ParentsView({
                     type="button"
                     onClick={() => setChannelFilter(ch)}
                     aria-pressed={active}
-                    className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 motion-reduce:transition-none ${
+                    className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none ${
                       active
-                        ? 'bg-cyan-500/20 text-cyan-200 ring-1 ring-cyan-400/40'
-                        : 'text-slate-400 hover:bg-white/5 hover:text-white'
+                        ? 'theme-segment-active'
+                        : 'text-[var(--theme-text-subtle)] hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)]'
                     }`}
                   >
                     {ch}
@@ -162,9 +162,9 @@ export function ParentsView({
       </section>
 
       {filteredParents.length === 0 ? (
-        <div className="animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100 rounded-2xl bg-white/5 p-10 text-center ring-1 ring-white/10">
-          <p className="font-display text-base font-semibold text-white">No guardian profiles found</p>
-          <p className="mt-1 text-xs text-slate-400">
+        <div className="animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100 rounded-2xl theme-glass-panel p-10 text-center">
+          <p className="font-display text-base font-semibold text-[var(--theme-text)]">No guardian profiles found</p>
+          <p className="mt-1 text-xs text-[var(--theme-text-subtle)]">
             Adjust search criteria or register a new parent linked to enrolled students.
           </p>
         </div>
@@ -174,19 +174,19 @@ export function ParentsView({
             <article
               key={parent.id}
               style={{ animationDelay: `${idx * 30}ms` }}
-              className="flex h-full flex-col justify-between rounded-xl border border-slate-800 bg-[#0d1322] p-5 transition-all duration-300 hover:-translate-y-1 hover:border-[#00f0ff]/50 hover:shadow-[0_0_20px_rgba(0,240,255,0.15)] animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+              className="flex h-full flex-col justify-between rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-5 transition-all duration-300 hover:-translate-y-1 hover:border-[rgba(var(--theme-primary-rgb),0.55)] hover:shadow-[0_10px_28px_-8px_rgba(var(--theme-primary-rgb),0.22)] animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
             >
               <div className="min-w-0">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex min-w-0 flex-1 items-center gap-2.5">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-400/30">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-400/30">
                       <UserCheck className="h-4 w-4" aria-hidden="true" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <h3 className="truncate font-display text-base font-semibold text-white">
+                      <h3 className="truncate font-display text-base font-semibold text-[var(--theme-text)]">
                         {parent.parentName}
                       </h3>
-                      <p className="truncate text-xs text-slate-400">{parent.relation}</p>
+                      <p className="truncate text-xs text-[var(--theme-text-subtle)]">{parent.relation}</p>
                     </div>
                   </div>
                   <span
@@ -196,19 +196,19 @@ export function ParentsView({
                   </span>
                 </div>
 
-                <div className="mt-4 space-y-1.5 text-xs text-slate-300">
+                <div className="mt-4 space-y-1.5 text-xs text-[var(--theme-text-muted)]">
                   <p className="flex min-w-0 items-center gap-2">
-                    <Phone className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
+                    <Phone className="h-3.5 w-3.5 shrink-0 text-[var(--theme-text-subtle)]" aria-hidden="true" />
                     <span className="truncate font-mono tabular-nums">{parent.phone}</span>
                   </p>
                   <p className="flex min-w-0 items-center gap-2">
-                    <Mail className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
-                    <span className="truncate text-cyan-200">{parent.email}</span>
+                    <Mail className="h-3.5 w-3.5 shrink-0 text-[var(--theme-text-subtle)]" aria-hidden="true" />
+                    <span className="truncate text-[var(--theme-primary-text)]">{parent.email}</span>
                   </p>
                 </div>
 
-                <div className="mt-4 border-t border-slate-800/80 pt-3">
-                  <p className="text-xs font-medium text-slate-400">Linked Students</p>
+                <div className="mt-4 border-t border-[var(--theme-border)] pt-3">
+                  <p className="text-xs font-medium text-[var(--theme-text-subtle)]">Linked Students</p>
                   <div className="mt-1.5 flex flex-wrap gap-1.5">
                     {parent.studentNames.map((stuName, sIdx) => {
                       const matched = studentDirectoryNames.has(stuName.toLowerCase());
@@ -217,8 +217,8 @@ export function ParentsView({
                           key={`${stuName}-${sIdx}`}
                           className={`inline-flex max-w-full items-center truncate rounded-md px-2 py-0.5 text-xs font-medium ${
                             matched
-                              ? 'bg-cyan-500/15 text-cyan-200 ring-1 ring-cyan-400/30'
-                              : 'bg-white/5 text-slate-300 ring-1 ring-white/10'
+                              ? 'bg-[rgba(var(--theme-primary-rgb),0.15)] text-[var(--theme-primary-text)] ring-1 ring-[rgba(var(--theme-primary-rgb),0.32)]'
+                              : 'bg-[var(--theme-surface-alt)] text-[var(--theme-text-muted)] ring-1 ring-[var(--theme-border)]'
                           }`}
                         >
                           {stuName}
@@ -229,7 +229,7 @@ export function ParentsView({
                 </div>
               </div>
 
-              <div className="mt-4 flex items-center justify-end gap-1 border-t border-slate-800/80 pt-3">
+              <div className="mt-4 flex items-center justify-end gap-1 border-t border-[var(--theme-border)] pt-3">
                 <button
                   type="button"
                   onClick={() => {
@@ -237,7 +237,7 @@ export function ParentsView({
                     setFormOpen(true);
                   }}
                   aria-label={`Edit ${parent.parentName}`}
-                  className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-white/10 hover:text-cyan-300"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--theme-text-subtle)] hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-primary-text)]"
                 >
                   <Edit2 className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -245,7 +245,7 @@ export function ParentsView({
                   type="button"
                   onClick={() => setDeletingParent(parent)}
                   aria-label={`Delete ${parent.parentName}`}
-                  className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-rose-500/15 hover:text-rose-300"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--theme-text-subtle)] hover:bg-rose-500/15 hover:text-rose-700 dark:text-rose-300"
                 >
                   <Trash2 className="h-4 w-4" aria-hidden="true" />
                 </button>

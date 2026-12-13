@@ -23,26 +23,26 @@ const VARIANT_CLASSES: Record<
 > = {
   cyan: {
     surface:
-      'bg-cyan-500/15 text-cyan-100 ring-1 ring-cyan-400/40 hover:bg-cyan-500/25 hover:ring-cyan-300/70',
-    glow: 'shadow-[0_0_20px_rgba(0,240,255,0.18)] hover:shadow-[0_0_28px_rgba(0,240,255,0.38)]',
-    ring: 'focus-visible:ring-cyan-400',
-    nodeFill: '#00f0ff',
-    stroke: '#22d3ee',
+      'bg-[rgba(var(--theme-primary-rgb),0.14)] text-[var(--theme-primary-text)] ring-1 ring-[rgba(var(--theme-primary-rgb),0.4)] hover:bg-[rgba(var(--theme-primary-rgb),0.22)] hover:ring-[rgba(var(--theme-primary-rgb),0.65)]',
+    glow: 'shadow-[0_4px_18px_rgba(var(--theme-primary-rgb),0.16)] hover:shadow-[0_6px_24px_rgba(var(--theme-primary-rgb),0.32)]',
+    ring: 'focus-visible:ring-[var(--theme-primary)]',
+    nodeFill: 'var(--theme-primary)',
+    stroke: 'var(--theme-primary)',
   },
   violet: {
     surface:
-      'bg-violet-500/15 text-violet-100 ring-1 ring-violet-400/40 hover:bg-violet-500/25 hover:ring-violet-300/70',
-    glow: 'shadow-[0_0_20px_rgba(139,92,246,0.2)] hover:shadow-[0_0_28px_rgba(139,92,246,0.4)]',
-    ring: 'focus-visible:ring-violet-400',
-    nodeFill: '#a78bfa',
-    stroke: '#8b5cf6',
+      'bg-[rgba(var(--theme-secondary-rgb),0.14)] text-[var(--theme-secondary-text)] ring-1 ring-[rgba(var(--theme-secondary-rgb),0.4)] hover:bg-[rgba(var(--theme-secondary-rgb),0.22)] hover:ring-[rgba(var(--theme-secondary-rgb),0.65)]',
+    glow: 'shadow-[0_4px_18px_rgba(var(--theme-secondary-rgb),0.16)] hover:shadow-[0_6px_24px_rgba(var(--theme-secondary-rgb),0.32)]',
+    ring: 'focus-visible:ring-[var(--theme-secondary)]',
+    nodeFill: 'var(--theme-secondary)',
+    stroke: 'var(--theme-secondary)',
   },
   emerald: {
     surface:
-      'bg-emerald-500/15 text-emerald-100 ring-1 ring-emerald-400/40 hover:bg-emerald-500/25 hover:ring-emerald-300/70',
-    glow: 'shadow-[0_0_20px_rgba(16,185,129,0.18)] hover:shadow-[0_0_28px_rgba(16,185,129,0.38)]',
-    ring: 'focus-visible:ring-emerald-400',
-    nodeFill: '#34d399',
+      'bg-emerald-500/14 text-emerald-800 ring-1 ring-emerald-600/35 hover:bg-emerald-500/22 hover:ring-emerald-600/60 dark:bg-emerald-500/15 dark:text-emerald-100 dark:ring-emerald-400/40 dark:hover:bg-emerald-500/25 dark:hover:ring-emerald-300/70',
+    glow: 'shadow-[0_4px_18px_rgba(16,185,129,0.16)] hover:shadow-[0_6px_24px_rgba(16,185,129,0.32)]',
+    ring: 'focus-visible:ring-emerald-500',
+    nodeFill: '#10b981',
     stroke: '#10b981',
   },
 };
@@ -71,7 +71,7 @@ export function NeuronButton({
       type={type}
       disabled={isDisabled}
       aria-busy={isLoading}
-      className={`group relative inline-flex items-center justify-center overflow-hidden font-medium whitespace-nowrap shrink-0 backdrop-blur-md transition-all duration-200 ease-out active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#070b14] disabled:cursor-not-allowed disabled:opacity-55 motion-reduce:transition-none motion-reduce:active:scale-100 ${palette.surface} ${palette.glow} ${palette.ring} ${SIZE_CLASSES[size]} ${className}`}
+      className={`group relative inline-flex items-center justify-center overflow-hidden font-medium whitespace-nowrap shrink-0 backdrop-blur-md transition-all duration-200 ease-out active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--theme-canvas)] disabled:cursor-not-allowed disabled:opacity-55 motion-reduce:transition-none motion-reduce:active:scale-100 ${palette.surface} ${palette.glow} ${palette.ring} ${SIZE_CLASSES[size]} ${className}`}
       {...rest}
     >
       <svg

@@ -171,17 +171,20 @@ export function EntityFormModal<TForm extends Record<string, FieldValue>>({
     >
       <div
         onClick={onClose}
-        className="fixed inset-0 bg-black/80 backdrop-blur-sm animate-fade-in motion-reduce:animate-none"
+        className="fixed inset-0 bg-black/75 backdrop-blur-sm animate-fade-in motion-reduce:animate-none"
       />
 
-      <div className="relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-700 bg-[#0d1322] p-5 shadow-2xl animate-fade-in-up opacity-0 sm:p-6 motion-reduce:animate-none motion-reduce:opacity-100">
-        <div className="flex items-start justify-between gap-4 border-b border-slate-800/80 pb-4">
+      <div className="theme-surface-card relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl p-5 shadow-2xl animate-fade-in-up opacity-0 sm:p-6 motion-reduce:animate-none motion-reduce:opacity-100">
+        <div className="flex items-start justify-between gap-4 border-b border-[var(--theme-border)] pb-4">
           <div className="min-w-0">
-            <h2 id="entity-form-title" className="font-display text-lg font-semibold text-white">
+            <h2
+              id="entity-form-title"
+              className="font-display text-lg font-semibold text-[var(--theme-text)]"
+            >
               {title}
             </h2>
             {subtitle ? (
-              <p className="mt-0.5 text-xs text-slate-400">{subtitle}</p>
+              <p className="mt-0.5 text-xs text-[var(--theme-text-subtle)]">{subtitle}</p>
             ) : null}
           </div>
 
@@ -189,7 +192,7 @@ export function EntityFormModal<TForm extends Record<string, FieldValue>>({
             type="button"
             onClick={onClose}
             aria-label="Close form modal"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-800 bg-white/5 text-slate-400 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 motion-reduce:transition-none"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface-alt)] text-[var(--theme-text-subtle)] transition-colors hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -206,7 +209,7 @@ export function EntityFormModal<TForm extends Record<string, FieldValue>>({
               <div key={field.key}>
                 <label
                   htmlFor={inputId}
-                  className="block text-xs font-medium text-slate-300"
+                  className="block text-xs font-medium text-[var(--theme-text-muted)]"
                 >
                   {field.label}
                 </label>
@@ -218,7 +221,7 @@ export function EntityFormModal<TForm extends Record<string, FieldValue>>({
                     aria-invalid={Boolean(error)}
                     aria-describedby={error ? errorId : undefined}
                     onChange={(e) => updateField(field.key, e.target.value)}
-                    className="mt-1.5 h-11 w-full rounded-xl border border-slate-800 bg-[#070b14] px-3.5 text-sm text-white focus:border-cyan-400/60 focus:outline-none focus:ring-2 focus:ring-cyan-400/25 aria-[invalid=true]:border-rose-500/70"
+                    className="theme-input mt-1.5 h-11 w-full rounded-xl px-3.5 text-sm aria-[invalid=true]:border-rose-500/70"
                   >
                     {(field.options ?? []).map((opt) => (
                       <option key={opt} value={opt}>
@@ -235,7 +238,7 @@ export function EntityFormModal<TForm extends Record<string, FieldValue>>({
                     aria-invalid={Boolean(error)}
                     aria-describedby={error ? errorId : undefined}
                     onChange={(e) => updateField(field.key, e.target.value)}
-                    className="mt-1.5 w-full rounded-xl border border-slate-800 bg-[#070b14] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400/60 focus:outline-none focus:ring-2 focus:ring-cyan-400/25 aria-[invalid=true]:border-rose-500/70"
+                    className="theme-input mt-1.5 w-full rounded-xl px-3.5 py-2.5 text-sm aria-[invalid=true]:border-rose-500/70"
                   />
                 ) : field.type === 'number' ? (
                   <input
@@ -254,7 +257,7 @@ export function EntityFormModal<TForm extends Record<string, FieldValue>>({
                         e.target.value === '' ? 0 : Number(e.target.value)
                       )
                     }
-                    className="mt-1.5 h-11 w-full rounded-xl border border-slate-800 bg-[#070b14] px-3.5 font-mono text-sm text-white tabular-nums placeholder:text-slate-500 focus:border-cyan-400/60 focus:outline-none focus:ring-2 focus:ring-cyan-400/25 aria-[invalid=true]:border-rose-500/70"
+                    className="theme-input mt-1.5 h-11 w-full rounded-xl px-3.5 font-mono text-sm tabular-nums aria-[invalid=true]:border-rose-500/70"
                   />
                 ) : field.type === 'array' ? (
                   <>
@@ -270,14 +273,14 @@ export function EntityFormModal<TForm extends Record<string, FieldValue>>({
                         setArrayDrafts((prev) => ({ ...prev, [field.key]: rawText }));
                         updateField(field.key, parseTagList(rawText));
                       }}
-                      className="mt-1.5 h-11 w-full rounded-xl border border-slate-800 bg-[#070b14] px-3.5 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400/60 focus:outline-none focus:ring-2 focus:ring-cyan-400/25 aria-[invalid=true]:border-rose-500/70"
+                      className="theme-input mt-1.5 h-11 w-full rounded-xl px-3.5 text-sm aria-[invalid=true]:border-rose-500/70"
                     />
                     {parseTagList(arrayDrafts[field.key] ?? '').length > 0 ? (
                       <div className="mt-2 flex flex-wrap gap-1.5">
                         {parseTagList(arrayDrafts[field.key] ?? '').map((tag, idx) => (
                           <span
                             key={`${tag}-${idx}`}
-                            className="inline-flex items-center rounded-md bg-cyan-500/15 px-2 py-0.5 text-xs text-cyan-200 ring-1 ring-cyan-400/30"
+                            className="theme-segment-active inline-flex items-center rounded-md px-2 py-0.5 text-xs"
                           >
                             {tag}
                           </span>
@@ -294,12 +297,12 @@ export function EntityFormModal<TForm extends Record<string, FieldValue>>({
                     aria-invalid={Boolean(error)}
                     aria-describedby={error ? errorId : undefined}
                     onChange={(e) => updateField(field.key, e.target.value)}
-                    className="mt-1.5 h-11 w-full rounded-xl border border-slate-800 bg-[#070b14] px-3.5 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400/60 focus:outline-none focus:ring-2 focus:ring-cyan-400/25 aria-[invalid=true]:border-rose-500/70"
+                    className="theme-input mt-1.5 h-11 w-full rounded-xl px-3.5 text-sm aria-[invalid=true]:border-rose-500/70"
                   />
                 )}
 
                 {error ? (
-                  <p id={errorId} className="mt-1 text-xs text-rose-400">
+                  <p id={errorId} className="mt-1 text-xs text-rose-600 dark:text-rose-400">
                     {error}
                   </p>
                 ) : null}
@@ -307,11 +310,11 @@ export function EntityFormModal<TForm extends Record<string, FieldValue>>({
             );
           })}
 
-          <div className="flex items-center justify-end gap-3 border-t border-slate-800/80 pt-4">
+          <div className="flex items-center justify-end gap-3 border-t border-[var(--theme-border)] pt-4">
             <button
               type="button"
               onClick={onClose}
-              className="min-h-[42px] rounded-xl border border-slate-800 bg-white/5 px-4 py-2 text-sm font-medium text-slate-300 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 motion-reduce:transition-none"
+              className="min-h-[42px] rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface-alt)] px-4 py-2 text-sm font-medium text-[var(--theme-text-muted)] transition-colors hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none"
             >
               Cancel
             </button>

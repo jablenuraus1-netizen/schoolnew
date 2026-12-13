@@ -119,12 +119,12 @@ function CohortTooltip({ active, payload, label }: CohortTooltipProps) {
   }
 
   return (
-    <div className="rounded-xl border border-slate-700/80 bg-[#0d1322]/95 px-3 py-2 text-xs shadow-xl backdrop-blur-xl">
-      <p className="mb-1 font-medium text-white">{String(label)}</p>
+    <div className="rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface-glass)] px-3 py-2 text-xs shadow-xl backdrop-blur-xl">
+      <p className="mb-1 font-medium text-[var(--theme-text)]">{String(label)}</p>
       {payload.map((entry, idx) => (
         <div key={`${String(entry.name)}-${idx}`} className="flex items-center justify-between gap-4">
-          <span className="text-slate-300">{String(entry.name)}</span>
-          <span className="font-mono text-white tabular-nums">{entry.value}%</span>
+          <span className="text-[var(--theme-text-muted)]">{String(entry.name)}</span>
+          <span className="font-mono text-[var(--theme-text)] tabular-nums">{entry.value}%</span>
         </div>
       ))}
     </div>
@@ -238,40 +238,40 @@ export function AttendanceView({
       <section className="grid grid-cols-1 gap-4 xl:grid-cols-12">
         <div
           style={{ animationDelay: '0ms' }}
-          className="card-enter flex flex-col justify-between rounded-2xl bg-white/5 p-5 backdrop-blur ring-1 ring-white/10 xl:col-span-5 motion-reduce:animate-none"
+          className="card-enter flex flex-col justify-between rounded-2xl theme-glass-panel p-5 xl:col-span-5 motion-reduce:animate-none"
         >
           <div>
-            <h2 className="font-display text-base font-semibold text-white">
+            <h2 className="font-display text-base font-semibold text-[var(--theme-text)]">
               Live Roll Call Summary
             </h2>
-            <p className="mt-0.5 text-xs text-slate-400">
+            <p className="mt-0.5 text-xs text-[var(--theme-text-subtle)]">
               Changes below recalculate campus averages and grade curves immediately
             </p>
 
             <div className="mt-5 grid grid-cols-3 gap-3">
-              <div className="rounded-xl bg-[#0d1322]/90 p-3.5 ring-1 ring-slate-800/80">
-                <p className="text-xs text-slate-400">Present Today</p>
-                <p className="mt-1 font-display text-xl font-semibold text-emerald-300 tabular-nums">
+              <div className="rounded-xl bg-[var(--theme-surface)] p-3.5 ring-1 ring-slate-800/80">
+                <p className="text-xs text-[var(--theme-text-subtle)]">Present Today</p>
+                <p className="mt-1 font-display text-xl font-semibold text-emerald-700 dark:text-emerald-300 tabular-nums">
                   {summary.presentCount}/{summary.total}
                 </p>
               </div>
-              <div className="rounded-xl bg-[#0d1322]/90 p-3.5 ring-1 ring-slate-800/80">
-                <p className="text-xs text-slate-400">Presence Rate</p>
-                <p className="mt-1 font-display text-xl font-semibold text-cyan-300 tabular-nums">
+              <div className="rounded-xl bg-[var(--theme-surface)] p-3.5 ring-1 ring-slate-800/80">
+                <p className="text-xs text-[var(--theme-text-subtle)]">Presence Rate</p>
+                <p className="mt-1 font-display text-xl font-semibold text-[var(--theme-primary-text)] tabular-nums">
                   {summary.livePresenceRate.toFixed(1)}%
                 </p>
               </div>
-              <div className="rounded-xl bg-[#0d1322]/90 p-3.5 ring-1 ring-slate-800/80">
-                <p className="text-xs text-slate-400">Participation</p>
-                <p className="mt-1 font-display text-xl font-semibold text-violet-300 tabular-nums">
+              <div className="rounded-xl bg-[var(--theme-surface)] p-3.5 ring-1 ring-slate-800/80">
+                <p className="text-xs text-[var(--theme-text-subtle)]">Participation</p>
+                <p className="mt-1 font-display text-xl font-semibold text-[var(--theme-secondary-text)] tabular-nums">
                   {summary.avgParticipation.toFixed(1)}%
                 </p>
               </div>
             </div>
           </div>
 
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-800/80 pt-4">
-            <span className="text-xs text-slate-400 tabular-nums">
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--theme-border)] pt-4">
+            <span className="text-xs text-[var(--theme-text-subtle)] tabular-nums">
               {summary.absentCount} absent requiring follow-up
             </span>
             <div className="flex flex-wrap items-center gap-2">
@@ -289,14 +289,14 @@ export function AttendanceView({
 
         <div
           style={{ animationDelay: '60ms' }}
-          className="card-enter rounded-2xl bg-white/5 p-5 backdrop-blur ring-1 ring-white/10 xl:col-span-7 motion-reduce:animate-none"
+          className="card-enter rounded-2xl theme-glass-panel p-5 xl:col-span-7 motion-reduce:animate-none"
         >
           <div className="mb-3 flex items-center justify-between gap-2">
             <div>
-              <h2 className="font-display text-base font-semibold text-white">
+              <h2 className="font-display text-base font-semibold text-[var(--theme-text)]">
                 Grade Cohort Live Snapshot
               </h2>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-[var(--theme-text-subtle)]">
                 Live presence vs participation score across grades 6–12
               </p>
             </div>
@@ -310,26 +310,26 @@ export function AttendanceView({
               >
                 <defs>
                   <linearGradient id="livePresenceGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#00f0ff" stopOpacity={0.35} />
-                    <stop offset="95%" stopColor="#00f0ff" stopOpacity={0.02} />
+                    <stop offset="5%" stopColor="var(--theme-primary)" stopOpacity={0.35} />
+                    <stop offset="95%" stopColor="var(--theme-primary)" stopOpacity={0.02} />
                   </linearGradient>
                   <linearGradient id="livePartGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#10b981" stopOpacity={0.3} />
-                    <stop offset="95%" stopColor="#10b981" stopOpacity={0.02} />
+                    <stop offset="5%" stopColor="var(--theme-secondary)" stopOpacity={0.3} />
+                    <stop offset="95%" stopColor="var(--theme-secondary)" stopOpacity={0.02} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid stroke="#1e293b" strokeDasharray="3 3" vertical={false} />
+                <CartesianGrid stroke="var(--theme-chart-grid)" strokeDasharray="3 3" vertical={false} />
                 <XAxis
                   dataKey="grade"
-                  stroke="#64748b"
-                  tick={{ fill: '#94a3b8', fontSize: 12 }}
+                  stroke="var(--theme-text-subtle)"
+                  tick={{ fill: 'var(--theme-text-subtle)', fontSize: 12 }}
                   tickLine={false}
                   axisLine={false}
                 />
                 <YAxis
                   domain={[0, 100]}
-                  stroke="#64748b"
-                  tick={{ fill: '#94a3b8', fontSize: 12, className: 'tabular-nums font-mono' }}
+                  stroke="var(--theme-text-subtle)"
+                  tick={{ fill: 'var(--theme-text-subtle)', fontSize: 12, className: 'tabular-nums font-mono' }}
                   tickLine={false}
                   axisLine={false}
                   tickFormatter={(val: number) => `${val}%`}
@@ -339,7 +339,7 @@ export function AttendanceView({
                   type="monotone"
                   dataKey="presentRate"
                   name="Present Today"
-                  stroke="#00f0ff"
+                  stroke="var(--theme-primary)"
                   strokeWidth={2}
                   fill="url(#livePresenceGrad)"
                 />
@@ -347,7 +347,7 @@ export function AttendanceView({
                   type="monotone"
                   dataKey="participation"
                   name="Participation"
-                  stroke="#10b981"
+                  stroke="var(--theme-secondary)"
                   strokeWidth={2}
                   fill="url(#livePartGrad)"
                 />
@@ -360,14 +360,14 @@ export function AttendanceView({
       <section
         style={{ animationDelay: '120ms' }}
         aria-label="Student Attendance Roster"
-        className="card-enter rounded-2xl bg-white/5 p-4 backdrop-blur ring-1 ring-white/10 sm:p-5 motion-reduce:animate-none"
+        className="card-enter rounded-2xl theme-glass-panel p-4 sm:p-5 motion-reduce:animate-none"
       >
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <h2 className="font-display text-base font-semibold text-white">
+            <h2 className="font-display text-base font-semibold text-[var(--theme-text)]">
               Student Check-In &amp; Participation Controls
             </h2>
-            <p className="mt-0.5 text-xs text-slate-400">
+            <p className="mt-0.5 text-xs text-[var(--theme-text-subtle)]">
               Toggle today’s check-in status or adjust classroom participation score
             </p>
           </div>
@@ -375,7 +375,7 @@ export function AttendanceView({
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <div className="relative w-full sm:w-52">
               <Search
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--theme-text-subtle)]"
                 aria-hidden="true"
               />
               <input
@@ -384,14 +384,14 @@ export function AttendanceView({
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Filter student or room..."
                 aria-label="Filter attendance roster"
-                className="h-10 w-full rounded-xl border border-slate-800 bg-[#0d1322] pl-9 pr-3 text-xs text-white placeholder:text-slate-500 focus:border-cyan-400/60 focus:outline-none focus:ring-2 focus:ring-cyan-400/25"
+                className="h-10 w-full rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] pl-9 pr-3 text-xs text-[var(--theme-text)] placeholder:text-[var(--theme-text-subtle)] focus:border-[var(--theme-primary)] focus:outline-none focus:ring-2 focus:ring-[rgba(var(--theme-primary-rgb),0.25)]"
               />
             </div>
 
             <div
               role="group"
               aria-label="Filter attendance by status"
-              className="flex flex-wrap items-center gap-1 rounded-xl border border-slate-800 bg-[#0d1322] p-1"
+              className="flex flex-wrap items-center gap-1 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-1"
             >
               {(['All', 'Present', 'Absent'] as const).map((status) => {
                 const active = presenceFilter === status;
@@ -403,8 +403,8 @@ export function AttendanceView({
                     aria-pressed={active}
                     className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
                       active
-                        ? 'bg-cyan-500/20 text-cyan-200 ring-1 ring-cyan-400/40'
-                        : 'text-slate-400 hover:bg-white/5 hover:text-white'
+                        ? 'theme-segment-active'
+                        : 'text-[var(--theme-text-subtle)] hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)]'
                     }`}
                   >
                     {status}
@@ -415,9 +415,9 @@ export function AttendanceView({
           </div>
         </div>
 
-        <div className="mt-4 hidden md:block overflow-x-auto rounded-xl border border-slate-800 bg-[#0d1322]">
-          <table className="w-full text-left text-sm text-slate-300">
-            <thead className="border-b border-slate-800 bg-white/5 text-xs uppercase tracking-wider text-slate-400">
+        <div className="mt-4 hidden md:block overflow-x-auto rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)]">
+          <table className="w-full text-left text-sm text-[var(--theme-text-muted)]">
+            <thead className="border-b border-[var(--theme-border)] bg-[var(--theme-surface-alt)] text-xs uppercase tracking-wider text-[var(--theme-text-subtle)]">
               <tr>
                 <th scope="col" className="px-5 py-3.5">Student</th>
                 <th scope="col" className="px-4 py-3.5">Grade &amp; Room</th>
@@ -431,10 +431,10 @@ export function AttendanceView({
                 <tr
                   key={student.id}
                   style={{ animationDelay: `${index * 30}ms` }}
-                  className="group border-b border-slate-800/50 transition-colors duration-200 hover:bg-white/5 animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100 motion-reduce:transition-none"
+                  className="group border-b border-[var(--theme-border)] transition-colors duration-200 hover:bg-[var(--theme-surface-hover)] animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100 motion-reduce:transition-none"
                 >
-                  <td className="px-5 py-3.5 font-medium text-white">{student.name}</td>
-                  <td className="px-4 py-3.5 font-mono text-xs text-slate-400 tabular-nums">
+                  <td className="px-5 py-3.5 font-medium text-[var(--theme-text)]">{student.name}</td>
+                  <td className="px-4 py-3.5 font-mono text-xs text-[var(--theme-text-subtle)] tabular-nums">
                     Grade {student.grade} · {student.homeroom}
                   </td>
                   <td className="px-4 py-3.5">
@@ -442,10 +442,10 @@ export function AttendanceView({
                       type="button"
                       onClick={() => onTogglePresent(student.id)}
                       aria-pressed={student.presentToday}
-                      className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 motion-reduce:transition-none ${
+                      className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none ${
                         student.presentToday
-                          ? 'bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/35 hover:bg-emerald-500/25'
-                          : 'bg-rose-500/15 text-rose-300 ring-1 ring-rose-500/35 hover:bg-rose-500/25'
+                          ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-600/30 dark:ring-emerald-500/35 hover:bg-emerald-500/25'
+                          : 'bg-rose-500/15 text-rose-700 dark:text-rose-300 ring-1 ring-rose-600/30 dark:ring-rose-500/35 hover:bg-rose-500/25'
                       }`}
                     >
                       {student.presentToday ? 'Present' : 'Absent'}
@@ -462,7 +462,7 @@ export function AttendanceView({
                             Math.max(0, student.participationScore - 5)
                           )
                         }
-                        className="flex h-7 w-7 items-center justify-center rounded-lg border border-slate-800 bg-[#070b14] text-slate-300 hover:bg-white/10 hover:text-white"
+                        className="flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--theme-border)] bg-[var(--theme-surface-alt)] text-[var(--theme-text-muted)] hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)]"
                       >
                         <Minus className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
@@ -475,7 +475,7 @@ export function AttendanceView({
                         onChange={(e) =>
                           onUpdateParticipation(student.id, Number(e.target.value))
                         }
-                        className="h-1.5 w-28 cursor-pointer appearance-none rounded-lg bg-slate-800 accent-cyan-400"
+                        className="h-1.5 w-28 cursor-pointer appearance-none rounded-lg bg-[var(--theme-chart-grid)] accent-[var(--theme-primary)]"
                       />
                       <button
                         type="button"
@@ -486,11 +486,11 @@ export function AttendanceView({
                             Math.min(100, student.participationScore + 5)
                           )
                         }
-                        className="flex h-7 w-7 items-center justify-center rounded-lg border border-slate-800 bg-[#070b14] text-slate-300 hover:bg-white/10 hover:text-white"
+                        className="flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--theme-border)] bg-[var(--theme-surface-alt)] text-[var(--theme-text-muted)] hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)]"
                       >
                         <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
-                      <span className="w-11 text-right font-mono text-xs font-semibold text-cyan-200 tabular-nums">
+                      <span className="w-11 text-right font-mono text-xs font-semibold text-[var(--theme-primary-text)] tabular-nums">
                         {student.participationScore}%
                       </span>
                     </div>
@@ -501,7 +501,7 @@ export function AttendanceView({
                         type="button"
                         onClick={() => setEditingStudent(student)}
                         aria-label={`Edit attendance for ${student.name}`}
-                        className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-white/10 hover:text-cyan-300"
+                        className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--theme-text-subtle)] hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-primary-text)]"
                       >
                         <Edit2 className="h-4 w-4" aria-hidden="true" />
                       </button>
@@ -509,7 +509,7 @@ export function AttendanceView({
                         type="button"
                         onClick={() => setDeletingStudent(student)}
                         aria-label={`Remove ${student.name} from roll call`}
-                        className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-rose-500/15 hover:text-rose-300"
+                        className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--theme-text-subtle)] hover:bg-rose-500/15 hover:text-rose-700 dark:text-rose-300"
                       >
                         <Trash2 className="h-4 w-4" aria-hidden="true" />
                       </button>
@@ -526,14 +526,14 @@ export function AttendanceView({
             <div
               key={student.id}
               style={{ animationDelay: `${index * 30}ms` }}
-              className="flex flex-col gap-2 rounded-xl border border-slate-800 bg-[#0d1322] p-4 shadow-lg animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100"
+              className="flex flex-col gap-2 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-4 shadow-lg animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100"
             >
               <div className="flex items-start justify-between gap-2 pb-1">
                 <div className="min-w-0">
-                  <p className="truncate font-display text-sm font-semibold text-white">
+                  <p className="truncate font-display text-sm font-semibold text-[var(--theme-text)]">
                     {student.name}
                   </p>
-                  <p className="truncate font-mono text-xs text-slate-400 tabular-nums">
+                  <p className="truncate font-mono text-xs text-[var(--theme-text-subtle)] tabular-nums">
                     Grade {student.grade} · {student.homeroom}
                   </p>
                 </div>
@@ -543,8 +543,8 @@ export function AttendanceView({
                   aria-pressed={student.presentToday}
                   className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
                     student.presentToday
-                      ? 'bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/35'
-                      : 'bg-rose-500/15 text-rose-300 ring-1 ring-rose-500/35'
+                      ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-600/30 dark:ring-emerald-500/35'
+                      : 'bg-rose-500/15 text-rose-700 dark:text-rose-300 ring-1 ring-rose-600/30 dark:ring-rose-500/35'
                   }`}
                 >
                   {student.presentToday ? 'Present' : 'Absent'}
@@ -552,8 +552,8 @@ export function AttendanceView({
               </div>
 
               <div className="flex items-center justify-between gap-3 text-sm">
-                <span className="shrink-0 text-slate-400">Participation</span>
-                <span className="font-mono font-medium text-cyan-200 tabular-nums">
+                <span className="shrink-0 text-[var(--theme-text-subtle)]">Participation</span>
+                <span className="font-mono font-medium text-[var(--theme-primary-text)] tabular-nums">
                   {student.participationScore}%
                 </span>
               </div>
@@ -568,7 +568,7 @@ export function AttendanceView({
                       Math.max(0, student.participationScore - 5)
                     )
                   }
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-800 bg-[#070b14] text-slate-300"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--theme-border)] bg-[var(--theme-surface-alt)] text-[var(--theme-text-muted)]"
                 >
                   <Minus className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
@@ -581,7 +581,7 @@ export function AttendanceView({
                   onChange={(e) =>
                     onUpdateParticipation(student.id, Number(e.target.value))
                   }
-                  className="h-1.5 min-w-0 flex-1 cursor-pointer appearance-none rounded-lg bg-slate-800 accent-cyan-400"
+                  className="h-1.5 min-w-0 flex-1 cursor-pointer appearance-none rounded-lg bg-[var(--theme-chart-grid)] accent-[var(--theme-primary)]"
                 />
                 <button
                   type="button"
@@ -592,18 +592,18 @@ export function AttendanceView({
                       Math.min(100, student.participationScore + 5)
                     )
                   }
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-800 bg-[#070b14] text-slate-300"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--theme-border)] bg-[var(--theme-surface-alt)] text-[var(--theme-text-muted)]"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
               </div>
 
-              <div className="mt-2 flex items-center justify-end gap-2 border-t border-slate-800 pt-3">
+              <div className="mt-2 flex items-center justify-end gap-2 border-t border-[var(--theme-border)] pt-3">
                 <button
                   type="button"
                   onClick={() => setEditingStudent(student)}
                   aria-label={`Edit attendance for ${student.name}`}
-                  className="inline-flex items-center gap-1 rounded-lg bg-cyan-500/15 px-2.5 py-1.5 text-xs font-medium text-cyan-200 ring-1 ring-cyan-400/30 hover:bg-cyan-500/25"
+                  className="inline-flex items-center gap-1 rounded-lg bg-cyan-500/15 px-2.5 py-1.5 text-xs font-medium text-[var(--theme-primary-text)] ring-1 ring-cyan-400/30 hover:bg-[rgba(var(--theme-primary-rgb),0.24)]"
                 >
                   <Edit2 className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Edit</span>
@@ -612,7 +612,7 @@ export function AttendanceView({
                   type="button"
                   onClick={() => setDeletingStudent(student)}
                   aria-label={`Remove ${student.name} from roll call`}
-                  className="inline-flex items-center gap-1 rounded-lg bg-rose-500/15 px-2.5 py-1.5 text-xs font-medium text-rose-300 ring-1 ring-rose-500/30 hover:bg-rose-500/25"
+                  className="inline-flex items-center gap-1 rounded-lg bg-rose-500/15 px-2.5 py-1.5 text-xs font-medium text-rose-700 dark:text-rose-300 ring-1 ring-rose-600/25 dark:ring-rose-500/30 hover:bg-rose-500/25"
                 >
                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Delete</span>

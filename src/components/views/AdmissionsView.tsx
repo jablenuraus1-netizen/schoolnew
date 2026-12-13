@@ -47,10 +47,10 @@ const EMPTY_FORM: AdmissionFormValues = {
 };
 
 const STATUS_BADGE: Record<AdmissionStatus, string> = {
-  Applied: 'bg-cyan-500/15 text-cyan-300 ring-1 ring-cyan-400/30',
-  Waitlisted: 'bg-amber-500/15 text-amber-300 ring-1 ring-amber-500/30',
-  Enrolled: 'bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/30',
-  Rejected: 'bg-rose-500/15 text-rose-300 ring-1 ring-rose-500/30',
+  Applied: 'bg-[rgba(var(--theme-primary-rgb),0.14)] text-[var(--theme-primary-text)] ring-1 ring-[rgba(var(--theme-primary-rgb),0.32)]',
+  Waitlisted: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 ring-1 ring-amber-600/25 dark:ring-amber-500/30',
+  Enrolled: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-600/25 dark:ring-emerald-500/30',
+  Rejected: 'bg-rose-500/15 text-rose-700 dark:text-rose-300 ring-1 ring-rose-600/25 dark:ring-rose-500/30',
 };
 
 function toGradeBand(num: number): GradeBand {
@@ -104,11 +104,11 @@ export function AdmissionsView({
 
   return (
     <div className="space-y-5">
-      <section className="card-enter rounded-2xl bg-white/5 p-4 backdrop-blur ring-1 ring-white/10 sm:p-5 motion-reduce:animate-none">
+      <section className="card-enter rounded-2xl theme-glass-panel p-4 sm:p-5 motion-reduce:animate-none">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="relative flex-1">
             <Search
-              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--theme-text-subtle)]"
               aria-hidden="true"
             />
             <input
@@ -117,7 +117,7 @@ export function AdmissionsView({
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search applicant or guardian name..."
               aria-label="Search admissions applications"
-              className="h-11 w-full rounded-xl border border-slate-800 bg-[#0d1322] pl-10 pr-4 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400/60 focus:outline-none focus:ring-2 focus:ring-cyan-400/25"
+              className="h-11 w-full rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] pl-10 pr-4 text-sm text-[var(--theme-text)] placeholder:text-[var(--theme-text-subtle)] focus:border-[var(--theme-primary)] focus:outline-none focus:ring-2 focus:ring-[rgba(var(--theme-primary-rgb),0.25)]"
             />
           </div>
 
@@ -125,7 +125,7 @@ export function AdmissionsView({
             <div
               role="group"
               aria-label="Filter applications by status"
-              className="flex flex-wrap items-center gap-1 rounded-xl border border-slate-800 bg-[#0d1322] p-1"
+              className="flex flex-wrap items-center gap-1 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-1"
             >
               {(['All', 'Applied', 'Waitlisted', 'Enrolled', 'Rejected'] as const).map(
                 (status) => {
@@ -136,10 +136,10 @@ export function AdmissionsView({
                       type="button"
                       onClick={() => setStatusFilter(status)}
                       aria-pressed={active}
-                      className={`whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 motion-reduce:transition-none ${
+                      className={`whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none ${
                         active
-                          ? 'bg-cyan-500/20 text-cyan-200 ring-1 ring-cyan-400/40'
-                          : 'text-slate-400 hover:bg-white/5 hover:text-white'
+                          ? 'theme-segment-active'
+                          : 'text-[var(--theme-text-subtle)] hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)]'
                       }`}
                     >
                       {status}
@@ -165,17 +165,17 @@ export function AdmissionsView({
       </section>
 
       {filteredApps.length === 0 ? (
-        <div className="animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100 rounded-2xl bg-white/5 p-10 text-center ring-1 ring-white/10">
-          <p className="font-display text-base font-semibold text-white">No applications found</p>
-          <p className="mt-1 text-xs text-slate-400">
+        <div className="animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100 rounded-2xl theme-glass-panel p-10 text-center">
+          <p className="font-display text-base font-semibold text-[var(--theme-text)]">No applications found</p>
+          <p className="mt-1 text-xs text-[var(--theme-text-subtle)]">
             Adjust the status filter or add a new prospective student application.
           </p>
         </div>
       ) : (
         <>
-          <div className="hidden md:block overflow-x-auto rounded-xl border border-slate-800 bg-[#0d1322]">
-            <table className="w-full text-left text-sm text-slate-300">
-              <thead className="border-b border-slate-800 bg-white/5 text-xs uppercase tracking-wider text-slate-400">
+          <div className="hidden md:block overflow-x-auto rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)]">
+            <table className="w-full text-left text-sm text-[var(--theme-text-muted)]">
+              <thead className="border-b border-[var(--theme-border)] bg-[var(--theme-surface-alt)] text-xs uppercase tracking-wider text-[var(--theme-text-subtle)]">
                 <tr>
                   <th scope="col" className="px-5 py-3.5">Applicant</th>
                   <th scope="col" className="px-4 py-3.5">Grade Applied</th>
@@ -190,14 +190,14 @@ export function AdmissionsView({
                   <tr
                     key={app.id}
                     style={{ animationDelay: `${index * 30}ms` }}
-                    className="group border-b border-slate-800/50 transition-colors duration-200 hover:bg-white/5 animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100 motion-reduce:transition-none"
+                    className="group border-b border-[var(--theme-border)] transition-colors duration-200 hover:bg-[var(--theme-surface-hover)] animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100 motion-reduce:transition-none"
                   >
-                    <td className="px-5 py-3.5 font-medium text-white">{app.applicantName}</td>
-                    <td className="px-4 py-3.5 text-slate-300 tabular-nums">
+                    <td className="px-5 py-3.5 font-medium text-[var(--theme-text)]">{app.applicantName}</td>
+                    <td className="px-4 py-3.5 text-[var(--theme-text-muted)] tabular-nums">
                       Grade {app.gradeApplied}
                     </td>
-                    <td className="px-4 py-3.5 text-slate-300">{app.guardianName}</td>
-                    <td className="px-4 py-3.5 font-mono text-xs text-slate-300 tabular-nums">
+                    <td className="px-4 py-3.5 text-[var(--theme-text-muted)]">{app.guardianName}</td>
+                    <td className="px-4 py-3.5 font-mono text-xs text-[var(--theme-text-muted)] tabular-nums">
                       {app.appliedDate}
                     </td>
                     <td className="px-4 py-3.5 text-right">
@@ -216,7 +216,7 @@ export function AdmissionsView({
                             setFormOpen(true);
                           }}
                           aria-label={`Edit ${app.applicantName}`}
-                          className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-white/10 hover:text-cyan-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+                          className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--theme-text-subtle)] transition-colors hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-primary-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)]"
                         >
                           <Edit2 className="h-4 w-4" aria-hidden="true" />
                         </button>
@@ -224,7 +224,7 @@ export function AdmissionsView({
                           type="button"
                           onClick={() => setDeletingApp(app)}
                           aria-label={`Delete ${app.applicantName}`}
-                          className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-rose-500/15 hover:text-rose-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
+                          className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--theme-text-subtle)] transition-colors hover:bg-rose-500/15 hover:text-rose-700 dark:text-rose-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
                         >
                           <Trash2 className="h-4 w-4" aria-hidden="true" />
                         </button>
@@ -241,18 +241,18 @@ export function AdmissionsView({
               <div
                 key={app.id}
                 style={{ animationDelay: `${index * 30}ms` }}
-                className="flex flex-col gap-2 rounded-xl border border-slate-800 bg-[#0d1322] p-4 shadow-lg animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100"
+                className="flex flex-col gap-2 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-4 shadow-lg animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100"
               >
                 <div className="flex items-start justify-between gap-2 pb-1">
                   <div className="flex min-w-0 items-center gap-2.5">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-cyan-500/15 text-cyan-300 ring-1 ring-cyan-400/30">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[rgba(var(--theme-primary-rgb),0.14)] text-[var(--theme-primary-text)] ring-1 ring-[rgba(var(--theme-primary-rgb),0.32)]">
                       <UserPlus className="h-4 w-4" aria-hidden="true" />
                     </div>
                     <div className="min-w-0">
-                      <p className="truncate font-display text-sm font-semibold text-white">
+                      <p className="truncate font-display text-sm font-semibold text-[var(--theme-text)]">
                         {app.applicantName}
                       </p>
-                      <p className="text-xs text-slate-400 tabular-nums">
+                      <p className="text-xs text-[var(--theme-text-subtle)] tabular-nums">
                         Grade {app.gradeApplied} Applicant
                       </p>
                     </div>
@@ -265,20 +265,20 @@ export function AdmissionsView({
                 </div>
 
                 <div className="flex items-center justify-between gap-3 text-sm">
-                  <span className="shrink-0 text-slate-400">Guardian</span>
-                  <span className="min-w-0 truncate font-medium text-white">
+                  <span className="shrink-0 text-[var(--theme-text-subtle)]">Guardian</span>
+                  <span className="min-w-0 truncate font-medium text-[var(--theme-text)]">
                     {app.guardianName}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-3 text-sm">
-                  <span className="shrink-0 text-slate-400">Applied Date</span>
-                  <span className="inline-flex items-center gap-1 font-mono text-xs font-medium text-cyan-200 tabular-nums">
-                    <Calendar className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                  <span className="shrink-0 text-[var(--theme-text-subtle)]">Applied Date</span>
+                  <span className="inline-flex items-center gap-1 font-mono text-xs font-medium text-[var(--theme-primary-text)] tabular-nums">
+                    <Calendar className="h-3.5 w-3.5 text-[var(--theme-text-subtle)]" aria-hidden="true" />
                     <span>{app.appliedDate}</span>
                   </span>
                 </div>
 
-                <div className="mt-2 flex items-center justify-end gap-2 border-t border-slate-800 pt-3">
+                <div className="mt-2 flex items-center justify-end gap-2 border-t border-[var(--theme-border)] pt-3">
                   <button
                     type="button"
                     onClick={() => {
@@ -286,7 +286,7 @@ export function AdmissionsView({
                       setFormOpen(true);
                     }}
                     aria-label={`Edit ${app.applicantName}`}
-                    className="inline-flex items-center gap-1 rounded-lg bg-cyan-500/15 px-2.5 py-1.5 text-xs font-medium text-cyan-200 ring-1 ring-cyan-400/30 hover:bg-cyan-500/25"
+                    className="inline-flex items-center gap-1 rounded-lg bg-[rgba(var(--theme-primary-rgb),0.15)] px-2.5 py-1.5 text-xs font-medium text-[var(--theme-primary-text)] ring-1 ring-[rgba(var(--theme-primary-rgb),0.32)] hover:bg-[rgba(var(--theme-primary-rgb),0.24)]"
                   >
                     <Edit2 className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Edit</span>
@@ -295,7 +295,7 @@ export function AdmissionsView({
                     type="button"
                     onClick={() => setDeletingApp(app)}
                     aria-label={`Delete ${app.applicantName}`}
-                    className="inline-flex items-center gap-1 rounded-lg bg-rose-500/15 px-2.5 py-1.5 text-xs font-medium text-rose-300 ring-1 ring-rose-500/30 hover:bg-rose-500/25"
+                    className="inline-flex items-center gap-1 rounded-lg bg-rose-500/15 px-2.5 py-1.5 text-xs font-medium text-rose-700 dark:text-rose-300 ring-1 ring-rose-600/25 dark:ring-rose-500/30 hover:bg-rose-500/25"
                   >
                     <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Delete</span>

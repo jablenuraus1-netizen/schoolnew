@@ -1,13 +1,39 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 @config "../tailwind.config.js";
+
+:root {
+  --theme-stage: #efc7c7;
+  --theme-canvas: #240d12;
+  --theme-surface: #311219;
+  --theme-surface-alt: #1f0a0f;
+  --theme-surface-glass: rgba(42, 15, 21, 0.84);
+  --theme-surface-hover: rgba(255, 214, 214, 0.07);
+  --theme-border: rgba(255, 210, 210, 0.11);
+  --theme-border-strong: rgba(255, 210, 210, 0.22);
+  --theme-text: #fff5f5;
+  --theme-text-muted: #e9ced2;
+  --theme-text-subtle: #b88f95;
+  --theme-primary: #dc5648;
+  --theme-primary-rgb: 220, 86, 72;
+  --theme-primary-text: #ffb4aa;
+  --theme-on-primary: #ffffff;
+  --theme-secondary: #f0a854;
+  --theme-secondary-rgb: 240, 168, 84;
+  --theme-secondary-text: #fde0a6;
+  --theme-tertiary: #45b8b0;
+  --theme-grid-dot: rgba(255, 196, 196, 0.08);
+  --theme-chart-grid: #471c26;
+}
 
 @layer base {
   html,
   body {
-    background-color: #070b14;
-    color: #f1f5f9;
+    background-color: var(--theme-stage);
+    color: var(--theme-text);
     font-family: "DM Sans", system-ui, sans-serif;
-    overflow-x: hidden;
+    overflow-x: clip;
+    transition: background-color 220ms ease, color 220ms ease;
   }
 
   h1,
@@ -18,13 +44,89 @@
   }
 }
 
-.bg-campus-canvas {
-  background-color: #070b14;
+.bg-stage-canvas {
+  background-color: var(--theme-stage);
   background-image:
-    radial-gradient(circle at 18% 12%, rgba(0, 240, 255, 0.08), transparent 36%),
-    radial-gradient(circle at 82% 18%, rgba(139, 92, 246, 0.09), transparent 38%),
-    radial-gradient(rgba(148, 163, 184, 0.12) 1px, transparent 1px);
+    radial-gradient(circle at 14% 14%, rgba(var(--theme-primary-rgb), 0.16), transparent 42%),
+    radial-gradient(circle at 88% 82%, rgba(var(--theme-secondary-rgb), 0.16), transparent 45%);
+}
+
+.bento-shell-frame {
+  background-color: var(--theme-canvas);
+  border: 1px solid var(--theme-border-strong);
+  box-shadow:
+    0 32px 72px -18px rgba(0, 0, 0, 0.42),
+    0 0 48px -18px rgba(var(--theme-primary-rgb), 0.2);
+}
+
+.bg-campus-canvas {
+  background-color: var(--theme-canvas);
+  background-image:
+    radial-gradient(circle at 18% 12%, rgba(var(--theme-primary-rgb), 0.09), transparent 38%),
+    radial-gradient(circle at 82% 18%, rgba(var(--theme-secondary-rgb), 0.09), transparent 40%),
+    radial-gradient(var(--theme-grid-dot) 1px, transparent 1px);
   background-size: 100% 100%, 100% 100%, 28px 28px;
+}
+
+.theme-glass-panel {
+  background-color: var(--theme-surface-glass);
+  border: 1px solid var(--theme-border);
+  backdrop-filter: blur(18px);
+}
+
+.theme-surface-card {
+  background-color: var(--theme-surface);
+  border: 1px solid var(--theme-border);
+}
+
+.theme-input {
+  background-color: var(--theme-surface-alt);
+  border: 1px solid var(--theme-border);
+  color: var(--theme-text);
+}
+
+.theme-input::placeholder {
+  color: var(--theme-text-subtle);
+}
+
+.theme-input:focus {
+  border-color: rgba(var(--theme-primary-rgb), 0.65);
+  box-shadow: 0 0 0 3px rgba(var(--theme-primary-rgb), 0.18);
+  outline: none;
+}
+
+.theme-floating-rail {
+  background-color: var(--theme-surface-glass);
+  border: 1px solid var(--theme-border-strong);
+  box-shadow:
+    0 24px 52px -18px rgba(0, 0, 0, 0.34),
+    0 0 42px -14px rgba(var(--theme-primary-rgb), 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(24px);
+}
+
+.theme-glass-pill-active {
+  background: linear-gradient(
+    135deg,
+    rgba(var(--theme-primary-rgb), 0.24),
+    rgba(var(--theme-secondary-rgb), 0.14)
+  );
+  border: 1px solid rgba(var(--theme-primary-rgb), 0.44);
+  box-shadow:
+    0 8px 24px -8px rgba(var(--theme-primary-rgb), 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.theme-segment-active {
+  background-color: rgba(var(--theme-primary-rgb), 0.18);
+  color: var(--theme-primary-text);
+  box-shadow: 0 0 0 1px rgba(var(--theme-primary-rgb), 0.38);
+}
+
+.theme-secondary-active {
+  background-color: rgba(var(--theme-secondary-rgb), 0.16);
+  color: var(--theme-secondary-text);
+  box-shadow: 0 0 0 1px rgba(var(--theme-secondary-rgb), 0.38);
 }
 
 .card-enter {
@@ -32,6 +134,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html,
+  body {
+    transition: none;
+  }
+
   .card-enter,
   .animate-fade-in-up,
   .animate-fade-in,

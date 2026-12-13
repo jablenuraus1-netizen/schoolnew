@@ -44,9 +44,9 @@ const STATUS_OPTIONS: StatusFilter[] = ['All', 'Active', 'Probation', 'Graduated
 const GRADE_OPTIONS: GradeBand[] = [6, 7, 8, 9, 10, 11, 12];
 
 const STATUS_BADGE: Record<StudentStatus, string> = {
-  Active: 'bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/30',
-  Probation: 'bg-rose-500/15 text-rose-300 ring-1 ring-rose-500/30',
-  Graduated: 'bg-violet-500/15 text-violet-300 ring-1 ring-violet-500/30',
+  Active: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-600/25 dark:ring-emerald-500/30',
+  Probation: 'bg-rose-500/15 text-rose-700 dark:text-rose-300 ring-1 ring-rose-600/25 dark:ring-rose-500/30',
+  Graduated: 'bg-[rgba(var(--theme-secondary-rgb),0.14)] text-[var(--theme-secondary-text)] ring-1 ring-[rgba(var(--theme-secondary-rgb),0.32)]',
 };
 
 function toGradeBand(num: number): GradeBand {
@@ -141,13 +141,13 @@ export function StudentsView({
     <div className="space-y-5">
       <section
         style={{ animationDelay: '0ms' }}
-        className="card-enter rounded-2xl bg-white/5 p-4 backdrop-blur ring-1 ring-white/10 sm:p-5 motion-reduce:animate-none"
+        className="card-enter rounded-2xl theme-glass-panel p-4 sm:p-5 motion-reduce:animate-none"
       >
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:items-center">
             <div className="relative flex-1">
               <Search
-                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--theme-text-subtle)]"
                 aria-hidden="true"
               />
               <input
@@ -156,7 +156,7 @@ export function StudentsView({
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search student, ID, homeroom, or guardian..."
                 aria-label="Search students"
-                className="h-11 w-full rounded-xl border border-slate-800 bg-[#0d1322] pl-10 pr-4 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400/60 focus:outline-none focus:ring-2 focus:ring-cyan-400/25"
+                className="h-11 w-full rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] pl-10 pr-4 text-sm text-[var(--theme-text)] placeholder:text-[var(--theme-text-subtle)] focus:border-[var(--theme-primary)] focus:outline-none focus:ring-2 focus:ring-[rgba(var(--theme-primary-rgb),0.25)]"
               />
             </div>
 
@@ -168,7 +168,7 @@ export function StudentsView({
                 id="grade-filter-select"
                 value={gradeFilter === 'All' ? 'All' : String(gradeFilter)}
                 onChange={(e) => handleGradeChange(e.target.value)}
-                className="h-11 w-full rounded-xl border border-slate-800 bg-[#0d1322] px-3.5 text-sm text-slate-200 focus:border-cyan-400/60 focus:outline-none focus:ring-2 focus:ring-cyan-400/25 sm:w-40"
+                className="h-11 w-full rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] px-3.5 text-sm text-[var(--theme-text-muted)] focus:border-[var(--theme-primary)] focus:outline-none focus:ring-2 focus:ring-[rgba(var(--theme-primary-rgb),0.25)] sm:w-40"
               >
                 <option value="All">All Grades</option>
                 {GRADE_OPTIONS.map((grade) => (
@@ -184,7 +184,7 @@ export function StudentsView({
             <div
               role="group"
               aria-label="Filter by student status"
-              className="flex flex-wrap items-center gap-1 rounded-xl border border-slate-800 bg-[#0d1322] p-1"
+              className="flex flex-wrap items-center gap-1 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-1"
             >
               {STATUS_OPTIONS.map((status) => {
                 const active = statusFilter === status;
@@ -194,10 +194,10 @@ export function StudentsView({
                     type="button"
                     onClick={() => setStatusFilter(status)}
                     aria-pressed={active}
-                    className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 motion-reduce:transition-none ${
+                    className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none ${
                       active
-                        ? 'bg-cyan-500/20 text-cyan-200 ring-1 ring-cyan-400/40'
-                        : 'text-slate-400 hover:bg-white/5 hover:text-white'
+                        ? 'theme-segment-active'
+                        : 'text-[var(--theme-text-subtle)] hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)]'
                     }`}
                   >
                     {status}
@@ -213,7 +213,7 @@ export function StudentsView({
           </div>
         </div>
 
-        <div className="mt-3 flex items-center justify-between text-xs text-slate-400">
+        <div className="mt-3 flex items-center justify-between text-xs text-[var(--theme-text-subtle)]">
           <span className="tabular-nums">
             Showing {filteredStudents.length} of {students.length} students
           </span>
@@ -221,7 +221,7 @@ export function StudentsView({
             <button
               type="button"
               onClick={handleResetFilters}
-              className="font-medium text-cyan-300 hover:text-cyan-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+              className="font-medium text-[var(--theme-primary-text)] hover:text-[var(--theme-primary-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)]"
             >
               Reset filters
             </button>
@@ -232,27 +232,27 @@ export function StudentsView({
       {filteredStudents.length === 0 ? (
         <div
           style={{ animationDelay: '60ms' }}
-          className="card-enter flex flex-col items-center justify-center rounded-2xl bg-white/5 px-6 py-12 text-center ring-1 ring-white/10 motion-reduce:animate-none"
+          className="card-enter flex flex-col items-center justify-center rounded-2xl theme-glass-panel px-6 py-12 text-center motion-reduce:animate-none"
         >
-          <p className="font-display text-base font-semibold text-white">
+          <p className="font-display text-base font-semibold text-[var(--theme-text)]">
             No matching student records
           </p>
-          <p className="mt-1 max-w-sm text-xs text-slate-400">
+          <p className="mt-1 max-w-sm text-xs text-[var(--theme-text-subtle)]">
             Adjust the search term, grade band, or enrollment status filter to view student records.
           </p>
           <button
             type="button"
             onClick={handleResetFilters}
-            className="mt-4 rounded-xl bg-white/10 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 motion-reduce:transition-none"
+            className="mt-4 rounded-xl bg-[var(--theme-surface-hover)] px-4 py-2 text-xs font-medium text-[var(--theme-text)] transition-colors hover:bg-[var(--theme-surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none"
           >
             Clear Filters
           </button>
         </div>
       ) : (
         <>
-          <div className="hidden md:block overflow-x-auto rounded-xl border border-slate-800 bg-[#0d1322]">
-            <table className="w-full text-left text-sm text-slate-300">
-              <thead className="border-b border-slate-800 bg-white/5 text-xs uppercase tracking-wider text-slate-400">
+          <div className="hidden md:block overflow-x-auto rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)]">
+            <table className="w-full text-left text-sm text-[var(--theme-text-muted)]">
+              <thead className="border-b border-[var(--theme-border)] bg-[var(--theme-surface-alt)] text-xs uppercase tracking-wider text-[var(--theme-text-subtle)]">
                 <tr>
                   <th scope="col" className="px-5 py-3.5">Student</th>
                   <th scope="col" className="px-4 py-3.5">Grade</th>
@@ -270,23 +270,23 @@ export function StudentsView({
                     key={student.id}
                     onClick={() => onSelectStudent(student)}
                     style={{ animationDelay: `${index * 30}ms` }}
-                    className="group cursor-pointer border-b border-slate-800/50 transition-colors duration-200 hover:bg-white/5 animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100 motion-reduce:transition-none"
+                    className="group cursor-pointer border-b border-[var(--theme-border)] transition-colors duration-200 hover:bg-[var(--theme-surface-hover)] animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100 motion-reduce:transition-none"
                   >
                     <td className="px-5 py-3.5">
-                      <p className="font-medium text-white">{student.name}</p>
-                      <p className="font-mono text-xs text-slate-400 tabular-nums">
+                      <p className="font-medium text-[var(--theme-text)]">{student.name}</p>
+                      <p className="font-mono text-xs text-[var(--theme-text-subtle)] tabular-nums">
                         {student.studentCode}
                       </p>
                     </td>
-                    <td className="px-4 py-3.5 text-slate-300 tabular-nums">
+                    <td className="px-4 py-3.5 text-[var(--theme-text-muted)] tabular-nums">
                       Grade {student.grade}
                     </td>
-                    <td className="px-4 py-3.5 text-slate-300">{student.homeroom}</td>
-                    <td className="px-4 py-3.5 text-slate-300">{student.guardianName}</td>
-                    <td className="px-4 py-3.5 text-right font-mono text-white tabular-nums">
+                    <td className="px-4 py-3.5 text-[var(--theme-text-muted)]">{student.homeroom}</td>
+                    <td className="px-4 py-3.5 text-[var(--theme-text-muted)]">{student.guardianName}</td>
+                    <td className="px-4 py-3.5 text-right font-mono text-[var(--theme-text)] tabular-nums">
                       {student.gpa.toFixed(2)}
                     </td>
-                    <td className="px-4 py-3.5 text-right font-mono text-cyan-200 tabular-nums">
+                    <td className="px-4 py-3.5 text-right font-mono text-[var(--theme-primary-text)] tabular-nums">
                       {student.attendanceRate}%
                     </td>
                     <td className="px-4 py-3.5 text-right">
@@ -305,7 +305,7 @@ export function StudentsView({
                           type="button"
                           onClick={() => setEditingStudent(student)}
                           aria-label={`Edit ${student.name}`}
-                          className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-white/10 hover:text-cyan-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 motion-reduce:transition-none"
+                          className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--theme-text-subtle)] transition-colors hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-primary-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none"
                         >
                           <Edit2 className="h-4 w-4" aria-hidden="true" />
                         </button>
@@ -313,7 +313,7 @@ export function StudentsView({
                           type="button"
                           onClick={() => setDeletingStudent(student)}
                           aria-label={`Delete ${student.name}`}
-                          className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-rose-500/15 hover:text-rose-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 motion-reduce:transition-none"
+                          className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--theme-text-subtle)] transition-colors hover:bg-rose-500/15 hover:text-rose-700 dark:text-rose-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 motion-reduce:transition-none"
                         >
                           <Trash2 className="h-4 w-4" aria-hidden="true" />
                         </button>
@@ -330,18 +330,18 @@ export function StudentsView({
               <div
                 key={student.id}
                 style={{ animationDelay: `${index * 30}ms` }}
-                className="flex flex-col gap-2 rounded-xl border border-slate-800 bg-[#0d1322] p-4 shadow-lg animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100"
+                className="flex flex-col gap-2 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-4 shadow-lg animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100"
               >
                 <div className="flex items-start justify-between gap-2 pb-1">
                   <button
                     type="button"
                     onClick={() => onSelectStudent(student)}
-                    className="min-w-0 flex-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+                    className="min-w-0 flex-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)]"
                   >
-                    <p className="truncate font-display text-sm font-semibold text-white">
+                    <p className="truncate font-display text-sm font-semibold text-[var(--theme-text)]">
                       {student.name}
                     </p>
-                    <p className="mt-0.5 font-mono text-xs text-slate-400 tabular-nums">
+                    <p className="mt-0.5 font-mono text-xs text-[var(--theme-text-subtle)] tabular-nums">
                       {student.studentCode}
                     </p>
                   </button>
@@ -353,29 +353,29 @@ export function StudentsView({
                 </div>
 
                 <div className="flex items-center justify-between gap-3 text-sm">
-                  <span className="shrink-0 text-slate-400">Grade &amp; Room</span>
-                  <span className="min-w-0 truncate font-medium text-white tabular-nums">
+                  <span className="shrink-0 text-[var(--theme-text-subtle)]">Grade &amp; Room</span>
+                  <span className="min-w-0 truncate font-medium text-[var(--theme-text)] tabular-nums">
                     Grade {student.grade} · {student.homeroom}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-3 text-sm">
-                  <span className="shrink-0 text-slate-400">Guardian</span>
-                  <span className="min-w-0 truncate font-medium text-white">
+                  <span className="shrink-0 text-[var(--theme-text-subtle)]">Guardian</span>
+                  <span className="min-w-0 truncate font-medium text-[var(--theme-text)]">
                     {student.guardianName}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-3 text-sm">
-                  <span className="shrink-0 text-slate-400">GPA &amp; Attendance</span>
-                  <span className="font-mono font-medium text-cyan-200 tabular-nums">
+                  <span className="shrink-0 text-[var(--theme-text-subtle)]">GPA &amp; Attendance</span>
+                  <span className="font-mono font-medium text-[var(--theme-primary-text)] tabular-nums">
                     {student.gpa.toFixed(2)} · {student.attendanceRate}%
                   </span>
                 </div>
 
-                <div className="mt-2 flex items-center justify-end gap-2 border-t border-slate-800 pt-3">
+                <div className="mt-2 flex items-center justify-end gap-2 border-t border-[var(--theme-border)] pt-3">
                   <button
                     type="button"
                     onClick={() => onSelectStudent(student)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-slate-800 bg-white/5 px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:bg-white/10"
+                    className="inline-flex items-center gap-1 rounded-lg border border-[var(--theme-border)] bg-[var(--theme-surface-alt)] px-2.5 py-1.5 text-xs font-medium text-[var(--theme-text-muted)] hover:bg-[var(--theme-surface-hover)]"
                   >
                     <span>Profile</span>
                     <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -384,7 +384,7 @@ export function StudentsView({
                     type="button"
                     onClick={() => setEditingStudent(student)}
                     aria-label={`Edit ${student.name}`}
-                    className="inline-flex items-center gap-1 rounded-lg bg-cyan-500/15 px-2.5 py-1.5 text-xs font-medium text-cyan-200 ring-1 ring-cyan-400/30 hover:bg-cyan-500/25"
+                    className="inline-flex items-center gap-1 rounded-lg bg-[rgba(var(--theme-primary-rgb),0.15)] px-2.5 py-1.5 text-xs font-medium text-[var(--theme-primary-text)] ring-1 ring-[rgba(var(--theme-primary-rgb),0.32)] hover:bg-[rgba(var(--theme-primary-rgb),0.24)]"
                   >
                     <Edit2 className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Edit</span>
@@ -393,7 +393,7 @@ export function StudentsView({
                     type="button"
                     onClick={() => setDeletingStudent(student)}
                     aria-label={`Delete ${student.name}`}
-                    className="inline-flex items-center gap-1 rounded-lg bg-rose-500/15 px-2.5 py-1.5 text-xs font-medium text-rose-300 ring-1 ring-rose-500/30 hover:bg-rose-500/25"
+                    className="inline-flex items-center gap-1 rounded-lg bg-rose-500/15 px-2.5 py-1.5 text-xs font-medium text-rose-700 dark:text-rose-300 ring-1 ring-rose-600/25 dark:ring-rose-500/30 hover:bg-rose-500/25"
                   >
                     <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Delete</span>

@@ -25,19 +25,25 @@ const ACCENT_MAP: Record<
   }
 > = {
   cyan: {
-    blob: 'bg-cyan-400/20',
-    iconBox: 'bg-cyan-500/15 text-cyan-300 ring-cyan-400/30',
-    hoverBorder: 'hover:ring-cyan-400/40 hover:shadow-[0_12px_32px_rgba(0,240,255,0.12)]',
+    blob: 'bg-[rgba(var(--theme-primary-rgb),0.22)]',
+    iconBox:
+      'bg-[rgba(var(--theme-primary-rgb),0.15)] text-[var(--theme-primary-text)] ring-[rgba(var(--theme-primary-rgb),0.32)]',
+    hoverBorder:
+      'hover:ring-[rgba(var(--theme-primary-rgb),0.45)] hover:shadow-[0_12px_32px_rgba(var(--theme-primary-rgb),0.14)]',
   },
   violet: {
-    blob: 'bg-violet-500/20',
-    iconBox: 'bg-violet-500/15 text-violet-300 ring-violet-400/30',
-    hoverBorder: 'hover:ring-violet-400/40 hover:shadow-[0_12px_32px_rgba(139,92,246,0.14)]',
+    blob: 'bg-[rgba(var(--theme-secondary-rgb),0.22)]',
+    iconBox:
+      'bg-[rgba(var(--theme-secondary-rgb),0.15)] text-[var(--theme-secondary-text)] ring-[rgba(var(--theme-secondary-rgb),0.32)]',
+    hoverBorder:
+      'hover:ring-[rgba(var(--theme-secondary-rgb),0.45)] hover:shadow-[0_12px_32px_rgba(var(--theme-secondary-rgb),0.14)]',
   },
   emerald: {
     blob: 'bg-emerald-500/20',
-    iconBox: 'bg-emerald-500/15 text-emerald-300 ring-emerald-400/30',
-    hoverBorder: 'hover:ring-emerald-400/40 hover:shadow-[0_12px_32px_rgba(16,185,129,0.14)]',
+    iconBox:
+      'bg-emerald-500/15 text-emerald-700 ring-emerald-600/30 dark:text-emerald-300 dark:ring-emerald-400/30',
+    hoverBorder:
+      'hover:ring-emerald-500/40 hover:shadow-[0_12px_32px_rgba(16,185,129,0.14)]',
   },
 };
 
@@ -64,7 +70,7 @@ export function MetricCard({
   return (
     <article
       style={{ animationDelay: `${index * 30}ms` }}
-      className={`animate-fade-in-up opacity-0 relative overflow-hidden rounded-2xl bg-[#0d1322] border border-slate-800 p-5 shadow-lg transition-all duration-300 hover:-translate-y-1 motion-reduce:animate-none motion-reduce:opacity-100 motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${style.hoverBorder}`}
+      className={`theme-surface-card animate-fade-in-up opacity-0 relative overflow-hidden rounded-2xl p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 motion-reduce:animate-none motion-reduce:opacity-100 motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${style.hoverBorder}`}
     >
       <div
         aria-hidden="true"
@@ -73,8 +79,8 @@ export function MetricCard({
 
       <div className="relative flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="truncate text-xs font-medium text-slate-400">{title}</p>
-          <p className="mt-2 font-display text-2xl font-semibold tracking-tight text-white tabular-nums sm:text-3xl">
+          <p className="truncate text-xs font-medium text-[var(--theme-text-subtle)]">{title}</p>
+          <p className="mt-2 font-display text-2xl font-semibold tracking-tight text-[var(--theme-text)] tabular-nums sm:text-3xl">
             {formattedValue}
             {suffix}
           </p>
@@ -91,14 +97,14 @@ export function MetricCard({
         <span
           className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-medium tabular-nums ${
             deltaPositive
-              ? 'bg-emerald-500/15 text-emerald-300'
-              : 'bg-rose-500/15 text-rose-300'
+              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+              : 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
           }`}
         >
           <span aria-hidden="true">{deltaPositive ? '▲' : '▼'}</span>
           <span>{deltaText}</span>
         </span>
-        <span className="truncate text-slate-400">{caption}</span>
+        <span className="truncate text-[var(--theme-text-subtle)]">{caption}</span>
       </div>
     </article>
   );

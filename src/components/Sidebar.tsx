@@ -23,6 +23,8 @@ import {
   Link,
   LogOut,
   Megaphone,
+  Palette,
+  Plus,
   Settings,
   ShieldAlert,
   Trophy,
@@ -32,6 +34,7 @@ import {
   X,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import type { UiTheme } from '../data/themes';
 import type { ViewKey } from '../types/school';
 
 type SidebarSection =
@@ -84,6 +87,9 @@ export interface SidebarProps {
   mobileOpen: boolean;
   onCloseMobile: () => void;
   counts: SidebarCounts;
+  activeTheme: UiTheme;
+  onOpenThemes: () => void;
+  onOpenAddStudent: () => void;
   userName?: string | null;
   userRoleLabel?: string;
   isSignedIn?: boolean;
@@ -107,6 +113,9 @@ export function Sidebar({
   mobileOpen,
   onCloseMobile,
   counts,
+  activeTheme,
+  onOpenThemes,
+  onOpenAddStudent,
   userName,
   userRoleLabel = 'Dean of Academics',
   isSignedIn = false,
@@ -312,25 +321,49 @@ export function Sidebar({
   };
 
   const renderNavContent = (isCompact: boolean, isMobileDrawer: boolean) => (
-    <div className="flex h-full min-h-0 flex-col">
+    <div className="relative flex h-full min-h-0 flex-col overflow-hidden">
       <div
-        className={`flex shrink-0 items-center border-b border-slate-800/80 px-4 py-3.5 ${
+        aria-hidden="true"
+        className="pointer-events-none absolute -left-10 -top-12 h-36 w-36 rounded-full blur-3xl opacity-30"
+        style={{ backgroundColor: activeTheme.primary }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-12 -right-10 h-36 w-36 rounded-full blur-3xl opacity-25"
+        style={{ backgroundColor: activeTheme.secondary }}
+      />
+
+      <div
+        className={`relative z-10 flex shrink-0 items-center border-b border-[var(--theme-border)] px-3 py-3.5 ${
           isCompact ? 'justify-center' : 'justify-between'
         }`}
       >
         <div className="flex items-center gap-3 overflow-hidden">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-cyan-500/15 text-cyan-300 ring-1 ring-cyan-400/35">
-            <BookOpen className="h-5 w-5" aria-hidden="true" />
-          </div>
+          <button
+            type="button"
+            onClick={() => handleSelectView('overview')}
+            title="Oakridge Academy Overview"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl font-display text-sm font-bold ring-1 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none"
+            style={{
+              backgroundColor: `rgba(${activeTheme.primaryRgb}, 0.16)`,
+              color: activeTheme.primaryText,
+              borderColor: `rgba(${activeTheme.primaryRgb}, 0.36)`,
+              boxShadow: `0 0 20px -6px rgba(${activeTheme.primaryRgb}, 0.55)`,
+            }}
+          >
+            OA
+          </button>
           <div
-            className={`min-w-0 transition-opacity duration-200 motion-reduce:transition-none ${
+            className={`min-w-0 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none ${
               isCompact ? 'hidden opacity-0' : 'opacity-100'
             }`}
           >
-            <p className="truncate font-display text-sm font-semibold tracking-tight text-white">
+            <p className="truncate font-display text-sm font-semibold tracking-tight text-[var(--theme-text)]">
               Oakridge Academy
             </p>
-            <p className="truncate text-xs text-slate-400">25-Module ERP</p>
+            <p className="truncate text-xs text-[var(--theme-text-subtle)]">
+              25-Module ERP
+            </p>
           </div>
         </div>
 
@@ -339,7 +372,7 @@ export function Sidebar({
             type="button"
             onClick={onCloseMobile}
             aria-label="Close navigation drawer"
-            className="flex h-10 w-10 items-center justify-center rounded-xl text-slate-400 transition-colors hover:bg-white/5 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 motion-reduce:transition-none"
+            className="flex h-10 w-10 items-center justify-center rounded-xl text-[var(--theme-text-subtle)] transition-colors hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -347,9 +380,9 @@ export function Sidebar({
           <button
             type="button"
             onClick={onToggleCollapse}
-            aria-label="Collapse sidebar"
-            title="Collapse sidebar"
-            className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-800 bg-white/5 text-slate-400 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 lg:flex motion-reduce:transition-none"
+            aria-label="Collapse sidebar to icon rail"
+            title="Collapse sidebar to icon rail"
+            className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface-alt)] text-[var(--theme-text-subtle)] transition-all duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-105 hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] lg:flex motion-reduce:transition-none"
           >
             <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -357,13 +390,13 @@ export function Sidebar({
       </div>
 
       {isCompact && !isMobileDrawer ? (
-        <div className="flex shrink-0 justify-center border-b border-slate-800/60 py-2">
+        <div className="relative z-10 flex shrink-0 justify-center border-b border-[var(--theme-border)] py-2">
           <button
             type="button"
             onClick={onToggleCollapse}
-            aria-label="Expand sidebar"
-            title="Expand sidebar"
-            className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-white/5 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 motion-reduce:transition-none"
+            aria-label="Expand sidebar into frosted card"
+            title="Expand sidebar into frosted card"
+            className="flex h-9 w-9 items-center justify-center rounded-xl text-[var(--theme-text-subtle)] transition-all duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-110 hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none"
           >
             <ChevronRight className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -372,18 +405,21 @@ export function Sidebar({
 
       <nav
         aria-label="Primary Navigation"
-        className="flex-1 space-y-4 overflow-y-auto px-3 py-4"
+        className="relative z-10 flex-1 space-y-3.5 overflow-y-auto px-2 py-3"
       >
         {SECTIONS.map((section) => {
           const items = navItems.filter((item) => item.section === section);
           return (
             <div key={section} className="space-y-1">
               {!isCompact ? (
-                <p className="px-3 pb-0.5 text-xs font-medium tracking-wide text-slate-500">
+                <p className="px-3 pb-0.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--theme-text-subtle)]">
                   {section}
                 </p>
               ) : (
-                <div className="mx-auto my-2 h-px w-8 bg-slate-800/80" aria-hidden="true" />
+                <div
+                  className="mx-auto my-1.5 h-px w-7 bg-[var(--theme-border)]"
+                  aria-hidden="true"
+                />
               )}
 
               {items.map((item) => {
@@ -401,27 +437,40 @@ export function Sidebar({
                         ? `${item.label}${item.badge !== undefined ? ` (${item.badge})` : ''}`
                         : undefined
                     }
-                    className={`group/nav relative flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 motion-reduce:transition-none ${
+                    className={`group/nav relative flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm transition-all duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none ${
                       isCompact ? 'justify-center px-2 py-2.5' : ''
                     } ${
                       isActive
-                        ? 'bg-white/10 font-medium text-white backdrop-blur-md ring-1 ring-white/15 shadow-[0_0_24px_rgba(0,240,255,0.25)]'
-                        : 'text-slate-400 hover:translate-x-0.5 hover:bg-white/5 hover:text-white motion-reduce:hover:translate-x-0'
+                        ? 'theme-glass-pill-active font-semibold text-[var(--theme-text)]'
+                        : 'border border-transparent text-[var(--theme-text-subtle)] hover:translate-x-0.5 hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)] motion-reduce:hover:translate-x-0'
                     }`}
                   >
-                    {isActive ? (
+                    {isActive && !isCompact ? (
                       <span
                         aria-hidden="true"
-                        className="absolute left-0 top-1.5 bottom-1.5 w-0.5 rounded-r bg-cyan-400 shadow-[0_0_10px_#00f0ff]"
+                        className="absolute left-1 top-2 bottom-2 w-1 rounded-full"
+                        style={{
+                          backgroundColor: activeTheme.primary,
+                          boxShadow: `0 0 12px ${activeTheme.primary}`,
+                        }}
                       />
                     ) : null}
 
-                    <Icon
-                      className={`h-4 w-4 shrink-0 ${
-                        isActive ? 'text-cyan-400' : 'text-slate-400 group-hover/nav:text-white'
+                    <span
+                      className={`flex h-5 w-5 shrink-0 items-center justify-center transition-transform duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover/nav:scale-125 group-active/nav:scale-95 motion-reduce:transition-none motion-reduce:group-hover/nav:scale-100 ${
+                        isActive ? 'scale-110' : ''
                       }`}
-                      aria-hidden="true"
-                    />
+                    >
+                      <Icon
+                        className="h-4 w-4 transition-colors duration-200"
+                        style={
+                          isActive
+                            ? { color: activeTheme.primaryText }
+                            : undefined
+                        }
+                        aria-hidden="true"
+                      />
+                    </span>
 
                     <span
                       className={`truncate whitespace-nowrap transition-opacity duration-200 motion-reduce:transition-none ${
@@ -435,9 +484,17 @@ export function Sidebar({
                       <span
                         className={`tabular-nums rounded-md px-1.5 py-0.5 font-mono text-xs ${
                           isActive
-                            ? 'bg-cyan-400/15 text-cyan-200'
-                            : 'bg-white/5 text-slate-400'
+                            ? 'font-semibold'
+                            : 'bg-[var(--theme-surface-alt)] text-[var(--theme-text-subtle)]'
                         }`}
+                        style={
+                          isActive
+                            ? {
+                                backgroundColor: `rgba(${activeTheme.primaryRgb}, 0.18)`,
+                                color: activeTheme.primaryText,
+                              }
+                            : undefined
+                        }
                       >
                         {item.badge}
                       </span>
@@ -450,42 +507,105 @@ export function Sidebar({
         })}
       </nav>
 
-      <div className="shrink-0 border-t border-slate-800/80 p-3">
-        <div
-          className={`flex items-center gap-3 rounded-xl bg-white/5 p-2 ring-1 ring-white/10 ${
-            isCompact ? 'justify-center' : ''
+      <div className="relative z-10 shrink-0 border-t border-[var(--theme-border)] p-2.5">
+        <button
+          type="button"
+          onClick={() => {
+            onOpenAddStudent();
+            onCloseMobile();
+          }}
+          title="Enroll New Student"
+          aria-label="Enroll New Student"
+          className={`mb-2.5 flex items-center justify-center gap-2 rounded-full font-medium shadow-lg transition-transform duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none ${
+            isCompact ? 'mx-auto h-10 w-10' : 'w-full px-3 py-2 text-xs'
+          }`}
+          style={{
+            backgroundColor: activeTheme.primary,
+            color: activeTheme.onPrimary,
+            boxShadow: `0 8px 22px -6px rgba(${activeTheme.primaryRgb}, 0.6)`,
+          }}
+        >
+          <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
+          {!isCompact ? <span>Enroll Student</span> : null}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            onOpenThemes();
+            onCloseMobile();
+          }}
+          title={`UI Theme: ${activeTheme.name} (16 themes)`}
+          className={`group/theme mb-2 flex w-full items-center gap-2.5 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface-alt)] px-2.5 py-2 text-xs transition-all duration-200 hover:border-[var(--theme-border-strong)] hover:bg-[var(--theme-surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none ${
+            isCompact ? 'justify-center px-2' : 'justify-between'
           }`}
         >
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-violet-500/20 font-display text-xs font-semibold text-violet-200 ring-1 ring-violet-400/30">
-            {(userName && userName.trim().length > 0
-              ? userName
-                  .trim()
-                  .split(/\s+/)
-                  .slice(0, 2)
-                  .map((p) => p[0]?.toUpperCase() ?? '')
-                  .join('')
-              : 'DR') || 'DR'}
-          </div>
+          <span className="flex min-w-0 items-center gap-2">
+            <Palette
+              className="h-4 w-4 shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover/theme:scale-125 motion-reduce:transition-none"
+              style={{ color: activeTheme.primaryText }}
+              aria-hidden="true"
+            />
+            {!isCompact ? (
+              <span className="truncate font-medium text-[var(--theme-text)]">
+                {activeTheme.name}
+              </span>
+            ) : null}
+          </span>
           {!isCompact ? (
+            <span className="flex shrink-0 items-center gap-1">
+              <span
+                className="h-2.5 w-2.5 rounded-full ring-1 ring-black/15 dark:ring-white/25"
+                style={{ backgroundColor: activeTheme.primary }}
+                aria-hidden="true"
+              />
+              <span
+                className="h-2.5 w-2.5 rounded-full ring-1 ring-black/15 dark:ring-white/25"
+                style={{ backgroundColor: activeTheme.secondary }}
+                aria-hidden="true"
+              />
+            </span>
+          ) : null}
+        </button>
+
+        {!isCompact ? (
+          <div className="flex items-center gap-3 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface-alt)] p-2">
+            <div
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg font-display text-xs font-semibold ring-1"
+              style={{
+                backgroundColor: `rgba(${activeTheme.secondaryRgb}, 0.18)`,
+                color: activeTheme.secondaryText,
+                borderColor: `rgba(${activeTheme.secondaryRgb}, 0.35)`,
+              }}
+            >
+              {(userName && userName.trim().length > 0
+                ? userName
+                    .trim()
+                    .split(/\s+/)
+                    .slice(0, 2)
+                    .map((p) => p[0]?.toUpperCase() ?? '')
+                    .join('')
+                : 'RK') || 'RK'}
+            </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium text-white">
+              <p className="truncate text-sm font-medium text-[var(--theme-text)]">
                 {userName && userName.trim().length > 0 ? userName : 'Dr. Rachel Kim'}
               </p>
-              <p className="truncate text-xs text-slate-400">{userRoleLabel}</p>
+              <p className="truncate text-xs text-[var(--theme-text-subtle)]">{userRoleLabel}</p>
             </div>
-          ) : null}
-        </div>
+          </div>
+        ) : null}
 
         <div
-          className={`mt-2 flex items-center gap-1.5 ${
+          className={`mt-1.5 flex items-center gap-1 ${
             isCompact ? 'flex-col' : 'justify-between'
           }`}
         >
           <button
             type="button"
             onClick={onOpenSettings}
-            title="Workspace preferences"
-            className={`flex items-center justify-center gap-2 rounded-xl px-2.5 py-2 text-xs text-slate-400 transition-colors hover:bg-white/5 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 motion-reduce:transition-none ${
+            title="Workspace themes & preferences"
+            className={`flex items-center justify-center gap-2 rounded-xl px-2 py-2 text-xs text-[var(--theme-text-subtle)] transition-colors hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none ${
               isCompact ? 'w-full' : 'flex-1'
             }`}
           >
@@ -497,10 +617,12 @@ export function Sidebar({
             onClick={onSignOut}
             title={isSignedIn ? 'Sign out' : 'Sign in with Google'}
             aria-label={isSignedIn ? 'Sign out' : 'Sign in with Google'}
-            className="flex items-center justify-center gap-2 rounded-xl px-2.5 py-2 text-xs text-slate-400 transition-colors hover:bg-rose-500/10 hover:text-rose-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 motion-reduce:transition-none"
+            className="flex items-center justify-center gap-2 rounded-xl px-2 py-2 text-xs text-[var(--theme-text-subtle)] transition-colors hover:bg-rose-500/12 hover:text-rose-700 dark:hover:text-rose-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 motion-reduce:transition-none"
           >
             <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
-            {!isCompact ? <span className="truncate">{isSignedIn ? 'Sign out' : 'Account'}</span> : null}
+            {!isCompact ? (
+              <span className="truncate">{isSignedIn ? 'Sign out' : 'Account'}</span>
+            ) : null}
           </button>
         </div>
       </div>
@@ -511,8 +633,8 @@ export function Sidebar({
     <>
       <aside
         aria-label="Desktop Navigation"
-        className={`fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-slate-800/80 bg-[#0d1322]/95 backdrop-blur-xl transition-all duration-300 ease-out lg:flex motion-reduce:transition-none ${
-          collapsed ? 'w-20' : 'w-64'
+        className={`theme-floating-rail m-2.5 mr-0 hidden shrink-0 flex-col rounded-2xl transition-[width,transform,box-shadow] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] lg:sticky lg:top-2.5 lg:flex lg:h-[calc(100vh-3.25rem)] motion-reduce:transition-none ${
+          collapsed ? 'w-[72px]' : 'w-[252px]'
         }`}
       >
         {renderNavContent(collapsed, false)}
@@ -532,8 +654,8 @@ export function Sidebar({
         />
         <aside
           aria-label="Mobile Navigation Drawer"
-          className={`fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col border-r border-slate-800/80 bg-[#0d1322] shadow-2xl transition-transform duration-300 ease-out motion-reduce:transition-none ${
-            mobileOpen ? 'translate-x-0' : '-translate-x-full'
+          className={`theme-floating-rail fixed inset-y-3 left-3 z-50 flex w-72 max-w-[calc(100vw-1.5rem)] flex-col rounded-2xl shadow-2xl transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none ${
+            mobileOpen ? 'translate-x-0' : '-translate-x-[115%]'
           }`}
         >
           {renderNavContent(false, true)}

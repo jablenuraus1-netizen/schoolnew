@@ -50,20 +50,23 @@ export function DeleteConfirmModal({
     >
       <div
         onClick={onClose}
-        className="fixed inset-0 bg-black/80 backdrop-blur-sm animate-fade-in motion-reduce:animate-none"
+        className="fixed inset-0 bg-black/75 backdrop-blur-sm animate-fade-in motion-reduce:animate-none"
       />
 
-      <div className="relative z-10 max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-rose-500/40 bg-[#0d1322] p-5 shadow-2xl animate-fade-in-up opacity-0 sm:p-6 motion-reduce:animate-none motion-reduce:opacity-100">
+      <div className="theme-surface-card relative z-10 max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border-rose-500/40 p-5 shadow-2xl animate-fade-in-up opacity-0 sm:p-6 motion-reduce:animate-none motion-reduce:opacity-100">
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-500/15 text-rose-300 ring-1 ring-rose-500/30">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-500/15 text-rose-700 ring-1 ring-rose-500/30 dark:text-rose-300">
               <AlertTriangle className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
-              <h2 id="delete-confirm-title" className="font-display text-base font-semibold text-white">
+              <h2
+                id="delete-confirm-title"
+                className="font-display text-base font-semibold text-[var(--theme-text)]"
+              >
                 Remove {entityType}?
               </h2>
-              <p className="mt-0.5 text-xs text-slate-400">
+              <p className="mt-0.5 text-xs text-[var(--theme-text-subtle)]">
                 This action deletes the record from active campus state.
               </p>
             </div>
@@ -73,21 +76,21 @@ export function DeleteConfirmModal({
             type="button"
             onClick={onClose}
             aria-label="Cancel deletion"
-            className="flex h-9 w-9 items-center justify-center rounded-xl text-slate-400 transition-colors hover:bg-white/5 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 motion-reduce:transition-none"
+            className="flex h-9 w-9 items-center justify-center rounded-xl text-[var(--theme-text-subtle)] transition-colors hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
-        <div className="mt-4 rounded-xl border border-slate-800/80 bg-[#070b14]/70 px-3.5 py-3 text-xs text-slate-300">
-          Target record: <span className="font-medium text-white">{itemLabel}</span>
+        <div className="mt-4 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface-alt)] px-3.5 py-3 text-xs text-[var(--theme-text-muted)]">
+          Target record: <span className="font-medium text-[var(--theme-text)]">{itemLabel}</span>
         </div>
 
         <div className="mt-5 flex items-center justify-end gap-3">
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[40px] rounded-xl border border-slate-800 bg-white/5 px-4 py-2 text-xs font-medium text-slate-300 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 motion-reduce:transition-none"
+            className="min-h-[40px] rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface-alt)] px-4 py-2 text-xs font-medium text-[var(--theme-text-muted)] transition-colors hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none"
           >
             Keep Record
           </button>
@@ -97,7 +100,7 @@ export function DeleteConfirmModal({
               onConfirm();
               onClose();
             }}
-            className="inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-rose-500/20 px-4 py-2 text-xs font-medium text-rose-200 ring-1 ring-rose-500/40 transition-colors hover:bg-rose-500/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 motion-reduce:transition-none"
+            className="inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-rose-500/18 px-4 py-2 text-xs font-medium text-rose-700 ring-1 ring-rose-500/40 transition-colors hover:bg-rose-500/28 dark:text-rose-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 motion-reduce:transition-none"
           >
             <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Delete {entityType}</span>

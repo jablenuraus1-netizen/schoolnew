@@ -45,21 +45,23 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   public override render(): ReactNode {
     if (this.state.hasError) {
       return (
-        <div className="flex min-h-screen items-center justify-center bg-[#070b14] p-6 text-slate-100">
-          <div className="w-full max-w-md rounded-2xl border border-rose-500/30 bg-[#0d1322] p-6 shadow-2xl">
-            <div className="flex items-center gap-3 text-rose-300">
+        <div className="bg-campus-canvas flex min-h-screen items-center justify-center p-6 text-[var(--theme-text)]">
+          <div className="theme-surface-card w-full max-w-md rounded-2xl border-rose-500/35 p-6 shadow-2xl">
+            <div className="flex items-center gap-3 text-rose-700 dark:text-rose-300">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-500/15 ring-1 ring-rose-500/30">
                 <AlertTriangle className="h-5 w-5" aria-hidden="true" />
               </div>
-              <h1 className="font-display text-lg font-semibold text-white">
+              <h1 className="font-display text-lg font-semibold text-[var(--theme-text)]">
                 Workspace Recovery
               </h1>
             </div>
-            <p className="mt-3 text-sm leading-relaxed text-slate-300">{this.state.message}</p>
+            <p className="mt-3 text-sm leading-relaxed text-[var(--theme-text-muted)]">
+              {this.state.message}
+            </p>
             <button
               type="button"
               onClick={() => this.setState({ hasError: false, message: '' })}
-              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-cyan-500/20 px-4 py-2.5 text-sm font-medium text-cyan-200 ring-1 ring-cyan-400/40 hover:bg-cyan-500/30"
+              className="theme-segment-active mt-5 inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium"
             >
               <RotateCcw className="h-4 w-4" aria-hidden="true" />
               <span>Return to Workspace</span>

@@ -48,9 +48,9 @@ const EMPTY_FORM: EventFormValues = {
 };
 
 const TYPE_BADGE: Record<SchoolEventType, string> = {
-  Academic: 'bg-cyan-500/15 text-cyan-300 ring-1 ring-cyan-400/30',
-  Sports: 'bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/30',
-  Holiday: 'bg-violet-500/15 text-violet-300 ring-1 ring-violet-400/30',
+  Academic: 'bg-[rgba(var(--theme-primary-rgb),0.14)] text-[var(--theme-primary-text)] ring-1 ring-[rgba(var(--theme-primary-rgb),0.32)]',
+  Sports: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-600/25 dark:ring-emerald-500/30',
+  Holiday: 'bg-[rgba(var(--theme-secondary-rgb),0.14)] text-[var(--theme-secondary-text)] ring-1 ring-[rgba(var(--theme-secondary-rgb),0.32)]',
 };
 
 export function EventsView({
@@ -90,11 +90,11 @@ export function EventsView({
 
   return (
     <div className="space-y-5">
-      <section className="card-enter rounded-2xl bg-white/5 p-4 backdrop-blur ring-1 ring-white/10 sm:p-5 motion-reduce:animate-none">
+      <section className="card-enter rounded-2xl theme-glass-panel p-4 sm:p-5 motion-reduce:animate-none">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="relative flex-1">
             <Search
-              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--theme-text-subtle)]"
               aria-hidden="true"
             />
             <input
@@ -103,7 +103,7 @@ export function EventsView({
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search event title, venue, or summary..."
               aria-label="Search school events"
-              className="h-11 w-full rounded-xl border border-slate-800 bg-[#0d1322] pl-10 pr-4 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400/60 focus:outline-none focus:ring-2 focus:ring-cyan-400/25"
+              className="h-11 w-full rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] pl-10 pr-4 text-sm text-[var(--theme-text)] placeholder:text-[var(--theme-text-subtle)] focus:border-[var(--theme-primary)] focus:outline-none focus:ring-2 focus:ring-[rgba(var(--theme-primary-rgb),0.25)]"
             />
           </div>
 
@@ -111,7 +111,7 @@ export function EventsView({
             <div
               role="group"
               aria-label="Filter events by type"
-              className="flex flex-wrap items-center gap-1 rounded-xl border border-slate-800 bg-[#0d1322] p-1"
+              className="flex flex-wrap items-center gap-1 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-1"
             >
               {(['All', 'Academic', 'Sports', 'Holiday'] as const).map((type) => {
                 const active = typeFilter === type;
@@ -121,10 +121,10 @@ export function EventsView({
                     type="button"
                     onClick={() => setTypeFilter(type)}
                     aria-pressed={active}
-                    className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 motion-reduce:transition-none ${
+                    className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none ${
                       active
-                        ? 'bg-cyan-500/20 text-cyan-200 ring-1 ring-cyan-400/40'
-                        : 'text-slate-400 hover:bg-white/5 hover:text-white'
+                        ? 'theme-segment-active'
+                        : 'text-[var(--theme-text-subtle)] hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)]'
                     }`}
                   >
                     {type}
@@ -149,9 +149,9 @@ export function EventsView({
       </section>
 
       {filteredEvents.length === 0 ? (
-        <div className="animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100 rounded-2xl bg-white/5 p-10 text-center ring-1 ring-white/10">
-          <p className="font-display text-base font-semibold text-white">No events found</p>
-          <p className="mt-1 text-xs text-slate-400">
+        <div className="animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100 rounded-2xl theme-glass-panel p-10 text-center">
+          <p className="font-display text-base font-semibold text-[var(--theme-text)]">No events found</p>
+          <p className="mt-1 text-xs text-[var(--theme-text-subtle)]">
             Adjust the event filter or schedule a new campus calendar item.
           </p>
         </div>
@@ -161,19 +161,19 @@ export function EventsView({
             <article
               key={evt.id}
               style={{ animationDelay: `${index * 30}ms` }}
-              className="flex h-full flex-col justify-between rounded-xl border border-slate-800 bg-[#0d1322] p-5 transition-all duration-300 hover:-translate-y-1 hover:border-[#00f0ff]/50 hover:shadow-[0_0_20px_rgba(0,240,255,0.15)] animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+              className="flex h-full flex-col justify-between rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-5 transition-all duration-300 hover:-translate-y-1 hover:border-[rgba(var(--theme-primary-rgb),0.55)] hover:shadow-[0_10px_28px_-8px_rgba(var(--theme-primary-rgb),0.22)] animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
             >
               <div className="min-w-0">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex min-w-0 flex-1 items-center gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-500/15 text-violet-300 ring-1 ring-violet-400/30">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[rgba(var(--theme-secondary-rgb),0.14)] text-[var(--theme-secondary-text)] ring-1 ring-[rgba(var(--theme-secondary-rgb),0.32)]">
                       <Calendar className="h-5 w-5" aria-hidden="true" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <h3 className="line-clamp-2 font-display text-base font-semibold text-white">
+                      <h3 className="line-clamp-2 font-display text-base font-semibold text-[var(--theme-text)]">
                         {evt.title}
                       </h3>
-                      <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs text-slate-400">
+                      <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs text-[var(--theme-text-subtle)]">
                         <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         <span className="truncate">{evt.location}</span>
                       </p>
@@ -186,13 +186,13 @@ export function EventsView({
                   </span>
                 </div>
 
-                <p className="mt-4 line-clamp-2 text-xs leading-relaxed text-slate-200">
+                <p className="mt-4 line-clamp-2 text-xs leading-relaxed text-[var(--theme-text-muted)]">
                   {evt.description}
                 </p>
               </div>
 
-              <div className="mt-4 flex items-center justify-between gap-2 border-t border-slate-800/80 pt-3.5 text-xs">
-                <span className="truncate font-mono text-cyan-200 tabular-nums">{evt.date}</span>
+              <div className="mt-4 flex items-center justify-between gap-2 border-t border-[var(--theme-border)] pt-3.5 text-xs">
+                <span className="truncate font-mono text-[var(--theme-primary-text)] tabular-nums">{evt.date}</span>
                 <div className="flex shrink-0 items-center gap-1">
                   <button
                     type="button"
@@ -201,7 +201,7 @@ export function EventsView({
                       setFormOpen(true);
                     }}
                     aria-label={`Edit ${evt.title}`}
-                    className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-white/10 hover:text-cyan-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--theme-text-subtle)] hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-primary-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)]"
                   >
                     <Edit2 className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -209,7 +209,7 @@ export function EventsView({
                     type="button"
                     onClick={() => setDeletingEvent(evt)}
                     aria-label={`Delete ${evt.title}`}
-                    className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-rose-500/15 hover:text-rose-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--theme-text-subtle)] hover:bg-rose-500/15 hover:text-rose-700 dark:text-rose-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
                   >
                     <Trash2 className="h-4 w-4" aria-hidden="true" />
                   </button>
