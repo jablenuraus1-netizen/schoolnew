@@ -1,12 +1,12 @@
-import { useMemo, useRef, useState } from 'react';
-import { Bell, LogIn, LogOut, Menu, Palette, Search, SlidersHorizontal, UserPlus } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Bell, LogIn, LogOut, Menu, Palette, Search, UserPlus, X } from 'lucide-react';
 import type { UiTheme } from '../data/themes';
 import type { Student, ViewKey } from '../types/school';
-import { NeuronButton } from './NeuronButton';
 
 export interface TopBarProps {
   activeView: ViewKey;
   activeTheme: UiTheme;
+  schoolName?: string;
   userName?: string | null;
   students?: Student[];
   unreadCount?: number;
@@ -23,7 +23,7 @@ export interface TopBarProps {
 
 const VIEW_META: Record<ViewKey, { title: string; subtitle: string }> = {
   overview: {
-    title: 'Campus Overview',
+    title: 'Overview',
     subtitle: 'Fall Semester · Enrollment, attendance, and daily operations',
   },
   students: {
@@ -122,6 +122,14 @@ const VIEW_META: Record<ViewKey, { title: string; subtitle: string }> = {
     title: 'Parent & Guardian Directory',
     subtitle: 'Manage family profiles linked to enrolled students and preferences',
   },
+  substitutes: {
+    title: 'Substitute Teachers',
+    subtitle: 'Manage substitute teacher pool, credentials, daily rates, and room coverage',
+  },
+  documents: {
+    title: 'ID & Print Center',
+    subtitle: 'Print or export PDF ID cards, fee receipts, payslips, transcripts, and route manifests',
+  },
 };
 
 const QUICK_MODULES: Array<{ key: ViewKey; label: string; group: string }> = (
@@ -132,21 +140,10 @@ const QUICK_MODULES: Array<{ key: ViewKey; label: string; group: string }> = (
   group: VIEW_META[key].subtitle,
 }));
 
-function getTimeGreeting(): string {
-  const hour = new Date().getHours();
-  if (hour < 12) {
-    return 'Good morning,';
-  }
-  if (hour < 17) {
-    return 'Good afternoon,';
-  }
-  return 'Good evening,';
-}
-
 export function TopBar({
   activeView,
   activeTheme,
-  userName,
+  schoolName = 'Oakridge Academy',
   students = [],
   unreadCount = 0,
   onNavigate,
@@ -161,10 +158,9 @@ export function TopBar({
 }: TopBarProps) {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [searchFocused, setSearchFocused] = useState<boolean>(false);
-  const searchContainerRef = useRef<HTMLDivElement | null>(null);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState<boolean>(false);
 
   const meta = VIEW_META[activeView];
-  const displayName = userName && userName.trim().length > 0 ? userName : 'DR. RACHEL KIM';
 
   const quickResults = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -186,41 +182,46 @@ export function TopBar({
   }, [searchQuery, students]);
 
   return (
-    <header className="sticky top-0 z-20 border-b border-[var(--theme-border)] bg-[var(--theme-surface-glass)] px-4 py-3 backdrop-blur-xl sm:px-6">
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3">
+    <header className="sticky top-0 z-20 border-b border-[var(--theme-border)] bg-[var(--theme-surface-glass)] px-4 py-2.5 backdrop-blur-xl sm:px-6">
+      <div className="flex items-center justify-between gap-2.5">
+        <div className="flex min-w-0 items-center gap-2.5">
           <button
             type="button"
             onClick={onOpenMobileMenu}
             aria-label="Open navigation menu"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] text-[var(--theme-text-muted)] transition-colors hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] lg:hidden motion-reduce:transition-none"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] text-[var(--theme-text-muted)] transition-colors hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] lg:hidden motion-reduce:transition-none"
           >
-            <Menu className="h-5 w-5" aria-hidden="true" />
+            <Menu className="h-4.5 w-4.5" aria-hidden="true" />
           </button>
 
-          {activeView === 'overview' ? (
-            <div className="min-w-0">
-              <h1 className="truncate font-display text-base tracking-tight sm:text-lg">
-                <span className="font-normal text-[var(--theme-text-subtle)]">
-                  {getTimeGreeting()}{' '}
-                </span>
-                <span className="font-semibold text-[var(--theme-text)]">{displayName}</span>
-              </h1>
-            </div>
-          ) : (
-            <div className="min-w-0">
-              <h1 className="truncate font-display text-base font-semibold tracking-tight text-[var(--theme-text)] sm:text-lg">
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5 text-xs">
+              <button
+                type="button"
+                onClick={() => onNavigate('overview')}
+                className="max-w-[140px] truncate font-medium text-[var(--theme-text-subtle)] transition-colors hover:text-[var(--theme-text)]"
+              >
+                {schoolName}
+              </button>
+              <span className="text-[var(--theme-text-subtle)]" aria-hidden="true">
+                ·
+              </span>
+              <span className="truncate font-display text-sm font-semibold text-[var(--theme-text)]">
                 {meta.title}
-              </h1>
-              <p className="hidden truncate text-xs text-[var(--theme-text-subtle)] sm:block">
+              </span>
+            </div>
+            {activeView !== 'overview' ? (
+              <p className="hidden truncate text-[11px] text-[var(--theme-text-subtle)] xl:block">
                 {meta.subtitle}
               </p>
-            </div>
-          )}
+            ) : null}
+          </div>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
-          <div ref={searchContainerRef} className="relative hidden md:block">
+        {/* Compact Icon-First Action Bar */}
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          {/* Desktop/Tablet Inline Search */}
+          <div className="relative hidden md:block">
             <Search
               className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--theme-text-subtle)]"
               aria-hidden="true"
@@ -235,17 +236,8 @@ export function TopBar({
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search modules, students..."
               aria-label="Quick search across campus modules and students"
-              className="theme-input h-9 w-56 rounded-full pl-9 pr-9 text-xs transition-[width] duration-200 focus:w-64"
+              className="theme-input h-9 w-48 rounded-full pl-8 pr-3 text-xs transition-[width] duration-200 focus:w-64 lg:w-56"
             />
-            <button
-              type="button"
-              onClick={onOpenThemes}
-              title="Open Colored UI Themes"
-              aria-label="Filter or customize workspace"
-              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1 text-[var(--theme-text-subtle)] hover:text-[var(--theme-text)]"
-            >
-              <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
 
             {searchFocused &&
             (quickResults.modules.length > 0 || quickResults.students.length > 0) ? (
@@ -307,36 +299,43 @@ export function TopBar({
             ) : null}
           </div>
 
+          {/* Mobile Search Toggle Icon */}
+          <button
+            type="button"
+            onClick={() => setMobileSearchOpen((prev) => !prev)}
+            aria-label={mobileSearchOpen ? 'Close search' : 'Search modules and students'}
+            title="Search"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--theme-border)] bg-[var(--theme-surface)] text-[var(--theme-text-muted)] transition-colors hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] md:hidden"
+          >
+            {mobileSearchOpen ? (
+              <X className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <Search className="h-4 w-4" aria-hidden="true" />
+            )}
+          </button>
+
+          {/* Theme Studio Icon Button */}
           <button
             type="button"
             onClick={onOpenThemes}
             aria-label={`Open Colored UI Themes (${activeTheme.name})`}
-            title={`Theme: ${activeTheme.name} — Browse 16 UI Themes`}
-            className="inline-flex h-9 items-center gap-2 rounded-full border border-[var(--theme-border)] bg-[var(--theme-surface)] px-3 text-xs font-medium text-[var(--theme-text-muted)] transition-all hover:border-[var(--theme-border-strong)] hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none"
+            title={`Theme: ${activeTheme.name} (16 themes)`}
+            className="relative flex h-9 w-9 items-center justify-center rounded-full border border-[var(--theme-border)] bg-[var(--theme-surface)] text-[var(--theme-text-muted)] transition-all hover:border-[var(--theme-border-strong)] hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none"
           >
-            <Palette
-              className="h-3.5 w-3.5 shrink-0"
-              style={{ color: activeTheme.primaryText }}
+            <Palette className="h-4 w-4" style={{ color: activeTheme.primaryText }} aria-hidden="true" />
+            <span
               aria-hidden="true"
+              className="absolute bottom-1 right-1 h-2 w-2 rounded-full ring-1 ring-[var(--theme-surface)]"
+              style={{ backgroundColor: activeTheme.primary }}
             />
-            <span className="hidden max-w-[110px] truncate lg:inline">{activeTheme.name}</span>
-            <span className="flex items-center gap-1" aria-hidden="true">
-              <span
-                className="h-2 w-2 rounded-full"
-                style={{ backgroundColor: activeTheme.primary }}
-              />
-              <span
-                className="h-2 w-2 rounded-full"
-                style={{ backgroundColor: activeTheme.secondary }}
-              />
-            </span>
           </button>
 
+          {/* Notifications Bell Icon Button */}
           <button
             type="button"
             onClick={() => onNavigate('announcements')}
-            aria-label="Campus Announcements"
-            title="Campus Announcements"
+            aria-label={`Campus Announcements (${unreadCount} unread)`}
+            title={`Announcements (${unreadCount})`}
             className="relative flex h-9 w-9 items-center justify-center rounded-full border border-[var(--theme-border)] bg-[var(--theme-surface)] text-[var(--theme-text-muted)] transition-colors hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)]"
           >
             <Bell className="h-4 w-4" aria-hidden="true" />
@@ -353,41 +352,106 @@ export function TopBar({
             ) : null}
           </button>
 
+          {/* Sign In / Sign Out Icon Button */}
           {authReady && onSignIn && onSignOut ? (
             userEmail ? (
               <button
                 type="button"
                 onClick={onSignOut}
                 title={`Signed in as ${userEmail} — Click to sign out`}
-                className="hidden h-9 items-center gap-2 rounded-full border border-[var(--theme-border)] bg-[var(--theme-surface)] px-3 text-xs font-medium text-[var(--theme-text-muted)] transition-colors hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] sm:inline-flex motion-reduce:transition-none"
+                aria-label={`Sign out (${userEmail})`}
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--theme-border)] bg-[var(--theme-surface)] text-[var(--theme-text-muted)] transition-colors hover:bg-rose-500/12 hover:text-rose-600 dark:hover:text-rose-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none"
               >
-                <span className="max-w-[120px] truncate">{userEmail}</span>
-                <LogOut className="h-3.5 w-3.5 text-[var(--theme-text-subtle)]" aria-hidden="true" />
+                <LogOut className="h-4 w-4" aria-hidden="true" />
               </button>
             ) : (
-              <NeuronButton
-                variant="violet"
-                size="sm"
+              <button
+                type="button"
                 onClick={onSignIn}
+                title="Sign in with Google"
                 aria-label="Sign in with Google"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--theme-border)] bg-[var(--theme-surface)] text-[var(--theme-text-muted)] transition-colors hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none"
               >
-                <LogIn className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span className="hidden sm:inline">Sign in</span>
-              </NeuronButton>
+                <LogIn className="h-4 w-4" aria-hidden="true" />
+              </button>
             )
           ) : null}
 
-          <NeuronButton
-            variant="cyan"
-            size="sm"
+          {/* Enroll Student Icon Button */}
+          <button
+            type="button"
             onClick={onOpenAddStudent}
+            title="Enroll new student"
             aria-label="Enroll new student"
+            className="flex h-9 w-9 items-center justify-center rounded-full shadow-sm transition-transform duration-200 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none"
+            style={{
+              backgroundColor: activeTheme.primary,
+              color: activeTheme.onPrimary,
+            }}
           >
-            <UserPlus className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span className="hidden sm:inline">Enroll</span>
-          </NeuronButton>
+            <UserPlus className="h-4 w-4" aria-hidden="true" />
+          </button>
         </div>
       </div>
+
+      {/* Expandable Mobile Search Strip */}
+      {mobileSearchOpen ? (
+        <div className="relative mt-2.5 md:hidden">
+          <Search
+            className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--theme-text-subtle)]"
+            aria-hidden="true"
+          />
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search modules or students..."
+            aria-label="Search modules or students"
+            className="theme-input h-9 w-full rounded-full pl-9 pr-4 text-xs"
+          />
+          {searchQuery.trim().length > 0 &&
+          (quickResults.modules.length > 0 || quickResults.students.length > 0) ? (
+            <div className="theme-surface-card mt-2 rounded-2xl p-2 shadow-xl">
+              {quickResults.modules.map((mod) => (
+                <button
+                  key={mod.key}
+                  type="button"
+                  onClick={() => {
+                    onNavigate(mod.key);
+                    setSearchQuery('');
+                    setMobileSearchOpen(false);
+                  }}
+                  className="flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs text-[var(--theme-text)] hover:bg-[var(--theme-surface-hover)]"
+                >
+                  <span className="truncate font-medium">{mod.label}</span>
+                  <span className="ml-2 text-[10px] text-[var(--theme-primary-text)]">Open</span>
+                </button>
+              ))}
+              {quickResults.students.map((stu) => (
+                <button
+                  key={stu.id}
+                  type="button"
+                  onClick={() => {
+                    if (onSelectStudent) {
+                      onSelectStudent(stu);
+                    } else {
+                      onNavigate('students');
+                    }
+                    setSearchQuery('');
+                    setMobileSearchOpen(false);
+                  }}
+                  className="flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs text-[var(--theme-text)] hover:bg-[var(--theme-surface-hover)]"
+                >
+                  <span className="truncate font-medium">{stu.name}</span>
+                  <span className="ml-2 font-mono text-[10px] text-[var(--theme-text-subtle)]">
+                    Gr {stu.grade}
+                  </span>
+                </button>
+              ))}
+            </div>
+          ) : null}
+        </div>
+      ) : null}
     </header>
   );
 }

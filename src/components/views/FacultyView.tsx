@@ -1,21 +1,26 @@
 import { useMemo, useState } from 'react';
-import { BookOpenCheck, Edit2, Mail, MapPin, Plus, Trash2 } from 'lucide-react';
-import type { Department, FacultyMember } from '../../types/school';
+import { BookOpenCheck, Mail, MapPin, Plus } from 'lucide-react';
+import type { Department, FacultyMember, PrintDocumentPayload } from '../../types/school';
+import { getEntityPhoto, removeEntityPhoto, saveEntityPhoto } from '../../lib/mediaStorage';
 import { DeleteConfirmModal } from '../DeleteConfirmModal';
+import { EntityAvatar } from '../EntityAvatar';
 import { EntityFormModal } from '../EntityFormModal';
 import type { FieldConfig } from '../EntityFormModal';
 import { NeuronButton } from '../NeuronButton';
+import { TableRowActions } from '../TableActionButtons';
 
 export interface FacultyViewProps {
   faculty: FacultyMember[];
   onAddFaculty: (member: FacultyMember) => void;
   onUpdateFaculty: (member: FacultyMember) => void;
   onDeleteFaculty: (id: string, name: string) => void;
+  onPrintDocument?: (payload: PrintDocumentPayload) => void;
 }
 
 type DepartmentFilter = 'All' | Department;
 
 type FacultyFormValues = {
+  photo: string;
   name: string;
   role: string;
   department: Department;
@@ -27,6 +32,7 @@ type FacultyFormValues = {
 };
 
 const FACULTY_FIELDS: Array<FieldConfig<FacultyFormValues>> = [
+  { key: 'photo', label: 'Faculty Portrait', type: 'photo', required: false },
   { key: 'name', label: 'Faculty Name', type: 'text', placeholder: 'e.g. Dr. Maya Chen' },
   { key: 'role', label: 'Academic Title', type: 'text', placeholder: 'e.g. AP Physics Instructor' },
   {
@@ -48,6 +54,7 @@ const FACULTY_FIELDS: Array<FieldConfig<FacultyFormValues>> = [
 ];
 
 const EMPTY_FORM: FacultyFormValues = {
+  photo: '',
   name: '',
   role: '',
   department: 'STEM',
@@ -78,6 +85,7 @@ export function FacultyView({
   onAddFaculty,
   onUpdateFaculty,
   onDeleteFaculty,
+  onPrintDocument,
 }: FacultyViewProps) {
   const [departmentFilter, setDepartmentFilter] = useState<DepartmentFilter>('All');
   const [formOpen, setFormOpen] = useState<boolean>(false);
@@ -93,6 +101,7 @@ export function FacultyView({
 
   const initialValues: FacultyFormValues = editingMember
     ? {
+        photo: getEntityPhoto(editingMember.id) ?? '',
         name: editingMember.name,
         role: editingMember.role,
         department: editingMember.department,
@@ -120,29 +129,22 @@ export function FacultyView({
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <div
-            role="group"
-            aria-label="Filter faculty by department"
-            className="flex flex-wrap items-center gap-1 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-1"
-          >
-            {DEPARTMENT_FILTERS.map((dept) => {
-              const active = departmentFilter === dept;
-              return (
-                <button
-                  key={dept}
-                  type="button"
-                  onClick={() => setDepartmentFilter(dept)}
-                  aria-pressed={active}
-                  className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none ${
-                    active
-                      ? 'theme-segment-active'
-                      : 'text-[var(--theme-text-subtle)] hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)]'
-                  }`}
-                >
-                  {dept}
-                </button>
-              );
-            })}
+          <div>
+            <label htmlFor="faculty-dept-filter" className="sr-only">
+              Filter faculty by department
+            </label>
+            <select
+              id="faculty-dept-filter"
+              value={departmentFilter}
+              onChange={(e) => setDepartmentFilter(e.target.value as DepartmentFilter)}
+              className="h-11 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] px-3.5 text-sm text-[var(--theme-text-muted)] focus:border-[var(--theme-primary)] focus:outline-none focus:ring-2 focus:ring-[rgba(var(--theme-primary-rgb),0.25)]"
+            >
+              {DEPARTMENT_FILTERS.map((dept) => (
+                <option key={dept} value={dept}>
+                  {dept === 'All' ? 'All Departments' : dept}
+                </option>
+              ))}
+            </select>
           </div>
 
           <NeuronButton
@@ -184,11 +186,14 @@ export function FacultyView({
               >
                 <div className="min-w-0">
                   <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0 flex-1">
-                      <h3 className="truncate font-display text-base font-semibold text-[var(--theme-text)]">
-                        {member.name}
-                      </h3>
-                      <p className="mt-0.5 truncate text-xs text-[var(--theme-text-subtle)]">{member.role}</p>
+                    <div className="flex min-w-0 flex-1 items-center gap-3">
+                      <EntityAvatar entityId={member.id} name={member.name} size="md" />
+                      <div className="min-w-0 flex-1">
+                        <h3 className="truncate font-display text-base font-semibold text-[var(--theme-text)]">
+                          {member.name}
+                        </h3>
+                        <p className="mt-0.5 truncate text-xs text-[var(--theme-text-subtle)]">{member.role}</p>
+                      </div>
                     </div>
                     <span
                       className={`inline-flex shrink-0 items-center rounded-md px-2 py-0.5 text-xs font-medium ${DEPARTMENT_ACCENTS[member.department]}`}
@@ -230,7 +235,7 @@ export function FacultyView({
                     />
                   </div>
 
-                  <div className="mt-4 flex items-center justify-between gap-2">
+                  <div className="mt-4 flex items-center justify-between gap-2 border-t border-[var(--theme-border)] pt-3">
                     <a
                       href={`mailto:${member.email}`}
                       className="inline-flex min-w-0 flex-1 items-center gap-1.5 truncate text-xs text-[var(--theme-primary-text)] hover:text-[var(--theme-primary-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)]"
@@ -238,27 +243,34 @@ export function FacultyView({
                       <Mail className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       <span className="truncate">{member.email}</span>
                     </a>
-                    <div className="flex shrink-0 items-center gap-1">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setEditingMember(member);
-                          setFormOpen(true);
-                        }}
-                        aria-label={`Edit ${member.name}`}
-                        className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--theme-text-subtle)] transition-colors hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-primary-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none"
-                      >
-                        <Edit2 className="h-4 w-4" aria-hidden="true" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setDeletingMember(member)}
-                        aria-label={`Delete ${member.name}`}
-                        className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--theme-text-subtle)] transition-colors hover:bg-rose-500/15 hover:text-rose-700 dark:text-rose-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 motion-reduce:transition-none"
-                      >
-                        <Trash2 className="h-4 w-4" aria-hidden="true" />
-                      </button>
-                    </div>
+                    <TableRowActions
+                      compact
+                      entityLabel={member.name}
+                      onPrint={
+                        onPrintDocument
+                          ? () =>
+                              onPrintDocument({
+                                kind: 'id-card',
+                                roleLabel: 'Faculty',
+                                entityId: member.id,
+                                personName: member.name,
+                                codeOrId: member.id.toUpperCase(),
+                                departmentOrGrade: `${member.department} · ${member.room}`,
+                                subtitle: member.role,
+                                validThru: '2027-08-31',
+                                secondaryLine: `Subjects: ${member.subjects.join(', ')}`,
+                                tertiaryLine: member.email,
+                              })
+                          : undefined
+                      }
+                      printKind="id"
+                      printLabel="ID Card"
+                      onEdit={() => {
+                        setEditingMember(member);
+                        setFormOpen(true);
+                      }}
+                      onDelete={() => setDeletingMember(member)}
+                    />
                   </div>
                 </div>
               </article>
@@ -270,7 +282,7 @@ export function FacultyView({
       <EntityFormModal<FacultyFormValues>
         open={formOpen}
         title={editingMember ? 'Edit Faculty Assignment' : 'Add Faculty Member'}
-        subtitle="Manage department roster and comma-separated subjects"
+        subtitle="Manage department roster, portrait, and comma-separated subjects"
         submitLabel={editingMember ? 'Save Changes' : 'Add Faculty'}
         fields={FACULTY_FIELDS}
         initialValues={initialValues}
@@ -282,6 +294,11 @@ export function FacultyView({
           const subjects = values.subjects.length > 0 ? values.subjects : ['Advisory'];
 
           if (editingMember) {
+            if (values.photo) {
+              saveEntityPhoto(editingMember.id, values.photo);
+            } else {
+              removeEntityPhoto(editingMember.id);
+            }
             onUpdateFaculty({
               ...editingMember,
               name: values.name.trim(),
@@ -294,8 +311,12 @@ export function FacultyView({
               maxWeeklyPeriods: Math.max(values.weeklyPeriods, values.maxWeeklyPeriods),
             });
           } else {
+            const newId = `fac-${Date.now()}`;
+            if (values.photo) {
+              saveEntityPhoto(newId, values.photo);
+            }
             onAddFaculty({
-              id: `fac-${Date.now()}`,
+              id: newId,
               name: values.name.trim(),
               role: values.role.trim(),
               department: values.department,
@@ -317,6 +338,7 @@ export function FacultyView({
         onClose={() => setDeletingMember(null)}
         onConfirm={() => {
           if (deletingMember) {
+            removeEntityPhoto(deletingMember.id);
             onDeleteFaculty(deletingMember.id, deletingMember.name);
           }
         }}

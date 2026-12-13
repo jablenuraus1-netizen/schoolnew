@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { X } from 'lucide-react';
 import { NeuronButton } from './NeuronButton';
+import { PhotoUploadField } from './PhotoUploadField';
 
 export type FieldInputType =
   | 'text'
@@ -9,7 +10,8 @@ export type FieldInputType =
   | 'select'
   | 'date'
   | 'textarea'
-  | 'array';
+  | 'array'
+  | 'photo';
 
 export type FieldValue = string | number | string[];
 
@@ -132,6 +134,10 @@ export function EntityFormModal<TForm extends Record<string, FieldValue>>({
         continue;
       }
 
+      if (field.type === 'photo') {
+        continue;
+      }
+
       const raw = values[field.key];
 
       if (field.type === 'number') {
@@ -204,6 +210,19 @@ export function EntityFormModal<TForm extends Record<string, FieldValue>>({
             const inputId = `entity-field-${field.key}`;
             const errorId = `entity-error-${field.key}`;
             const val = values[field.key];
+
+            if (field.type === 'photo') {
+              return (
+                <div key={field.key}>
+                  <PhotoUploadField
+                    label={field.label}
+                    value={String(val ?? '')}
+                    onChange={(nextUrl) => updateField(field.key, nextUrl)}
+                    helperText={field.placeholder ?? 'Upload JPG or PNG portrait for directories & ID cards'}
+                  />
+                </div>
+              );
+            }
 
             return (
               <div key={field.key}>

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Edit2, Minus, Plus, RotateCcw, Search, Trash2 } from 'lucide-react';
+import { Minus, Plus, RotateCcw, Search } from 'lucide-react';
 import {
   Area,
   AreaChart,
@@ -11,9 +11,11 @@ import {
 } from 'recharts';
 import type { GradeBand, Student } from '../../types/school';
 import { DeleteConfirmModal } from '../DeleteConfirmModal';
+import { EntityAvatar } from '../EntityAvatar';
 import { EntityFormModal } from '../EntityFormModal';
 import type { FieldConfig } from '../EntityFormModal';
 import { NeuronButton } from '../NeuronButton';
+import { TableRowActions } from '../TableActionButtons';
 
 export interface AttendanceViewProps {
   students: Student[];
@@ -388,53 +390,56 @@ export function AttendanceView({
               />
             </div>
 
-            <div
-              role="group"
-              aria-label="Filter attendance by status"
-              className="flex flex-wrap items-center gap-1 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-1"
-            >
-              {(['All', 'Present', 'Absent'] as const).map((status) => {
-                const active = presenceFilter === status;
-                return (
-                  <button
-                    key={status}
-                    type="button"
-                    onClick={() => setPresenceFilter(status)}
-                    aria-pressed={active}
-                    className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
-                      active
-                        ? 'theme-segment-active'
-                        : 'text-[var(--theme-text-subtle)] hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)]'
-                    }`}
-                  >
-                    {status}
-                  </button>
-                );
-              })}
+            <div>
+              <label htmlFor="attendance-status-filter" className="sr-only">
+                Filter attendance by status
+              </label>
+              <select
+                id="attendance-status-filter"
+                value={presenceFilter}
+                onChange={(e) => setPresenceFilter(e.target.value as 'All' | 'Present' | 'Absent')}
+                className="h-10 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] px-3 text-xs font-medium text-[var(--theme-text-muted)] focus:border-[var(--theme-primary)] focus:outline-none focus:ring-2 focus:ring-[rgba(var(--theme-primary-rgb),0.25)]"
+              >
+                {(['All', 'Present', 'Absent'] as const).map((status) => (
+                  <option key={status} value={status}>
+                    {status === 'All' ? 'All Students' : status}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
         </div>
 
-        <div className="mt-4 hidden md:block overflow-x-auto rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)]">
-          <table className="w-full text-left text-sm text-[var(--theme-text-muted)]">
-            <thead className="border-b border-[var(--theme-border)] bg-[var(--theme-surface-alt)] text-xs uppercase tracking-wider text-[var(--theme-text-subtle)]">
+        <div className="mt-4 hidden md:block overflow-x-auto rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-surface)]">
+          <table className="w-full table-auto text-left text-sm text-[var(--theme-text-muted)]">
+            <thead className="border-b border-[var(--theme-border)] bg-[var(--theme-surface-alt)] text-[11px] uppercase tracking-wider text-[var(--theme-text-subtle)]">
               <tr>
-                <th scope="col" className="px-5 py-3.5">Student</th>
-                <th scope="col" className="px-4 py-3.5">Grade &amp; Room</th>
+                <th scope="col" className="px-4 py-3.5">Student</th>
+                <th scope="col" className="px-4 py-3.5">Placement</th>
                 <th scope="col" className="px-4 py-3.5">Check-In</th>
                 <th scope="col" className="px-4 py-3.5">Participation</th>
-                <th scope="col" className="px-5 py-3.5 text-right">Actions</th>
+                <th scope="col" className="px-4 py-3.5 text-right">Actions</th>
               </tr>
             </thead>
             <tbody>
               {filteredStudents.map((student, index) => (
                 <tr
                   key={student.id}
-                  style={{ animationDelay: `${index * 30}ms` }}
-                  className="group border-b border-[var(--theme-border)] transition-colors duration-200 hover:bg-[var(--theme-surface-hover)] animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100 motion-reduce:transition-none"
+                  style={{ animationDelay: `${index * 25}ms` }}
+                  className="border-b border-[var(--theme-border)] last:border-b-0 transition-colors duration-200 hover:bg-[var(--theme-surface-hover)] animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100 motion-reduce:transition-none"
                 >
-                  <td className="px-5 py-3.5 font-medium text-[var(--theme-text)]">{student.name}</td>
-                  <td className="px-4 py-3.5 font-mono text-xs text-[var(--theme-text-subtle)] tabular-nums">
+                  <td className="px-4 py-3">
+                    <div className="flex items-center gap-3">
+                      <EntityAvatar entityId={student.id} name={student.name} size="sm" />
+                      <div className="min-w-0">
+                        <p className="truncate font-medium text-[var(--theme-text)]">{student.name}</p>
+                        <p className="font-mono text-xs text-[var(--theme-text-subtle)] tabular-nums">
+                          {student.attendanceRate}% term rate
+                        </p>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="px-4 py-3 whitespace-nowrap font-mono text-xs text-[var(--theme-text-subtle)] tabular-nums">
                     Grade {student.grade} · {student.homeroom}
                   </td>
                   <td className="px-4 py-3.5">
@@ -495,25 +500,13 @@ export function AttendanceView({
                       </span>
                     </div>
                   </td>
-                  <td className="px-5 py-3.5 text-right">
-                    <div className="inline-flex items-center justify-end gap-1 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 motion-reduce:transition-none">
-                      <button
-                        type="button"
-                        onClick={() => setEditingStudent(student)}
-                        aria-label={`Edit attendance for ${student.name}`}
-                        className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--theme-text-subtle)] hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-primary-text)]"
-                      >
-                        <Edit2 className="h-4 w-4" aria-hidden="true" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setDeletingStudent(student)}
-                        aria-label={`Remove ${student.name} from roll call`}
-                        className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--theme-text-subtle)] hover:bg-rose-500/15 hover:text-rose-700 dark:text-rose-300"
-                      >
-                        <Trash2 className="h-4 w-4" aria-hidden="true" />
-                      </button>
-                    </div>
+                  <td className="px-4 py-3 text-right whitespace-nowrap">
+                    <TableRowActions
+                      compact
+                      entityLabel={student.name}
+                      onEdit={() => setEditingStudent(student)}
+                      onDelete={() => setDeletingStudent(student)}
+                    />
                   </td>
                 </tr>
               ))}
@@ -523,19 +516,22 @@ export function AttendanceView({
 
         <div className="mt-4 flex flex-col gap-3 md:hidden">
           {filteredStudents.map((student, index) => (
-            <div
+            <article
               key={student.id}
-              style={{ animationDelay: `${index * 30}ms` }}
-              className="flex flex-col gap-2 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-4 shadow-lg animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100"
+              style={{ animationDelay: `${index * 25}ms` }}
+              className="flex flex-col gap-2.5 rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-4 animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100"
             >
               <div className="flex items-start justify-between gap-2 pb-1">
-                <div className="min-w-0">
-                  <p className="truncate font-display text-sm font-semibold text-[var(--theme-text)]">
-                    {student.name}
-                  </p>
-                  <p className="truncate font-mono text-xs text-[var(--theme-text-subtle)] tabular-nums">
-                    Grade {student.grade} · {student.homeroom}
-                  </p>
+                <div className="flex min-w-0 items-center gap-3">
+                  <EntityAvatar entityId={student.id} name={student.name} size="md" />
+                  <div className="min-w-0">
+                    <p className="truncate font-display text-sm font-semibold text-[var(--theme-text)]">
+                      {student.name}
+                    </p>
+                    <p className="truncate font-mono text-xs text-[var(--theme-text-subtle)] tabular-nums">
+                      Grade {student.grade} · {student.homeroom}
+                    </p>
+                  </div>
                 </div>
                 <button
                   type="button"
@@ -598,27 +594,14 @@ export function AttendanceView({
                 </button>
               </div>
 
-              <div className="mt-2 flex items-center justify-end gap-2 border-t border-[var(--theme-border)] pt-3">
-                <button
-                  type="button"
-                  onClick={() => setEditingStudent(student)}
-                  aria-label={`Edit attendance for ${student.name}`}
-                  className="inline-flex items-center gap-1 rounded-lg bg-cyan-500/15 px-2.5 py-1.5 text-xs font-medium text-[var(--theme-primary-text)] ring-1 ring-cyan-400/30 hover:bg-[rgba(var(--theme-primary-rgb),0.24)]"
-                >
-                  <Edit2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Edit</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDeletingStudent(student)}
-                  aria-label={`Remove ${student.name} from roll call`}
-                  className="inline-flex items-center gap-1 rounded-lg bg-rose-500/15 px-2.5 py-1.5 text-xs font-medium text-rose-700 dark:text-rose-300 ring-1 ring-rose-600/25 dark:ring-rose-500/30 hover:bg-rose-500/25"
-                >
-                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Delete</span>
-                </button>
+              <div className="mt-2 flex items-center justify-end border-t border-[var(--theme-border)] pt-3">
+                <TableRowActions
+                  entityLabel={student.name}
+                  onEdit={() => setEditingStudent(student)}
+                  onDelete={() => setDeletingStudent(student)}
+                />
               </div>
-            </div>
+            </article>
           ))}
         </div>
       </section>

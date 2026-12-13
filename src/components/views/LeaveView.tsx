@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
-import { CalendarOff, Check, Edit2, Plus, Search, Trash2, X } from 'lucide-react';
+import { Check, Plus, Search, X } from 'lucide-react';
 import type { LeaveRequest, LeaveStatus, LeaveType } from '../../types/school';
 import { DeleteConfirmModal } from '../DeleteConfirmModal';
 import { EntityFormModal } from '../EntityFormModal';
 import type { FieldConfig } from '../EntityFormModal';
 import { NeuronButton } from '../NeuronButton';
+import { LovelyActionButton, TableRowActions } from '../TableActionButtons';
 
 export interface LeaveViewProps {
   requests: LeaveRequest[];
@@ -124,29 +125,22 @@ export function LeaveView({
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div
-              role="group"
-              aria-label="Filter leave requests by status"
-              className="flex flex-wrap items-center gap-1 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-1"
-            >
-              {STATUS_FILTERS.map((st) => {
-                const active = statusFilter === st;
-                return (
-                  <button
-                    key={st}
-                    type="button"
-                    onClick={() => setStatusFilter(st)}
-                    aria-pressed={active}
-                    className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none ${
-                      active
-                        ? 'theme-segment-active'
-                        : 'text-[var(--theme-text-subtle)] hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)]'
-                    }`}
-                  >
-                    {st}
-                  </button>
-                );
-              })}
+            <div>
+              <label htmlFor="leave-status-filter" className="sr-only">
+                Filter leave requests by status
+              </label>
+              <select
+                id="leave-status-filter"
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value as 'All' | LeaveStatus)}
+                className="h-11 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] px-3.5 text-sm text-[var(--theme-text-muted)] focus:border-[var(--theme-primary)] focus:outline-none focus:ring-2 focus:ring-[rgba(var(--theme-primary-rgb),0.25)]"
+              >
+                {STATUS_FILTERS.map((st) => (
+                  <option key={st} value={st}>
+                    {st === 'All' ? 'All Requests' : st}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <NeuronButton
@@ -173,90 +167,73 @@ export function LeaveView({
         </div>
       ) : (
         <>
-          <div className="hidden md:block overflow-x-auto rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)]">
-            <table className="w-full text-left text-sm text-[var(--theme-text-muted)]">
-              <thead className="border-b border-[var(--theme-border)] bg-[var(--theme-surface-alt)] text-xs uppercase tracking-wider text-[var(--theme-text-subtle)]">
+          <div className="hidden md:block overflow-x-auto rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-surface)]">
+            <table className="w-full table-auto text-left text-sm text-[var(--theme-text-muted)]">
+              <thead className="border-b border-[var(--theme-border)] bg-[var(--theme-surface-alt)] text-[11px] uppercase tracking-wider text-[var(--theme-text-subtle)]">
                 <tr>
-                  <th scope="col" className="px-5 py-3.5">Staff Member</th>
-                  <th scope="col" className="px-4 py-3.5">Type</th>
-                  <th scope="col" className="px-4 py-3.5">Dates</th>
+                  <th scope="col" className="px-4 py-3.5">Staff Member</th>
+                  <th scope="col" className="px-4 py-3.5">Type &amp; Dates</th>
                   <th scope="col" className="px-4 py-3.5">Reason</th>
                   <th scope="col" className="px-4 py-3.5 text-right">Status</th>
-                  <th scope="col" className="px-5 py-3.5 text-right">Actions</th>
+                  <th scope="col" className="px-4 py-3.5 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {filteredRequests.map((req, index) => (
                   <tr
                     key={req.id}
-                    style={{ animationDelay: `${index * 30}ms` }}
-                    className="group border-b border-[var(--theme-border)] transition-colors duration-200 hover:bg-[var(--theme-surface-hover)] animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100 motion-reduce:transition-none"
+                    style={{ animationDelay: `${index * 25}ms` }}
+                    className="border-b border-[var(--theme-border)] last:border-b-0 transition-colors duration-200 hover:bg-[var(--theme-surface-hover)] animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100 motion-reduce:transition-none"
                   >
-                    <td className="px-5 py-3.5">
+                    <td className="px-4 py-3">
                       <p className="font-medium text-[var(--theme-text)]">{req.staffName}</p>
                       <p className="text-xs text-[var(--theme-text-subtle)]">{req.role}</p>
                     </td>
-                    <td className="px-4 py-3.5">
-                      <span className="rounded-md bg-[var(--theme-surface-alt)] px-2 py-0.5 text-xs text-[var(--theme-text-muted)] ring-1 ring-[var(--theme-border)]">
-                        {req.leaveType}
-                      </span>
+                    <td className="px-4 py-3 whitespace-nowrap">
+                      <p className="text-xs font-medium text-[var(--theme-text)]">{req.leaveType}</p>
+                      <p className="font-mono text-xs text-[var(--theme-primary-text)] tabular-nums">
+                        {req.startDate} &rarr; {req.endDate}
+                      </p>
                     </td>
-                    <td className="px-4 py-3.5 font-mono text-xs text-[var(--theme-primary-text)] tabular-nums whitespace-nowrap">
-                      {req.startDate} &rarr; {req.endDate}
-                    </td>
-                    <td className="max-w-xs px-4 py-3.5">
+                    <td className="max-w-xs px-4 py-3">
                       <p className="line-clamp-1 text-xs text-[var(--theme-text-muted)]">{req.reason}</p>
                     </td>
-                    <td className="px-4 py-3.5 text-right">
+                    <td className="px-4 py-3 text-right">
                       <span
                         className={`inline-flex items-center rounded-md px-2.5 py-0.5 text-xs font-medium ${STATUS_BADGE[req.status]}`}
                       >
                         {req.status}
                       </span>
                     </td>
-                    <td className="px-5 py-3.5 text-right">
+                    <td className="px-4 py-3 text-right whitespace-nowrap">
                       <div className="inline-flex items-center justify-end gap-1.5">
                         {req.status === 'Pending' ? (
                           <>
-                            <button
-                              type="button"
+                            <LovelyActionButton
                               onClick={() => onUpdateRequest({ ...req, status: 'Approved' })}
-                              className="inline-flex h-8 items-center gap-1 rounded-lg bg-emerald-500/15 px-2.5 text-xs font-medium text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-400/30 hover:bg-emerald-500/25"
-                            >
-                              <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                              <span>Approve</span>
-                            </button>
-                            <button
-                              type="button"
+                              ariaLabel={`Approve leave for ${req.staffName}`}
+                              tone="emerald"
+                              icon={Check}
+                              label="Approve"
+                            />
+                            <LovelyActionButton
                               onClick={() => onUpdateRequest({ ...req, status: 'Declined' })}
-                              className="inline-flex h-8 items-center gap-1 rounded-lg bg-rose-500/15 px-2.5 text-xs font-medium text-rose-700 dark:text-rose-300 ring-1 ring-rose-400/30 hover:bg-rose-500/25"
-                            >
-                              <X className="h-3.5 w-3.5" aria-hidden="true" />
-                              <span>Decline</span>
-                            </button>
+                              ariaLabel={`Decline leave for ${req.staffName}`}
+                              tone="danger"
+                              icon={X}
+                              label="Decline"
+                            />
                           </>
                         ) : null}
-                        <div className="inline-flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 motion-reduce:transition-none">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setEditingReq(req);
-                              setFormOpen(true);
-                            }}
-                            aria-label={`Edit leave request for ${req.staffName}`}
-                            className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--theme-text-subtle)] transition-colors hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-primary-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)]"
-                          >
-                            <Edit2 className="h-4 w-4" aria-hidden="true" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setDeletingReq(req)}
-                            aria-label={`Delete leave request for ${req.staffName}`}
-                            className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--theme-text-subtle)] transition-colors hover:bg-rose-500/15 hover:text-rose-700 dark:text-rose-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
-                          >
-                            <Trash2 className="h-4 w-4" aria-hidden="true" />
-                          </button>
-                        </div>
+                        <TableRowActions
+                          compact
+                          entityLabel={req.staffName}
+                          onEdit={() => {
+                            setEditingReq(req);
+                            setFormOpen(true);
+                          }}
+                          onDelete={() => setDeletingReq(req)}
+                        />
                       </div>
                     </td>
                   </tr>
@@ -267,22 +244,19 @@ export function LeaveView({
 
           <div className="flex flex-col gap-3 md:hidden">
             {filteredRequests.map((req, index) => (
-              <div
+              <article
                 key={req.id}
-                style={{ animationDelay: `${index * 30}ms` }}
-                className="flex flex-col gap-2 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-4 shadow-lg animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100"
+                style={{ animationDelay: `${index * 25}ms` }}
+                className="flex flex-col gap-2.5 rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-4 animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100"
               >
-                <div className="flex items-start justify-between gap-2 pb-1">
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[rgba(var(--theme-secondary-rgb),0.14)] text-[var(--theme-secondary-text)] ring-1 ring-[rgba(var(--theme-secondary-rgb),0.32)]">
-                      <CalendarOff className="h-4 w-4" aria-hidden="true" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="truncate font-display text-sm font-semibold text-[var(--theme-text)]">
-                        {req.staffName}
-                      </p>
-                      <p className="truncate text-xs text-[var(--theme-text-subtle)]">{req.role}</p>
-                    </div>
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="truncate font-display text-sm font-semibold text-[var(--theme-text)]">
+                      {req.staffName}
+                    </p>
+                    <p className="truncate text-xs text-[var(--theme-text-subtle)]">
+                      {req.role} · {req.leaveType}
+                    </p>
                   </div>
                   <span
                     className={`inline-flex shrink-0 items-center rounded-md px-2 py-0.5 text-xs font-medium ${STATUS_BADGE[req.status]}`}
@@ -291,65 +265,41 @@ export function LeaveView({
                   </span>
                 </div>
 
-                <div className="flex items-center justify-between gap-3 text-sm">
-                  <span className="shrink-0 text-[var(--theme-text-subtle)]">Category</span>
-                  <span className="rounded-md bg-[var(--theme-surface-alt)] px-2 py-0.5 text-xs text-[var(--theme-text-muted)] ring-1 ring-[var(--theme-border)]">
-                    {req.leaveType}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between gap-3 text-sm">
-                  <span className="shrink-0 text-[var(--theme-text-subtle)]">Dates</span>
-                  <span className="font-mono text-xs font-medium text-[var(--theme-primary-text)] tabular-nums">
-                    {req.startDate} &rarr; {req.endDate}
-                  </span>
-                </div>
+                <p className="font-mono text-xs font-medium text-[var(--theme-primary-text)] tabular-nums">
+                  {req.startDate} &rarr; {req.endDate}
+                </p>
 
                 <p className="line-clamp-2 text-xs leading-relaxed text-[var(--theme-text-muted)]">{req.reason}</p>
 
-                <div className="mt-2 flex flex-wrap items-center justify-end gap-2 border-t border-[var(--theme-border)] pt-3">
+                <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[var(--theme-border)] pt-3">
                   {req.status === 'Pending' ? (
                     <>
-                      <button
-                        type="button"
+                      <LovelyActionButton
                         onClick={() => onUpdateRequest({ ...req, status: 'Approved' })}
-                        className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/15 px-2.5 py-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-400/30 hover:bg-emerald-500/25"
-                      >
-                        <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Approve</span>
-                      </button>
-                      <button
-                        type="button"
+                        ariaLabel={`Approve leave for ${req.staffName}`}
+                        tone="emerald"
+                        icon={Check}
+                        label="Approve"
+                      />
+                      <LovelyActionButton
                         onClick={() => onUpdateRequest({ ...req, status: 'Declined' })}
-                        className="inline-flex items-center gap-1 rounded-lg bg-rose-500/15 px-2.5 py-1.5 text-xs font-medium text-rose-700 dark:text-rose-300 ring-1 ring-rose-400/30 hover:bg-rose-500/25"
-                      >
-                        <X className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Decline</span>
-                      </button>
+                        ariaLabel={`Decline leave for ${req.staffName}`}
+                        tone="danger"
+                        icon={X}
+                        label="Decline"
+                      />
                     </>
                   ) : null}
-                  <button
-                    type="button"
-                    onClick={() => {
+                  <TableRowActions
+                    entityLabel={req.staffName}
+                    onEdit={() => {
                       setEditingReq(req);
                       setFormOpen(true);
                     }}
-                    aria-label={`Edit leave request for ${req.staffName}`}
-                    className="inline-flex items-center gap-1 rounded-lg bg-[rgba(var(--theme-primary-rgb),0.15)] px-2.5 py-1.5 text-xs font-medium text-[var(--theme-primary-text)] ring-1 ring-[rgba(var(--theme-primary-rgb),0.32)] hover:bg-[rgba(var(--theme-primary-rgb),0.24)]"
-                  >
-                    <Edit2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Edit</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setDeletingReq(req)}
-                    aria-label={`Delete leave request for ${req.staffName}`}
-                    className="inline-flex items-center gap-1 rounded-lg bg-rose-500/15 px-2.5 py-1.5 text-xs font-medium text-rose-700 dark:text-rose-300 ring-1 ring-rose-600/25 dark:ring-rose-500/30 hover:bg-rose-500/25"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Delete</span>
-                  </button>
+                    onDelete={() => setDeletingReq(req)}
+                  />
                 </div>
-              </div>
+              </article>
             ))}
           </div>
         </>

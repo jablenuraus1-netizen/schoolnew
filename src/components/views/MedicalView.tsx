@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
-import { Edit2, HeartPulse, Phone, Plus, Search, Trash2 } from 'lucide-react';
+import { Phone, Plus, Search } from 'lucide-react';
 import type { MedicalRecord, MedicalSeverity } from '../../types/school';
 import { DeleteConfirmModal } from '../DeleteConfirmModal';
 import { EntityFormModal } from '../EntityFormModal';
 import type { FieldConfig } from '../EntityFormModal';
 import { NeuronButton } from '../NeuronButton';
+import { TableRowActions } from '../TableActionButtons';
 
 export interface MedicalViewProps {
   records: MedicalRecord[];
@@ -108,29 +109,22 @@ export function MedicalView({
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div
-              role="group"
-              aria-label="Filter medical records by severity"
-              className="flex flex-wrap items-center gap-1 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-1"
-            >
-              {(['All', 'Low', 'Medium', 'High'] as const).map((sev) => {
-                const active = severityFilter === sev;
-                return (
-                  <button
-                    key={sev}
-                    type="button"
-                    onClick={() => setSeverityFilter(sev)}
-                    aria-pressed={active}
-                    className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none ${
-                      active
-                        ? 'theme-segment-active'
-                        : 'text-[var(--theme-text-subtle)] hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)]'
-                    }`}
-                  >
-                    {sev}
-                  </button>
-                );
-              })}
+            <div>
+              <label htmlFor="medical-severity-filter" className="sr-only">
+                Filter medical records by severity
+              </label>
+              <select
+                id="medical-severity-filter"
+                value={severityFilter}
+                onChange={(e) => setSeverityFilter(e.target.value as 'All' | MedicalSeverity)}
+                className="h-11 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] px-3.5 text-sm text-[var(--theme-text-muted)] focus:border-[var(--theme-primary)] focus:outline-none focus:ring-2 focus:ring-[rgba(var(--theme-primary-rgb),0.25)]"
+              >
+                {(['All', 'Low', 'Medium', 'High'] as const).map((sev) => (
+                  <option key={sev} value={sev}>
+                    {sev === 'All' ? 'All Severities' : `${sev} Priority`}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <NeuronButton
@@ -157,60 +151,49 @@ export function MedicalView({
         </div>
       ) : (
         <>
-          <div className="hidden md:block overflow-x-auto rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)]">
-            <table className="w-full text-left text-sm text-[var(--theme-text-muted)]">
-              <thead className="border-b border-[var(--theme-border)] bg-[var(--theme-surface-alt)] text-xs uppercase tracking-wider text-[var(--theme-text-subtle)]">
+          <div className="hidden md:block overflow-x-auto rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-surface)]">
+            <table className="w-full table-auto text-left text-sm text-[var(--theme-text-muted)]">
+              <thead className="border-b border-[var(--theme-border)] bg-[var(--theme-surface-alt)] text-[11px] uppercase tracking-wider text-[var(--theme-text-subtle)]">
                 <tr>
-                  <th scope="col" className="px-5 py-3.5">Student</th>
-                  <th scope="col" className="px-4 py-3.5">Condition</th>
+                  <th scope="col" className="px-4 py-3.5">Student &amp; Condition</th>
                   <th scope="col" className="px-4 py-3.5">Protocol &amp; Notes</th>
                   <th scope="col" className="px-4 py-3.5">Emergency Contact</th>
                   <th scope="col" className="px-4 py-3.5 text-right">Severity</th>
-                  <th scope="col" className="px-5 py-3.5 text-right">Actions</th>
+                  <th scope="col" className="px-4 py-3.5 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {filteredRecords.map((rec, index) => (
                   <tr
                     key={rec.id}
-                    style={{ animationDelay: `${index * 30}ms` }}
-                    className="group border-b border-[var(--theme-border)] transition-colors duration-200 hover:bg-[var(--theme-surface-hover)] animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100 motion-reduce:transition-none"
+                    style={{ animationDelay: `${index * 25}ms` }}
+                    className="border-b border-[var(--theme-border)] last:border-b-0 transition-colors duration-200 hover:bg-[var(--theme-surface-hover)] animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100 motion-reduce:transition-none"
                   >
-                    <td className="px-5 py-3.5 font-medium text-[var(--theme-text)]">{rec.studentName}</td>
-                    <td className="px-4 py-3.5 text-xs font-medium text-[var(--theme-primary-text)]">{rec.condition}</td>
-                    <td className="max-w-xs px-4 py-3.5">
+                    <td className="px-4 py-3">
+                      <p className="font-medium text-[var(--theme-text)]">{rec.studentName}</p>
+                      <p className="text-xs font-medium text-[var(--theme-primary-text)]">{rec.condition}</p>
+                    </td>
+                    <td className="max-w-xs px-4 py-3">
                       <p className="line-clamp-1 text-xs text-[var(--theme-text-muted)]">{rec.notes}</p>
                     </td>
-                    <td className="px-4 py-3.5 text-xs text-[var(--theme-text-muted)]">{rec.emergencyContact}</td>
-                    <td className="px-4 py-3.5 text-right">
+                    <td className="px-4 py-3 text-xs text-[var(--theme-text-muted)]">{rec.emergencyContact}</td>
+                    <td className="px-4 py-3 text-right">
                       <span
                         className={`inline-flex items-center rounded-md px-2.5 py-0.5 text-xs font-medium ${SEVERITY_BADGE[rec.severity]}`}
                       >
                         {rec.severity}
                       </span>
                     </td>
-                    <td className="px-5 py-3.5 text-right">
-                      <div className="inline-flex items-center justify-end gap-1.5 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 motion-reduce:transition-none">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setEditingRecord(rec);
-                            setFormOpen(true);
-                          }}
-                          aria-label={`Edit medical record for ${rec.studentName}`}
-                          className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--theme-text-subtle)] transition-colors hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-primary-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)]"
-                        >
-                          <Edit2 className="h-4 w-4" aria-hidden="true" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setDeletingRecord(rec)}
-                          aria-label={`Delete medical record for ${rec.studentName}`}
-                          className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--theme-text-subtle)] transition-colors hover:bg-rose-500/15 hover:text-rose-700 dark:text-rose-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
-                        >
-                          <Trash2 className="h-4 w-4" aria-hidden="true" />
-                        </button>
-                      </div>
+                    <td className="px-4 py-3 text-right whitespace-nowrap">
+                      <TableRowActions
+                        compact
+                        entityLabel={rec.studentName}
+                        onEdit={() => {
+                          setEditingRecord(rec);
+                          setFormOpen(true);
+                        }}
+                        onDelete={() => setDeletingRecord(rec)}
+                      />
                     </td>
                   </tr>
                 ))}
@@ -220,22 +203,17 @@ export function MedicalView({
 
           <div className="flex flex-col gap-3 md:hidden">
             {filteredRecords.map((rec, index) => (
-              <div
+              <article
                 key={rec.id}
-                style={{ animationDelay: `${index * 30}ms` }}
-                className="flex flex-col gap-2 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-4 shadow-lg animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100"
+                style={{ animationDelay: `${index * 25}ms` }}
+                className="flex flex-col gap-2.5 rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-4 animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100"
               >
-                <div className="flex items-start justify-between gap-2 pb-1">
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-rose-500/15 text-rose-700 dark:text-rose-300 ring-1 ring-rose-400/30">
-                      <HeartPulse className="h-4 w-4" aria-hidden="true" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="truncate font-display text-sm font-semibold text-[var(--theme-text)]">
-                        {rec.studentName}
-                      </p>
-                      <p className="truncate text-xs font-medium text-[var(--theme-primary-text)]">{rec.condition}</p>
-                    </div>
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="truncate font-display text-sm font-semibold text-[var(--theme-text)]">
+                      {rec.studentName}
+                    </p>
+                    <p className="truncate text-xs font-medium text-[var(--theme-primary-text)]">{rec.condition}</p>
                   </div>
                   <span
                     className={`inline-flex shrink-0 items-center rounded-md px-2 py-0.5 text-xs font-medium ${SEVERITY_BADGE[rec.severity]}`}
@@ -246,38 +224,21 @@ export function MedicalView({
 
                 <p className="line-clamp-2 text-xs leading-relaxed text-[var(--theme-text-muted)]">{rec.notes}</p>
 
-                <div className="flex items-center justify-between gap-3 text-sm">
-                  <span className="shrink-0 text-[var(--theme-text-subtle)]">Emergency</span>
-                  <span className="inline-flex min-w-0 items-center gap-1 truncate text-xs font-medium text-[var(--theme-text-muted)]">
+                <div className="flex items-center justify-between gap-2 border-t border-[var(--theme-border)] pt-3">
+                  <span className="inline-flex min-w-0 items-center gap-1 truncate text-xs text-[var(--theme-text-muted)]">
                     <Phone className="h-3.5 w-3.5 shrink-0 text-[var(--theme-text-subtle)]" aria-hidden="true" />
                     <span className="truncate">{rec.emergencyContact}</span>
                   </span>
-                </div>
-
-                <div className="mt-2 flex items-center justify-end gap-2 border-t border-[var(--theme-border)] pt-3">
-                  <button
-                    type="button"
-                    onClick={() => {
+                  <TableRowActions
+                    entityLabel={rec.studentName}
+                    onEdit={() => {
                       setEditingRecord(rec);
                       setFormOpen(true);
                     }}
-                    aria-label={`Edit medical record for ${rec.studentName}`}
-                    className="inline-flex items-center gap-1 rounded-lg bg-[rgba(var(--theme-primary-rgb),0.15)] px-2.5 py-1.5 text-xs font-medium text-[var(--theme-primary-text)] ring-1 ring-[rgba(var(--theme-primary-rgb),0.32)] hover:bg-[rgba(var(--theme-primary-rgb),0.24)]"
-                  >
-                    <Edit2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Edit</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setDeletingRecord(rec)}
-                    aria-label={`Delete medical record for ${rec.studentName}`}
-                    className="inline-flex items-center gap-1 rounded-lg bg-rose-500/15 px-2.5 py-1.5 text-xs font-medium text-rose-700 dark:text-rose-300 ring-1 ring-rose-600/25 dark:ring-rose-500/30 hover:bg-rose-500/25"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Delete</span>
-                  </button>
+                    onDelete={() => setDeletingRecord(rec)}
+                  />
                 </div>
-              </div>
+              </article>
             ))}
           </div>
         </>

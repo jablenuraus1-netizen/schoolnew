@@ -1,53 +1,72 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
-  Award,
-  BookOpen,
+  Building2,
   Bus,
-  Calendar,
-  CalendarCheck,
   CalendarClock,
-  Check,
-  CheckCircle2,
   ChevronRight,
-  Clock,
-  CreditCard,
-  Edit2,
-  FileText,
-  GraduationCap,
-  Home,
-  Library,
+  IdCard,
   MapPin,
-  Pause,
-  Play,
+  Palette,
+  Phone,
   Plus,
-  Sparkles,
-  Trash2,
-  Trophy,
-  Users,
+  Settings2,
+  TrendingUp,
+  UserCog,
+  UserPlus,
+  Wallet,
 } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
-import { LIVE_TIMETABLE } from '../../data/mockSchoolData';
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
+import { DEPARTMENT_METRICS, LIVE_TIMETABLE } from '../../data/mockSchoolData';
+import { useAnimatedNumber } from '../../hooks/useAnimatedNumber';
+import { DEFAULT_SCHOOL_PROFILE, getPayrollExtra } from '../../lib/mediaStorage';
 import type {
+  BusRoute,
   FacultyMember,
+  Invoice,
   NoticeAudience,
   NoticeItem,
   NoticeStatus,
+  PrintDocumentPayload,
+  SchoolProfile,
+  StaffMember,
   Student,
+  SubstituteTeacher,
   ViewKey,
 } from '../../types/school';
-import { ChartsSection } from '../ChartsSection';
 import { DeleteConfirmModal } from '../DeleteConfirmModal';
+import { EntityAvatar } from '../EntityAvatar';
 import { EntityFormModal } from '../EntityFormModal';
 import type { FieldConfig } from '../EntityFormModal';
+import { SchoolLogoMark } from '../SchoolLogoMark';
+import { TableRowActions } from '../TableActionButtons';
 
 export interface OverviewViewProps {
   students: Student[];
   faculty: FacultyMember[];
   notices: NoticeItem[];
+  invoices?: Invoice[];
+  staff?: StaffMember[];
+  substitutes?: SubstituteTeacher[];
+  routes?: BusRoute[];
+  schoolProfile?: SchoolProfile;
+  userName?: string | null;
   onAddNotice: (notice: NoticeItem) => void;
   onUpdateNotice: (notice: NoticeItem) => void;
   onDeleteNotice: (id: string, title: string) => void;
+  onSelectStudent?: (student: Student) => void;
+  onOpenThemes?: () => void;
+  onOpenAddStudent?: () => void;
+  onOpenSchoolSettings?: () => void;
+  onPrintDocument?: (payload: PrintDocumentPayload) => void;
   onNavigate: (view: ViewKey) => void;
 }
 
@@ -60,142 +79,182 @@ type NoticeFormValues = {
   location: string;
 };
 
-interface HeroSlide {
-  id: string;
-  badge: string;
-  title: string;
-  summary: string;
-  pillText: string;
-  targetView: ViewKey;
+type MetricTabKey = 'attendance' | 'hours' | 'revenue' | 'admissions';
+type ChartRange = '7D' | '30D' | '90D' | '12M';
+type ClockMode = 'Weekdays' | 'Weekends';
+type RosterSortMode = 'attendance' | 'gpa' | 'participation' | 'senior';
+type DashboardFocus = 'all' | 'academics' | 'operations' | 'finance';
+
+interface TrendPoint {
+  date: string;
+  current: number;
+  previous: number;
 }
 
-interface ModuleShowcaseItem {
-  key: ViewKey;
-  title: string;
-  subtitle: string;
-  metric: string;
-  icon: LucideIcon;
-  gradient: string;
-  done: boolean;
-}
+const CHART_SERIES: Record<MetricTabKey, Record<ChartRange, TrendPoint[]>> = {
+  attendance: {
+    '7D': [
+      { date: 'Mon', current: 91, previous: 87 },
+      { date: 'Tue', current: 93, previous: 88 },
+      { date: 'Wed', current: 95, previous: 90 },
+      { date: 'Thu', current: 94, previous: 89 },
+      { date: 'Fri', current: 92, previous: 88 },
+      { date: 'Sat', current: 89, previous: 84 },
+      { date: 'Sun', current: 94, previous: 89 },
+    ],
+    '30D': [
+      { date: 'Nov 5', current: 86, previous: 81 },
+      { date: 'Nov 10', current: 89, previous: 83 },
+      { date: 'Nov 15', current: 92, previous: 86 },
+      { date: 'Nov 20', current: 90, previous: 85 },
+      { date: 'Nov 25', current: 94, previous: 88 },
+      { date: 'Nov 30', current: 95, previous: 89 },
+      { date: 'Dec 4', current: 96, previous: 90 },
+    ],
+    '90D': [
+      { date: 'Sep 15', current: 84, previous: 79 },
+      { date: 'Oct 1', current: 88, previous: 82 },
+      { date: 'Oct 15', current: 90, previous: 85 },
+      { date: 'Nov 1', current: 92, previous: 87 },
+      { date: 'Nov 15', current: 94, previous: 88 },
+      { date: 'Dec 1', current: 95, previous: 90 },
+    ],
+    '12M': [
+      { date: 'Jan', current: 85, previous: 80 },
+      { date: 'Mar', current: 88, previous: 83 },
+      { date: 'May', current: 91, previous: 86 },
+      { date: 'Jul', current: 87, previous: 82 },
+      { date: 'Sep', current: 93, previous: 88 },
+      { date: 'Nov', current: 95, previous: 90 },
+    ],
+  },
+  hours: {
+    '7D': [
+      { date: 'Mon', current: 142, previous: 130 },
+      { date: 'Tue', current: 158, previous: 142 },
+      { date: 'Wed', current: 164, previous: 148 },
+      { date: 'Thu', current: 160, previous: 146 },
+      { date: 'Fri', current: 152, previous: 138 },
+      { date: 'Sat', current: 74, previous: 62 },
+      { date: 'Sun', current: 46, previous: 40 },
+    ],
+    '30D': [
+      { date: 'Nov 5', current: 610, previous: 560 },
+      { date: 'Nov 10', current: 642, previous: 585 },
+      { date: 'Nov 15', current: 668, previous: 604 },
+      { date: 'Nov 20', current: 655, previous: 598 },
+      { date: 'Nov 25', current: 690, previous: 620 },
+      { date: 'Nov 30', current: 715, previous: 645 },
+      { date: 'Dec 4', current: 734, previous: 660 },
+    ],
+    '90D': [
+      { date: 'Sep 15', current: 1840, previous: 1680 },
+      { date: 'Oct 1', current: 1920, previous: 1740 },
+      { date: 'Oct 15', current: 1980, previous: 1810 },
+      { date: 'Nov 1', current: 2050, previous: 1860 },
+      { date: 'Nov 15', current: 2120, previous: 1920 },
+      { date: 'Dec 1', current: 2210, previous: 1990 },
+    ],
+    '12M': [
+      { date: 'Jan', current: 7400, previous: 6800 },
+      { date: 'Mar', current: 7850, previous: 7100 },
+      { date: 'May', current: 8120, previous: 7420 },
+      { date: 'Jul', current: 6100, previous: 5650 },
+      { date: 'Sep', current: 8420, previous: 7690 },
+      { date: 'Nov', current: 8790, previous: 8020 },
+    ],
+  },
+  revenue: {
+    '7D': [
+      { date: 'Mon', current: 18, previous: 15 },
+      { date: 'Tue', current: 24, previous: 20 },
+      { date: 'Wed', current: 31, previous: 26 },
+      { date: 'Thu', current: 29, previous: 24 },
+      { date: 'Fri', current: 36, previous: 30 },
+      { date: 'Sat', current: 22, previous: 19 },
+      { date: 'Sun', current: 27, previous: 21 },
+    ],
+    '30D': [
+      { date: 'Nov 5', current: 92, previous: 82 },
+      { date: 'Nov 10', current: 108, previous: 94 },
+      { date: 'Nov 15', current: 121, previous: 106 },
+      { date: 'Nov 20', current: 134, previous: 118 },
+      { date: 'Nov 25', current: 146, previous: 129 },
+      { date: 'Nov 30', current: 158, previous: 138 },
+      { date: 'Dec 4', current: 172, previous: 149 },
+    ],
+    '90D': [
+      { date: 'Sep 15', current: 260, previous: 228 },
+      { date: 'Oct 1', current: 310, previous: 274 },
+      { date: 'Oct 15', current: 358, previous: 312 },
+      { date: 'Nov 1', current: 412, previous: 355 },
+      { date: 'Nov 15', current: 465, previous: 402 },
+      { date: 'Dec 1', current: 518, previous: 446 },
+    ],
+    '12M': [
+      { date: 'Jan', current: 1420, previous: 1280 },
+      { date: 'Mar', current: 1580, previous: 1410 },
+      { date: 'May', current: 1740, previous: 1540 },
+      { date: 'Jul', current: 1620, previous: 1450 },
+      { date: 'Sep', current: 1960, previous: 1710 },
+      { date: 'Nov', current: 2180, previous: 1890 },
+    ],
+  },
+  admissions: {
+    '7D': [
+      { date: 'Mon', current: 6, previous: 4 },
+      { date: 'Tue', current: 9, previous: 6 },
+      { date: 'Wed', current: 11, previous: 8 },
+      { date: 'Thu', current: 8, previous: 7 },
+      { date: 'Fri', current: 14, previous: 10 },
+      { date: 'Sat', current: 10, previous: 7 },
+      { date: 'Sun', current: 12, previous: 9 },
+    ],
+    '30D': [
+      { date: 'Nov 5', current: 28, previous: 22 },
+      { date: 'Nov 10', current: 35, previous: 28 },
+      { date: 'Nov 15', current: 44, previous: 34 },
+      { date: 'Nov 20', current: 52, previous: 40 },
+      { date: 'Nov 25', current: 64, previous: 48 },
+      { date: 'Nov 30', current: 76, previous: 58 },
+      { date: 'Dec 4', current: 88, previous: 66 },
+    ],
+    '90D': [
+      { date: 'Sep 15', current: 82, previous: 64 },
+      { date: 'Oct 1', current: 108, previous: 85 },
+      { date: 'Oct 15', current: 136, previous: 106 },
+      { date: 'Nov 1', current: 168, previous: 132 },
+      { date: 'Nov 15', current: 196, previous: 154 },
+      { date: 'Dec 1', current: 228, previous: 178 },
+    ],
+    '12M': [
+      { date: 'Jan', current: 140, previous: 112 },
+      { date: 'Mar', current: 186, previous: 148 },
+      { date: 'May', current: 230, previous: 182 },
+      { date: 'Jul', current: 265, previous: 204 },
+      { date: 'Sep', current: 312, previous: 245 },
+      { date: 'Nov', current: 364, previous: 288 },
+    ],
+  },
+};
 
-const HERO_SLIDES: readonly HeroSlide[] = [
-  {
-    id: 'campus-hub',
-    badge: 'Fall Term 2026',
-    title: 'Oakridge Campus',
-    summary:
-      'Unified operations across 25 academic, finance, residential, and student life modules in real time.',
-    pillText: '+18 honors cohorts',
-    targetView: 'students',
-  },
-  {
-    id: 'academics-hub',
-    badge: 'Live Curriculum',
-    title: 'Exams & Grading',
-    summary:
-      'Track upcoming term assessments, lab practicals, and departmental grading coverage across grades 6–12.',
-    pillText: '100% faculty staffed',
-    targetView: 'exams',
-  },
-  {
-    id: 'community-hub',
-    badge: 'Student Life',
-    title: 'Clubs & Athletics',
-    summary:
-      'Coordinate varsity schedules, robotics symposiums, campus events, and guardian outreach.',
-    pillText: '12 active programs',
-    targetView: 'events',
-  },
+const CLOCK_WEEKDAYS: readonly number[] = [
+  14, 12, 10, 10, 12, 14, 18, 22, 28, 38, 52, 68,
+  82, 91, 95, 97, 94, 88, 84, 86, 89, 85, 76, 68,
+  62, 58, 54, 48, 42, 36, 30, 26, 22, 20, 18, 16,
+  15, 14, 12, 12, 11, 10, 10, 11, 12, 13, 14, 15,
 ];
 
-const SHOWCASE_PAGES: readonly (readonly ModuleShowcaseItem[])[] = [
-  [
-    {
-      key: 'courses',
-      title: 'Courses & LMS',
-      subtitle: 'STEM · Humanities · Arts',
-      metric: 'Active catalog',
-      icon: BookOpen,
-      gradient: 'from-rose-950/90 via-stone-900/75 to-amber-950/80',
-      done: true,
-    },
-    {
-      key: 'exams',
-      title: 'Exams & Grading',
-      subtitle: 'Midterms & Lab Finals',
-      metric: 'Scheduled',
-      icon: FileText,
-      gradient: 'from-emerald-950/90 via-teal-950/75 to-stone-950/85',
-      done: false,
-    },
-    {
-      key: 'timetable',
-      title: 'Master Timetable',
-      subtitle: 'Period blocks & rooms',
-      metric: 'Live schedule',
-      icon: Clock,
-      gradient: 'from-amber-950/90 via-rose-950/75 to-stone-950/85',
-      done: true,
-    },
-    {
-      key: 'finance',
-      title: 'Finance & Billing',
-      subtitle: 'Tuition & lab invoices',
-      metric: 'Term ledger',
-      icon: CreditCard,
-      gradient: 'from-red-950/90 via-orange-950/75 to-stone-950/85',
-      done: false,
-    },
-  ],
-  [
-    {
-      key: 'library',
-      title: 'Library Archive',
-      subtitle: 'ISBN & circulation desk',
-      metric: 'Holdings live',
-      icon: Library,
-      gradient: 'from-indigo-950/90 via-slate-900/75 to-rose-950/80',
-      done: true,
-    },
-    {
-      key: 'transport',
-      title: 'Fleet & Routes',
-      subtitle: 'Morning & afternoon runs',
-      metric: 'On route',
-      icon: Bus,
-      gradient: 'from-cyan-950/90 via-slate-900/75 to-emerald-950/80',
-      done: true,
-    },
-    {
-      key: 'hostel',
-      title: 'Hostel & Dorms',
-      subtitle: 'Residential wings',
-      metric: 'Wardens active',
-      icon: Home,
-      gradient: 'from-purple-950/90 via-stone-900/75 to-rose-950/80',
-      done: false,
-    },
-    {
-      key: 'clubs',
-      title: 'Clubs & Sports',
-      subtitle: 'Robotics, Debate & Track',
-      metric: 'Open roster',
-      icon: Trophy,
-      gradient: 'from-amber-950/90 via-stone-900/75 to-red-950/80',
-      done: true,
-    },
-  ],
+const CLOCK_WEEKENDS: readonly number[] = [
+  16, 14, 12, 10, 10, 12, 14, 16, 20, 24, 30, 38,
+  46, 54, 62, 68, 72, 75, 78, 74, 70, 66, 64, 62,
+  58, 55, 52, 48, 44, 40, 36, 32, 30, 28, 26, 24,
+  22, 20, 18, 17, 16, 15, 14, 14, 15, 16, 16, 17,
 ];
 
-const WEEK_BARS = [
-  { day: 'T', pct: 32, active: false },
-  { day: 'W', pct: 46, active: false },
-  { day: 'T', pct: 40, active: false },
-  { day: 'F', pct: 52, active: false },
-  { day: 'S', pct: 68, active: false },
-  { day: 'S', pct: 44, active: false },
-  { day: 'M', pct: 92, active: true },
+const INITIAL_PULSE_BARS: readonly number[] = [
+  44, 52, 48, 58, 64, 60, 72, 68, 74, 70, 78, 84, 80, 88,
+  82, 76, 85, 90, 86, 92, 88, 84, 94, 96,
 ];
 
 const NOTICE_FIELDS: Array<FieldConfig<NoticeFormValues>> = [
@@ -240,48 +299,245 @@ const NOTICE_STATUS_CLASSES: Record<NoticeStatus, string> = {
   Urgent: 'bg-rose-500/15 text-rose-700 dark:text-rose-300 ring-1 ring-rose-600/25 dark:ring-rose-500/30',
 };
 
+function getTimeGreeting(): string {
+  const hour = new Date().getHours();
+  if (hour < 12) {
+    return 'Good morning';
+  }
+  if (hour < 17) {
+    return 'Good afternoon';
+  }
+  return 'Good evening';
+}
+
+function formatSlotTime(slotIdx: number): string {
+  const totalMins = slotIdx * 30;
+  const hrs = Math.floor(totalMins / 60)
+    .toString()
+    .padStart(2, '0');
+  const mins = (totalMins % 60).toString().padStart(2, '0');
+  return `${hrs}:${mins}`;
+}
+
+interface AreaTooltipEntry {
+  name?: string | number;
+  value?: number | string;
+  color?: string;
+}
+
+function ClarvoAreaTooltip({
+  active,
+  payload,
+  label,
+  unit,
+}: {
+  active?: boolean;
+  payload?: AreaTooltipEntry[];
+  label?: string | number;
+  unit: string;
+}) {
+  if (!active || !payload || payload.length === 0) {
+    return null;
+  }
+  return (
+    <div className="theme-glass-panel rounded-xl px-3 py-2 text-xs shadow-xl">
+      <p className="mb-1 font-semibold text-[var(--theme-text)]">{String(label ?? '')}</p>
+      {payload.map((entry, idx) => (
+        <div key={`${String(entry.name)}-${idx}`} className="flex items-center justify-between gap-3">
+          <span className="text-[var(--theme-text-muted)]">{String(entry.name ?? '')}</span>
+          <span className="font-mono font-semibold text-[var(--theme-text)] tabular-nums">
+            {entry.value}
+            {unit}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function OverviewView({
   students,
   faculty,
   notices,
+  invoices = [],
+  staff = [],
+  substitutes = [],
+  routes = [],
+  schoolProfile = DEFAULT_SCHOOL_PROFILE,
+  userName,
   onAddNotice,
   onUpdateNotice,
   onDeleteNotice,
+  onSelectStudent,
+  onOpenThemes,
+  onOpenAddStudent,
+  onOpenSchoolSettings,
+  onPrintDocument,
   onNavigate,
 }: OverviewViewProps) {
-  const [slideIndex, setSlideIndex] = useState<number>(0);
-  const [showcasePage, setShowcasePage] = useState<number>(0);
-  const [rollCallPaused, setRollCallPaused] = useState<boolean>(false);
+  const [dashboardFocus, setDashboardFocus] = useState<DashboardFocus>('all');
+  const [metricTab, setMetricTab] = useState<MetricTabKey>('attendance');
+  const [chartRange, setChartRange] = useState<ChartRange>('30D');
+  const [clockMode, setClockMode] = useState<ClockMode>('Weekdays');
+  const [hoveredSlot, setHoveredSlot] = useState<number | null>(null);
+  const [pulseBars, setPulseBars] = useState<number[]>([...INITIAL_PULSE_BARS]);
+  const [rosterSort, setRosterSort] = useState<RosterSortMode>('attendance');
   const [audienceFilter, setAudienceFilter] = useState<NoticeAudience>('All');
   const [formOpen, setFormOpen] = useState<boolean>(false);
   const [editingNotice, setEditingNotice] = useState<NoticeItem | null>(null);
   const [deletingNotice, setDeletingNotice] = useState<NoticeItem | null>(null);
 
+  useEffect(() => {
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) {
+      return;
+    }
+
+    const interval = window.setInterval(() => {
+      setPulseBars((prev) => {
+        const tail = prev.slice(1);
+        const last = prev[prev.length - 1] ?? 86;
+        const delta = Math.round((Math.random() - 0.45) * 14);
+        const nextVal = Math.min(Math.max(last + delta, 52), 98);
+        return [...tail, nextVal];
+      });
+    }, 3200);
+
+    return () => window.clearInterval(interval);
+  }, []);
+
   const stats = useMemo(() => {
     const totalStudents = students.length;
-    const activeFaculty = faculty.length;
     const presentToday = students.filter((s) => s.presentToday).length;
+    const presencePct = totalStudents > 0 ? Math.round((presentToday / totalStudents) * 100) : 0;
     const avgAttendance =
       totalStudents > 0
         ? students.reduce((sum, s) => sum + s.attendanceRate, 0) / totalStudents
         : 0;
-    const readyCount = students.filter(
-      (s) => s.status !== 'Probation' && s.attendanceRate >= 88
-    ).length;
-    const termReadiness =
-      totalStudents > 0 ? Math.round((readyCount / totalStudents) * 100) : 0;
     const weeklyHours = faculty.reduce((sum, f) => sum + f.weeklyPeriods, 0);
+    const totalTuition = invoices.reduce((sum, inv) => sum + inv.amount, 0);
+    const activeCount = students.filter((s) => s.status === 'Active').length;
+    const probationCount = students.filter((s) => s.status === 'Probation').length;
+    const graduatedCount = students.filter((s) => s.status === 'Graduated').length;
+    const activeRoutesCount = routes.filter((r) => r.status !== 'Maintenance').length;
+    const busRidersCount = routes.reduce((sum, r) => sum + r.assignedStudents, 0);
+    const availableSubsCount = substitutes.filter((s) => s.status === 'Available').length;
+    const netPayrollTotal = staff.reduce((sum, member) => {
+      const extra = getPayrollExtra(member.id, member.monthlySalary);
+      return sum + member.monthlySalary + extra.allowance - extra.deduction;
+    }, 0);
 
     return {
       totalStudents,
-      activeFaculty,
       presentToday,
+      presencePct,
       avgAttendance,
-      readyCount,
-      termReadiness,
       weeklyHours,
+      totalTuition,
+      activeCount,
+      probationCount,
+      graduatedCount,
+      activeRoutesCount,
+      busRidersCount,
+      availableSubsCount,
+      netPayrollTotal,
     };
-  }, [students, faculty]);
+  }, [students, faculty, invoices, routes, substitutes, staff]);
+
+  const animPresent = useAnimatedNumber(stats.presentToday, 520);
+  const animPct = useAnimatedNumber(stats.presencePct, 620);
+  const animStudents = useAnimatedNumber(stats.totalStudents, 540);
+  const animTuition = useAnimatedNumber(stats.totalTuition, 580);
+  const animHours = useAnimatedNumber(stats.weeklyHours, 540);
+
+  const ringRadius = 21;
+  const ringCirc = 2 * Math.PI * ringRadius;
+  const ringOffset = ringCirc - (Math.min(Math.max(animPct, 0), 100) / 100) * ringCirc;
+
+  const chartSeries = CHART_SERIES[metricTab][chartRange];
+  const chartUnit =
+    metricTab === 'attendance'
+      ? '%'
+      : metricTab === 'hours'
+        ? 'h'
+        : metricTab === 'revenue'
+          ? 'K'
+          : '';
+
+  const chartTitleMap: Record<MetricTabKey, string> = {
+    attendance: 'Daily attendance',
+    hours: 'Instructional hours',
+    revenue: 'Fee revenue',
+    admissions: 'Admissions pace',
+  };
+
+  const subKpis: Array<{
+    key: MetricTabKey;
+    label: string;
+    value: string;
+    delta: string;
+  }> = [
+    {
+      key: 'attendance',
+      label: 'Attendance',
+      value: `${stats.avgAttendance.toFixed(1)}%`,
+      delta: '+3.1%',
+    },
+    {
+      key: 'hours',
+      label: 'Teaching hrs',
+      value: `${stats.weeklyHours}h`,
+      delta: '+4.8%',
+    },
+    {
+      key: 'revenue',
+      label: 'Fee ledger',
+      value: `$${(stats.totalTuition / 1000).toFixed(1)}K`,
+      delta: '+8.2%',
+    },
+    {
+      key: 'admissions',
+      label: 'Enrolled',
+      value: `${stats.totalStudents}`,
+      delta: '+6.4%',
+    },
+  ];
+
+  const clockBars = clockMode === 'Weekdays' ? CLOCK_WEEKDAYS : CLOCK_WEEKENDS;
+  const peakSlotIndex = useMemo(() => {
+    let bestIdx = 0;
+    let bestVal = -1;
+    clockBars.forEach((v, idx) => {
+      if (v > bestVal) {
+        bestVal = v;
+        bestIdx = idx;
+      }
+    });
+    return bestIdx;
+  }, [clockBars]);
+
+  const activeClockSlot = hoveredSlot !== null ? hoveredSlot : peakSlotIndex;
+  const activeClockPct = clockBars[activeClockSlot] ?? 88;
+  const activeClockHeadcount = Math.max(
+    1,
+    Math.round((activeClockPct / 100) * Math.max(stats.totalStudents, 12))
+  );
+
+  const sortedRoster = useMemo(() => {
+    const copy = [...students];
+    if (rosterSort === 'attendance') {
+      copy.sort((a, b) => b.attendanceRate - a.attendanceRate);
+    } else if (rosterSort === 'gpa') {
+      copy.sort((a, b) => b.gpa - a.gpa);
+    } else if (rosterSort === 'participation') {
+      copy.sort((a, b) => b.participationScore - a.participationScore);
+    } else {
+      copy.sort((a, b) => b.grade - a.grade);
+    }
+    return copy.slice(0, 6);
+  }, [students, rosterSort]);
 
   const filteredNotices = useMemo(() => {
     if (audienceFilter === 'All') {
@@ -291,9 +547,6 @@ export function OverviewView({
       (notice) => notice.audience === audienceFilter || notice.audience === 'All'
     );
   }, [notices, audienceFilter]);
-
-  const activeSlide = HERO_SLIDES[slideIndex] ?? HERO_SLIDES[0];
-  const showcaseItems = SHOWCASE_PAGES[showcasePage] ?? SHOWCASE_PAGES[0];
 
   const initialValues: NoticeFormValues = editingNotice
     ? {
@@ -306,537 +559,858 @@ export function OverviewView({
       }
     : EMPTY_NOTICE;
 
-  const quickAccessList = [
-    {
-      key: 'students' as ViewKey,
-      title: 'Student Directory',
-      subtitle: `${stats.totalStudents} enrolled · ${students.filter((s) => s.status === 'Active').length} active`,
-      icon: GraduationCap,
-      accent: 'var(--theme-primary)',
-    },
-    {
-      key: 'faculty' as ViewKey,
-      title: 'Faculty & Load',
-      subtitle: `${stats.activeFaculty} instructors · ${stats.weeklyHours} periods/wk`,
-      icon: Users,
-      accent: 'var(--theme-secondary)',
-    },
-    {
-      key: 'attendance' as ViewKey,
-      title: 'Daily Attendance',
-      subtitle: `${stats.presentToday} present today · ${stats.avgAttendance.toFixed(1)}% avg`,
-      icon: CalendarCheck,
-      accent: 'var(--theme-tertiary)',
-    },
-  ];
+  const displayOwner =
+    userName && userName.trim().length > 0 ? userName.split(' ')[0] : 'Dr. Rachel Kim';
+  const todayFormatted = new Intl.DateTimeFormat('en-US', {
+    weekday: 'long',
+    month: 'short',
+    day: 'numeric',
+  }).format(new Date());
+
+  const maxDeptSeats = Math.max(...DEPARTMENT_METRICS.map((d) => d.enrolledSeats), 1);
+
+  const showOperationsBlock = dashboardFocus === 'all' || dashboardFocus === 'operations';
+  const showAcademicsBlock = dashboardFocus === 'all' || dashboardFocus === 'academics';
+  const showTelemetryBlock = dashboardFocus === 'all' || dashboardFocus === 'academics' || dashboardFocus === 'finance';
 
   return (
     <div className="space-y-5">
-      {/* Row 1: Hero Spotlight Banner + 3 Stacked Quick-Access Module Cards */}
-      <section aria-label="Campus Spotlight" className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div
-          style={{
-            background:
-              'linear-gradient(125deg, var(--theme-primary) 0%, rgba(var(--theme-primary-rgb), 0.85) 58%, rgba(var(--theme-secondary-rgb), 0.82) 100%)',
-          }}
-          className="card-enter relative flex min-h-[218px] flex-col justify-between overflow-hidden rounded-2xl p-5 shadow-xl lg:col-span-8 sm:p-6 motion-reduce:animate-none"
-        >
-          {/* Decorative campus architectural crest on right */}
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 260 220"
-            className="pointer-events-none absolute -right-4 bottom-0 hidden h-[210px] w-[250px] opacity-25 sm:block"
+      {/* Versatile Editorial Greeting & Focus Switcher */}
+      <section className="clarvo-card-enter flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="min-w-0">
+          <h1 className="truncate font-display text-2xl font-bold tracking-tight text-[var(--theme-text)] sm:text-[28px]">
+            {getTimeGreeting()}, {displayOwner}
+          </h1>
+          <p className="mt-1 text-xs text-[var(--theme-text-subtle)]">
+            {todayFormatted} · {schoolProfile.name} · {stats.totalStudents} learners · {LIVE_TIMETABLE.length} live classes
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={dashboardFocus}
+            onChange={(e) => setDashboardFocus(e.target.value as DashboardFocus)}
+            aria-label="Select dashboard module focus"
+            className="theme-input h-9 min-w-[180px] rounded-xl px-3 text-xs font-medium"
           >
-            <circle cx="155" cy="105" r="78" fill="rgba(255,255,255,0.22)" />
-            <circle cx="155" cy="105" r="52" stroke="rgba(255,255,255,0.55)" strokeWidth="2" fill="none" />
-            <path
-              d="M95 190 L95 112 L155 72 L215 112 L215 190 Z"
-              fill="rgba(20, 10, 14, 0.36)"
-              stroke="rgba(255,255,255,0.5)"
-              strokeWidth="2"
-            />
-            <rect x="142" y="138" width="26" height="52" rx="13" fill="rgba(255,255,255,0.85)" />
-            <circle cx="155" cy="106" r="10" fill="rgba(255,255,255,0.9)" />
-          </svg>
+            <option value="all">View: All Campus Modules</option>
+            <option value="academics">Focus: Academics & Mastery</option>
+            <option value="operations">Focus: Fleet, Staffing & Ops</option>
+            <option value="finance">Focus: Finance & Payroll</option>
+          </select>
 
-          <div className="relative z-10 flex items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-slate-900 shadow-sm">
-                <Sparkles className="h-3.5 w-3.5 text-amber-600" aria-hidden="true" />
-                <span>{activeSlide.badge}</span>
-              </span>
-              <button
-                type="button"
-                onClick={() => onNavigate('attendance')}
-                title="Open Daily Attendance"
-                aria-label="Open Daily Attendance"
-                className="flex h-7 w-7 items-center justify-center rounded-full bg-black/25 text-white transition-colors hover:bg-black/40"
-              >
-                <CalendarCheck className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('reports')}
-                title="Open Report Cards"
-                aria-label="Open Report Cards"
-                className="flex h-7 w-7 items-center justify-center rounded-full bg-black/25 text-white transition-colors hover:bg-black/40"
-              >
-                <Award className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            </div>
+          <button
+            type="button"
+            onClick={() => onNavigate('documents')}
+            title="ID Cards, Receipts, Payslips & PDF Print Center"
+            aria-label="Open ID & Print Center"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--theme-border)] bg-[var(--theme-surface)] text-[var(--theme-text-muted)] transition-colors hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)]"
+          >
+            <IdCard className="h-4 w-4" aria-hidden="true" />
+          </button>
+          {onOpenSchoolSettings ? (
+            <button
+              type="button"
+              onClick={onOpenSchoolSettings}
+              title="Edit School Logo, Location & Info"
+              aria-label="Edit School Identity"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--theme-border)] bg-[var(--theme-surface)] text-[var(--theme-text-muted)] transition-colors hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)]"
+            >
+              <Building2 className="h-4 w-4" aria-hidden="true" />
+            </button>
+          ) : null}
+          <button
+            type="button"
+            onClick={() => (onOpenThemes ? onOpenThemes() : onNavigate('reports'))}
+            title="Switch Colored UI Theme"
+            aria-label="Switch Colored UI Theme"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--theme-border)] bg-[var(--theme-surface)] text-[var(--theme-primary-text)] transition-colors hover:bg-[var(--theme-surface-hover)]"
+          >
+            <Palette className="h-4 w-4" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={() => (onOpenAddStudent ? onOpenAddStudent() : onNavigate('students'))}
+            title="Enroll new student"
+            aria-label="Enroll new student"
+            className="flex h-9 w-9 items-center justify-center rounded-full shadow-sm transition-transform duration-200 hover:scale-105 active:scale-95"
+            style={{
+              backgroundColor: 'var(--theme-primary)',
+              color: 'var(--theme-on-primary)',
+            }}
+          >
+            <UserPlus className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+      </section>
 
-            <div className="flex items-center gap-1.5" role="group" aria-label="Spotlight slides">
-              {HERO_SLIDES.map((slide, idx) => (
-                <button
-                  key={slide.id}
-                  type="button"
-                  onClick={() => setSlideIndex(idx)}
-                  aria-label={`Show ${slide.title}`}
-                  aria-pressed={idx === slideIndex}
-                  className={`h-1.5 rounded-full transition-all duration-200 ${
-                    idx === slideIndex ? 'w-7 bg-white' : 'w-3.5 bg-white/45 hover:bg-white/75'
-                  }`}
-                />
-              ))}
+      {/* School Identity + Operations Quick-Launch Strip */}
+      <section className="theme-surface-card clarvo-card-enter rounded-2xl p-4 sm:p-5">
+        <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+          <div className="flex min-w-0 items-start gap-3.5 sm:items-center">
+            <SchoolLogoMark profile={schoolProfile} size="md" />
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="truncate font-display text-base font-bold text-[var(--theme-text)]">
+                  {schoolProfile.name}
+                </h2>
+                <span className="rounded-md bg-[rgba(var(--theme-primary-rgb),0.12)] px-2 py-0.5 font-mono text-[11px] font-medium text-[var(--theme-primary-text)]">
+                  {schoolProfile.academicYear}
+                </span>
+                <span className="rounded-md bg-[var(--theme-surface-alt)] px-2 py-0.5 font-mono text-[11px] text-[var(--theme-text-subtle)]">
+                  {schoolProfile.schoolCode}
+                </span>
+              </div>
+              <p className="mt-0.5 truncate text-xs text-[var(--theme-text-muted)]">
+                {schoolProfile.tagline} · Head: {schoolProfile.principalName}
+              </p>
+              <p className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] text-[var(--theme-text-subtle)]">
+                <span className="inline-flex items-center gap-1">
+                  <MapPin className="h-3 w-3 shrink-0" aria-hidden="true" />
+                  <span className="truncate">{schoolProfile.address}</span>
+                </span>
+                <span aria-hidden="true">·</span>
+                <span className="inline-flex items-center gap-1 font-mono">
+                  <Phone className="h-3 w-3 shrink-0" aria-hidden="true" />
+                  <span>{schoolProfile.phone}</span>
+                </span>
+              </p>
             </div>
           </div>
 
-          <div className="relative z-10 mt-5 max-w-md">
-            <h2 className="font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
-              {activeSlide.title}
-            </h2>
-            <p className="mt-1.5 text-xs leading-relaxed text-white/90 sm:text-sm">
-              {activeSlide.summary}
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => onNavigate('transport')}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface-alt)] px-3 py-2 text-xs font-medium text-[var(--theme-text)] transition-colors hover:border-[rgba(var(--theme-primary-rgb),0.45)]"
+            >
+              <Bus className="h-3.5 w-3.5 text-[var(--theme-primary-text)]" aria-hidden="true" />
+              <span>Route Builder ({routes.length})</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('hr')}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface-alt)] px-3 py-2 text-xs font-medium text-[var(--theme-text)] transition-colors hover:border-[rgba(var(--theme-primary-rgb),0.45)]"
+            >
+              <Wallet className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+              <span>Payroll (${stats.netPayrollTotal.toLocaleString()})</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('substitutes')}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface-alt)] px-3 py-2 text-xs font-medium text-[var(--theme-text)] transition-colors hover:border-[rgba(var(--theme-primary-rgb),0.45)]"
+            >
+              <UserCog className="h-3.5 w-3.5 text-[var(--theme-secondary-text)]" aria-hidden="true" />
+              <span>Substitutes ({stats.availableSubsCount} ready)</span>
+            </button>
+            {onOpenSchoolSettings ? (
+              <button
+                type="button"
+                onClick={onOpenSchoolSettings}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[rgba(var(--theme-primary-rgb),0.3)] bg-[rgba(var(--theme-primary-rgb),0.1)] px-3 py-2 text-xs font-semibold text-[var(--theme-primary-text)] transition-colors hover:bg-[rgba(var(--theme-primary-rgb),0.18)]"
+              >
+                <Settings2 className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>School Profile</span>
+              </button>
+            ) : null}
+          </div>
+        </div>
+      </section>
+
+      {/* Row 1: 4 Clarvo KPI Cards (Dark Spotlight Card + 3 Metric Cards) */}
+      <section aria-label="Campus KPIs" className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
+        {/* Card 1: Dark Evergreen Spotlight Card with Radial Ring */}
+        <button
+          type="button"
+          onClick={() => onNavigate('attendance')}
+          className="theme-spotlight-dark clarvo-card-enter flex items-center justify-between gap-3 rounded-2xl p-4 text-left transition-transform duration-200 hover:-translate-y-0.5"
+        >
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5 text-xs text-emerald-200/85">
+              <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true" />
+              <span>Attending now</span>
+            </div>
+            <p className="mt-2 font-display text-3xl font-bold tracking-tight text-white tabular-nums">
+              {Math.round(animPresent)}
+            </p>
+            <p className="mt-1 text-[11px] text-emerald-100/70">
+              {stats.presentToday} of {stats.totalStudents} checked in today
             </p>
           </div>
 
-          <div className="relative z-10 mt-5 flex items-center justify-between gap-3">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/95 px-3 py-1.5 text-xs font-semibold text-slate-900 shadow-sm">
-              <span className="flex -space-x-1.5" aria-hidden="true">
-                <span className="inline-block h-5 w-5 rounded-full bg-rose-500 ring-2 ring-white" />
-                <span className="inline-block h-5 w-5 rounded-full bg-amber-500 ring-2 ring-white" />
-              </span>
-              <span>{activeSlide.pillText}</span>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => onNavigate(activeSlide.targetView)}
-              aria-label={`Open ${activeSlide.title}`}
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-slate-900 shadow-lg transition-transform duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-110 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white motion-reduce:transition-none"
-            >
-              <Play className="ml-0.5 h-4 w-4 fill-current" aria-hidden="true" />
-            </button>
+          <div className="relative h-14 w-14 shrink-0">
+            <svg viewBox="0 0 54 54" className="h-14 w-14 -rotate-90" aria-hidden="true">
+              <circle
+                cx="27"
+                cy="27"
+                r={ringRadius}
+                stroke="rgba(255,255,255,0.16)"
+                strokeWidth="4.5"
+                fill="none"
+              />
+              <circle
+                cx="27"
+                cy="27"
+                r={ringRadius}
+                stroke="#34d399"
+                strokeWidth="4.5"
+                strokeLinecap="round"
+                fill="none"
+                strokeDasharray={ringCirc}
+                strokeDashoffset={ringOffset}
+              />
+            </svg>
+            <span className="absolute inset-0 flex items-center justify-center font-mono text-xs font-bold text-white tabular-nums">
+              {Math.round(animPct)}%
+            </span>
           </div>
-        </div>
+        </button>
 
-        <div className="flex flex-col justify-between gap-3 lg:col-span-4">
-          {quickAccessList.map((item, idx) => {
-            const Icon = item.icon;
-            return (
-              <button
-                key={item.key}
-                type="button"
-                onClick={() => onNavigate(item.key)}
-                style={{ animationDelay: `${idx * 45}ms` }}
-                className="theme-surface-card group flex flex-1 items-center justify-between gap-3 rounded-2xl px-4 py-3 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--theme-border-strong)] hover:bg-[var(--theme-surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100 motion-reduce:transition-none"
-              >
-                <div className="flex min-w-0 items-center gap-3">
-                  <div
-                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white shadow-inner"
-                    style={{
-                      background: `linear-gradient(135deg, ${item.accent}, rgba(var(--theme-secondary-rgb), 0.7))`,
-                    }}
-                  >
-                    <Icon className="h-5 w-5" aria-hidden="true" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="truncate font-display text-sm font-semibold text-[var(--theme-text)]">
-                      {item.title}
-                    </p>
-                    <p className="mt-0.5 truncate text-xs text-[var(--theme-text-subtle)] tabular-nums">
-                      {item.subtitle}
-                    </p>
-                  </div>
-                </div>
-                <ChevronRight
-                  className="h-4 w-4 shrink-0 text-[var(--theme-text-subtle)] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-[var(--theme-text)]"
-                  aria-hidden="true"
-                />
-              </button>
-            );
-          })}
-        </div>
+        {/* Card 2: Enrolled Learners */}
+        <button
+          type="button"
+          onClick={() => onNavigate('students')}
+          style={{ animationDelay: '60ms' }}
+          className="theme-surface-card clarvo-card-enter flex flex-col justify-between rounded-2xl p-4 text-left transition-transform duration-200 hover:-translate-y-0.5"
+        >
+          <div className="flex items-center justify-between text-xs text-[var(--theme-text-subtle)]">
+            <span>Enrolled learners</span>
+            <span className="font-mono font-semibold text-emerald-600 dark:text-emerald-400">
+              +6.4%
+            </span>
+          </div>
+          <p className="mt-1.5 font-display text-3xl font-bold tracking-tight text-[var(--theme-text)] tabular-nums">
+            {Math.round(animStudents)}
+          </p>
+          <div className="mt-2.5 flex items-center gap-2">
+            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--theme-surface-alt)]">
+              <div
+                style={{
+                  width: `${Math.min(Math.round((stats.totalStudents / 25) * 100), 100)}%`,
+                  backgroundColor: 'var(--theme-primary)',
+                }}
+                className="clarvo-bar-grow-x h-full rounded-full"
+              />
+            </div>
+            <span className="font-mono text-[10px] text-[var(--theme-text-subtle)] tabular-nums">
+              {stats.totalStudents}/25
+            </span>
+          </div>
+        </button>
+
+        {/* Card 3: Term Fee Collection */}
+        <button
+          type="button"
+          onClick={() => onNavigate('finance')}
+          style={{ animationDelay: '120ms' }}
+          className="theme-surface-card clarvo-card-enter flex flex-col justify-between rounded-2xl p-4 text-left transition-transform duration-200 hover:-translate-y-0.5"
+        >
+          <div className="flex items-center justify-between text-xs text-[var(--theme-text-subtle)]">
+            <span>Term fee ledger</span>
+            <span className="font-mono font-semibold text-emerald-600 dark:text-emerald-400">
+              +8.2%
+            </span>
+          </div>
+          <p className="mt-1.5 font-display text-3xl font-bold tracking-tight text-[var(--theme-text)] tabular-nums">
+            ${(animTuition / 1000).toFixed(1)}K
+          </p>
+          <p className="mt-2 text-[11px] text-[var(--theme-text-subtle)] tabular-nums">
+            {invoices.filter((i) => i.status === 'Paid').length} of {invoices.length} invoices settled
+          </p>
+        </button>
+
+        {/* Card 4: Teaching Load */}
+        <button
+          type="button"
+          onClick={() => onNavigate('faculty')}
+          style={{ animationDelay: '180ms' }}
+          className="theme-surface-card clarvo-card-enter flex flex-col justify-between rounded-2xl p-4 text-left transition-transform duration-200 hover:-translate-y-0.5"
+        >
+          <div className="flex items-center justify-between text-xs text-[var(--theme-text-subtle)]">
+            <span>Instructional hours</span>
+            <span className="font-mono text-[11px] text-[var(--theme-text-subtle)]">
+              {faculty.length} faculty
+            </span>
+          </div>
+          <p className="mt-1.5 font-display text-3xl font-bold tracking-tight text-[var(--theme-text)] tabular-nums">
+            {Math.round(animHours)}h
+          </p>
+          <p className="mt-2 text-[11px] text-[var(--theme-text-subtle)] tabular-nums">
+            {(stats.weeklyHours / 5).toFixed(1)} teaching periods / day
+          </p>
+        </button>
       </section>
 
-      {/* Row 2: Left = Active Modules 4-card Showcase + Progress Bars | Right = Tall Campus Stats Card */}
-      <section aria-label="Campus Programs and Statistics" className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="space-y-5 lg:col-span-8">
-          {/* Active Modules Showcase */}
-          <div>
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="font-display text-sm font-semibold text-[var(--theme-text)]">
-                Active Modules
+      {/* Row 2: 8-col Switchable Area Chart + 4-col Interactive 24-Hour Polar Campus Clock */}
+      {showTelemetryBlock ? (
+      <section aria-label="Campus Telemetry and Schedule Clock" className="grid grid-cols-1 gap-4 xl:grid-cols-12">
+        <div
+          style={{ animationDelay: '140ms' }}
+          className="theme-surface-card clarvo-card-enter min-w-0 rounded-2xl p-5 xl:col-span-8"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="font-display text-base font-semibold text-[var(--theme-text)]">
+                {chartTitleMap[metricTab]}
               </h2>
-              <button
-                type="button"
-                onClick={() => setShowcasePage((prev) => (prev + 1) % SHOWCASE_PAGES.length)}
-                className="text-xs font-medium text-[var(--theme-text-subtle)] transition-colors hover:text-[var(--theme-primary-text)]"
-              >
-                {showcasePage === 0 ? 'See more' : 'Back to core'}
-              </button>
+              <p className="text-xs text-[var(--theme-text-subtle)]">
+                Current term compared against prior baseline ({chartRange})
+              </p>
             </div>
 
-            <div className="relative">
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                {showcaseItems.map((card, idx) => {
-                  const Icon = card.icon;
-                  return (
-                    <button
-                      key={card.key}
-                      type="button"
-                      onClick={() => onNavigate(card.key)}
-                      style={{ animationDelay: `${idx * 40}ms` }}
-                      className={`group relative flex h-44 flex-col justify-between overflow-hidden rounded-2xl border border-[var(--theme-border)] bg-gradient-to-br ${card.gradient} p-3.5 text-left shadow-lg transition-all duration-200 hover:-translate-y-1 hover:border-[rgba(var(--theme-primary-rgb),0.55)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100 motion-reduce:transition-none`}
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span
-                          className="flex h-7 w-7 items-center justify-center rounded-full text-white shadow transition-transform duration-200 group-hover:scale-110"
-                          style={{ backgroundColor: 'var(--theme-primary)' }}
-                        >
-                          <Play className="ml-0.5 h-3 w-3 fill-current" aria-hidden="true" />
-                        </span>
-                        <span
-                          className={`flex h-6 w-6 items-center justify-center rounded-full text-white ${
-                            card.done ? 'bg-white/90 text-slate-900' : 'bg-black/35 text-white/80'
-                          }`}
-                        >
-                          {card.done ? (
-                            <Check className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />
-                          ) : (
-                            <Icon className="h-3 w-3" aria-hidden="true" />
-                          )}
-                        </span>
-                      </div>
-
-                      <div className="relative z-10">
-                        <p className="truncate font-display text-sm font-semibold text-white">
-                          {card.title}
-                        </p>
-                        <p className="mt-0.5 truncate text-[11px] text-white/75">
-                          {card.subtitle}
-                        </p>
-                        <p className="mt-1.5 font-mono text-[11px] font-semibold text-white/95">
-                          {card.metric}
-                        </p>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setShowcasePage((prev) => (prev + 1) % SHOWCASE_PAGES.length)}
-                aria-label="Cycle module showcase"
-                title="Show more ERP modules"
-                className="absolute -right-2 top-1/2 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white text-slate-900 shadow-xl transition-transform duration-200 hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] sm:flex"
-              >
-                <ChevronRight className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-
-          {/* Live Operations Progress Bars (matching Downloads visual bar cards) */}
-          <div>
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="font-display text-sm font-semibold text-[var(--theme-text)]">
-                Live Operations
-              </h2>
-              <button
-                type="button"
-                onClick={() => onNavigate('reports')}
-                className="text-xs font-medium text-[var(--theme-text-subtle)] transition-colors hover:text-[var(--theme-primary-text)]"
-              >
-                Term transcripts
-              </button>
-            </div>
-
-            <div className="space-y-3">
-              {/* Bar 1 */}
-              <div className="theme-surface-card relative overflow-hidden rounded-2xl p-3.5">
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-0 left-0 transition-[width] duration-500 motion-reduce:transition-none"
-                  style={{
-                    width: `${Math.min(Math.max(Math.round(stats.avgAttendance), 18), 100)}%`,
-                    background:
-                      'linear-gradient(90deg, rgba(var(--theme-primary-rgb), 0.72), rgba(var(--theme-primary-rgb), 0.42))',
-                  }}
-                />
-                <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex min-w-0 items-center gap-3">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-black/35 text-white ring-1 ring-white/15">
-                      <CalendarCheck className="h-5 w-5" aria-hidden="true" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="truncate font-display text-sm font-semibold text-[var(--theme-text)]">
-                        Daily Roll Call Coverage
-                      </p>
-                      <span className="mt-1 inline-block rounded-md bg-black/25 px-2 py-0.5 text-[10px] font-medium text-[var(--theme-text)]">
-                        {rollCallPaused ? 'Paused check-in' : 'Attendance live'}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-3">
-                    <div className="text-right">
-                      <p className="font-mono text-xs font-semibold text-[var(--theme-text)] tabular-nums">
-                        {stats.avgAttendance.toFixed(1)}% present
-                      </p>
-                      <p className="font-mono text-[11px] text-[var(--theme-text-muted)] tabular-nums">
-                        {stats.presentToday} of {stats.totalStudents} checked in
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => setRollCallPaused((prev) => !prev)}
-                        aria-label={rollCallPaused ? 'Resume live check-in' : 'Pause live check-in'}
-                        className="flex h-8 w-8 items-center justify-center rounded-full text-white shadow transition-transform hover:scale-105"
-                        style={{ backgroundColor: 'var(--theme-primary)' }}
-                      >
-                        {rollCallPaused ? (
-                          <Play className="ml-0.5 h-3.5 w-3.5 fill-current" aria-hidden="true" />
-                        ) : (
-                          <Pause className="h-3.5 w-3.5" aria-hidden="true" />
-                        )}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onNavigate('attendance')}
-                        aria-label="Open attendance console"
-                        className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-slate-900 shadow transition-transform hover:scale-105"
-                      >
-                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Bar 2 */}
-              <div className="theme-surface-card relative overflow-hidden rounded-2xl p-3.5">
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-0 left-0 transition-[width] duration-500 motion-reduce:transition-none"
-                  style={{
-                    width: `${Math.min(Math.max(stats.termReadiness, 15), 100)}%`,
-                    background:
-                      'linear-gradient(90deg, rgba(var(--theme-secondary-rgb), 0.36), rgba(var(--theme-primary-rgb), 0.2))',
-                  }}
-                />
-                <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex min-w-0 items-center gap-3">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-black/25 text-[var(--theme-secondary-text)] ring-1 ring-white/10">
-                      <Calendar className="h-5 w-5" aria-hidden="true" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="truncate font-display text-sm font-semibold text-[var(--theme-text)]">
-                        Term Academic Readiness
-                      </p>
-                      <span className="mt-1 inline-block rounded-md bg-[var(--theme-surface-alt)] px-2 py-0.5 text-[10px] font-medium text-[var(--theme-text-muted)]">
-                        Honors &amp; Probation Audit
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-3">
-                    <div className="text-right">
-                      <p className="font-mono text-xs font-semibold text-[var(--theme-text)] tabular-nums">
-                        {stats.termReadiness}% on track
-                      </p>
-                      <p className="font-mono text-[11px] text-[var(--theme-text-subtle)] tabular-nums">
-                        {stats.readyCount} of {stats.totalStudents} students eligible
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => onNavigate('students')}
-                        aria-label="Inspect student standings"
-                        className="flex h-8 w-8 items-center justify-center rounded-full text-white shadow transition-transform hover:scale-105"
-                        style={{ backgroundColor: 'var(--theme-primary)' }}
-                      >
-                        <Play className="ml-0.5 h-3.5 w-3.5 fill-current" aria-hidden="true" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onNavigate('reports')}
-                        aria-label="Open report cards"
-                        className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-slate-900 shadow transition-transform hover:scale-105"
-                      >
-                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Right Tall Bento Card: Campus Stats (Organic Layered Ring + 3 Stat Chips + This Week Equalizer) */}
-        <div className="theme-surface-card card-enter flex flex-col justify-between rounded-2xl p-5 lg:col-span-4 motion-reduce:animate-none">
-          <div className="flex items-center justify-between">
-            <h2 className="font-display text-sm font-semibold text-[var(--theme-text)]">
-              Campus stats
-            </h2>
-            <button
-              type="button"
-              onClick={() => onNavigate('reports')}
-              aria-label="View detailed academic transcripts"
-              className="flex h-7 w-7 items-center justify-center rounded-lg text-[var(--theme-text-subtle)] transition-colors hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)]"
+            <select
+              value={chartRange}
+              onChange={(e) => setChartRange(e.target.value as ChartRange)}
+              aria-label="Chart range"
+              className="theme-input h-9 min-w-[120px] rounded-xl px-3 font-mono text-xs font-medium"
             >
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </button>
+              <option value="7D">Last 7D</option>
+              <option value="30D">Last 30D</option>
+              <option value="90D">Last 90D</option>
+              <option value="12M">Last 12M</option>
+            </select>
           </div>
 
-          <div className="relative mx-auto my-4 flex h-44 w-44 items-center justify-center">
-            <svg viewBox="0 0 180 180" className="h-full w-full" aria-hidden="true">
-              <g transform="translate(90 90)">
-                <rect
-                  x="-64"
-                  y="-54"
-                  width="128"
-                  height="108"
-                  rx="48"
-                  transform="rotate(18)"
-                  fill="var(--theme-primary)"
-                  fillOpacity="0.92"
-                />
-                <rect
-                  x="-62"
-                  y="-54"
-                  width="124"
-                  height="108"
-                  rx="46"
-                  transform="rotate(68)"
-                  fill="var(--theme-secondary)"
-                  fillOpacity="0.88"
-                />
-                <rect
-                  x="-60"
-                  y="-52"
-                  width="120"
-                  height="104"
-                  rx="44"
-                  transform="rotate(118)"
-                  fill="var(--theme-tertiary)"
-                  fillOpacity="0.88"
-                />
-                <circle cx="0" cy="0" r="48" fill="var(--theme-surface)" />
-              </g>
-            </svg>
-            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-              <span className="text-[11px] font-medium text-[var(--theme-text-subtle)]">
-                Teaching hrs/wk
-              </span>
-              <span className="mt-0.5 font-display text-2xl font-bold tracking-tight text-[var(--theme-text)] tabular-nums">
-                {stats.weeklyHours}h
-              </span>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-3 gap-2 text-center">
-            <div className="flex flex-col items-center">
-              <div
-                className="flex h-9 w-9 items-center justify-center rounded-full"
-                style={{
-                  backgroundColor: 'rgba(var(--theme-primary-rgb), 0.18)',
-                  color: 'var(--theme-primary-text)',
-                }}
-              >
-                <GraduationCap className="h-4 w-4" aria-hidden="true" />
-              </div>
-              <p className="mt-2 font-mono text-xs font-bold text-[var(--theme-text)] tabular-nums">
-                {stats.totalStudents}
-              </p>
-              <p className="text-[10px] text-[var(--theme-text-subtle)]">Learners</p>
-            </div>
-
-            <div className="flex flex-col items-center">
-              <div
-                className="flex h-9 w-9 items-center justify-center rounded-full"
-                style={{
-                  backgroundColor: 'rgba(var(--theme-secondary-rgb), 0.18)',
-                  color: 'var(--theme-secondary-text)',
-                }}
-              >
-                <Users className="h-4 w-4" aria-hidden="true" />
-              </div>
-              <p className="mt-2 font-mono text-xs font-bold text-[var(--theme-text)] tabular-nums">
-                {stats.activeFaculty}
-              </p>
-              <p className="text-[10px] text-[var(--theme-text-subtle)]">Faculty</p>
-            </div>
-
-            <div className="flex flex-col items-center">
-              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-teal-500/20 text-teal-600 dark:text-teal-300">
-                <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-              </div>
-              <p className="mt-2 font-mono text-xs font-bold text-[var(--theme-text)] tabular-nums">
-                {stats.avgAttendance.toFixed(0)}%
-              </p>
-              <p className="text-[10px] text-[var(--theme-text-subtle)]">Presence</p>
-            </div>
-          </div>
-
-          <div className="mt-5 border-t border-[var(--theme-border)] pt-3.5">
-            <div className="mb-2 flex items-center justify-between text-[11px]">
-              <span className="font-medium text-[var(--theme-text-subtle)]">This week</span>
-              <span
-                className="font-semibold"
-                style={{ color: 'var(--theme-secondary-text)' }}
-              >
-                5-day streak
-              </span>
-            </div>
-            <div className="grid grid-cols-7 items-end gap-2 pt-1">
-              {WEEK_BARS.map((bar, idx) => (
-                <div key={`${bar.day}-${idx}`} className="flex flex-col items-center gap-1.5">
-                  <div className="flex h-11 w-2.5 items-end overflow-hidden rounded-full bg-[var(--theme-surface-alt)]">
-                    <div
-                      className="w-full rounded-full transition-all duration-300"
-                      style={{
-                        height: `${bar.pct}%`,
-                        backgroundColor: bar.active
-                          ? 'var(--theme-primary)'
-                          : 'rgba(var(--theme-primary-rgb), 0.32)',
-                      }}
-                    />
-                  </div>
-                  <span
-                    className={`font-mono text-[10px] ${
-                      bar.active
-                        ? 'font-bold text-[var(--theme-text)]'
-                        : 'text-[var(--theme-text-subtle)]'
+          {/* 4 Clickable Clarvo Sub-KPI Selector Cards */}
+          <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+            {subKpis.map((tab) => {
+              const active = metricTab === tab.key;
+              return (
+                <button
+                  key={tab.key}
+                  type="button"
+                  onClick={() => setMetricTab(tab.key)}
+                  aria-pressed={active}
+                  className={`rounded-xl border px-3 py-2.5 text-left transition-all duration-200 ${
+                    active
+                      ? 'theme-segment-active border-transparent'
+                      : 'border-[var(--theme-border)] bg-[var(--theme-surface-alt)]/55 text-[var(--theme-text)] hover:border-[var(--theme-border-strong)]'
+                  }`}
+                >
+                  <p
+                    className={`text-[11px] font-medium ${
+                      active ? 'opacity-85' : 'text-[var(--theme-text-subtle)]'
                     }`}
                   >
-                    {bar.day}
-                  </span>
-                </div>
-              ))}
+                    {tab.label}
+                  </p>
+                  <p className="mt-1 font-display text-lg font-bold tracking-tight tabular-nums">
+                    {tab.value}
+                  </p>
+                  <p
+                    className={`mt-0.5 inline-flex items-center gap-1 font-mono text-[10px] font-semibold ${
+                      active ? 'opacity-90' : 'text-emerald-600 dark:text-emerald-400'
+                    }`}
+                  >
+                    <TrendingUp className="h-2.5 w-2.5" aria-hidden="true" />
+                    <span>{tab.delta}</span>
+                  </p>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="mt-4 h-[215px] w-full">
+            <ResponsiveContainer width="100%" height={215}>
+              <AreaChart data={chartSeries} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="clarvoCurrentGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="var(--theme-primary)" stopOpacity={0.28} />
+                    <stop offset="95%" stopColor="var(--theme-primary)" stopOpacity={0.01} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid stroke="var(--theme-chart-grid)" strokeDasharray="3 3" vertical={false} />
+                <XAxis
+                  dataKey="date"
+                  stroke="var(--theme-text-subtle)"
+                  tick={{ fill: 'var(--theme-text-subtle)', fontSize: 11 }}
+                  tickLine={false}
+                  axisLine={false}
+                />
+                <YAxis
+                  stroke="var(--theme-text-subtle)"
+                  tick={{ fill: 'var(--theme-text-subtle)', fontSize: 11, className: 'font-mono tabular-nums' }}
+                  tickLine={false}
+                  axisLine={false}
+                />
+                <Tooltip content={<ClarvoAreaTooltip unit={chartUnit} />} />
+                <Area
+                  type="monotone"
+                  dataKey="previous"
+                  name="Period before"
+                  stroke="var(--theme-text-subtle)"
+                  strokeWidth={1.6}
+                  strokeDasharray="4 4"
+                  fill="none"
+                  animationDuration={480}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="current"
+                  name={chartTitleMap[metricTab]}
+                  stroke="var(--theme-primary)"
+                  strokeWidth={2.4}
+                  fillOpacity={1}
+                  fill="url(#clarvoCurrentGrad)"
+                  animationDuration={540}
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        {/* Right 4-col: Clarvo Interactive 24-Hour Polar Clock */}
+        <div
+          style={{ animationDelay: '200ms' }}
+          className="theme-surface-card clarvo-card-enter flex flex-col justify-between rounded-2xl p-5 xl:col-span-4"
+        >
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <h2 className="font-display text-base font-semibold text-[var(--theme-text)]">
+                Campus clock
+              </h2>
+              <p className="text-xs text-[var(--theme-text-subtle)]">
+                Activity by half-hour
+              </p>
             </div>
+
+            <select
+              value={clockMode}
+              onChange={(e) => setClockMode(e.target.value as ClockMode)}
+              aria-label="Clock day mode"
+              className="theme-input h-8 rounded-xl px-2.5 text-xs font-medium"
+            >
+              <option value="Weekdays">Weekdays</option>
+              <option value="Weekends">Weekends</option>
+            </select>
+          </div>
+
+          <div className="relative mx-auto my-2 flex h-56 w-56 items-center justify-center">
+            <svg viewBox="0 0 220 220" className="h-full w-full">
+              <circle
+                cx="110"
+                cy="110"
+                r="48"
+                fill="var(--theme-surface-alt)"
+                stroke="var(--theme-border)"
+                strokeWidth="1"
+              />
+              {clockBars.map((val, idx) => {
+                const angleDeg = (idx / 48) * 360 - 90;
+                const angleRad = (angleDeg * Math.PI) / 180;
+                const innerR = 54;
+                const barLen = 10 + (val / 100) * 38;
+                const outerR = innerR + barLen;
+                const x1 = 110 + Math.cos(angleRad) * innerR;
+                const y1 = 110 + Math.sin(angleRad) * innerR;
+                const x2 = 110 + Math.cos(angleRad) * outerR;
+                const y2 = 110 + Math.sin(angleRad) * outerR;
+
+                const isDaytime = idx >= 14 && idx < 34;
+                const isEvening = idx >= 34 && idx < 42;
+                const isActiveSlot = idx === activeClockSlot;
+
+                const strokeColor = isActiveSlot
+                  ? 'var(--theme-primary)'
+                  : isDaytime
+                    ? 'var(--theme-primary)'
+                    : isEvening
+                      ? 'var(--theme-secondary)'
+                      : 'var(--theme-chart-grid)';
+
+                return (
+                  <line
+                    key={idx}
+                    x1={x1}
+                    y1={y1}
+                    x2={x2}
+                    y2={y2}
+                    stroke={strokeColor}
+                    strokeOpacity={isActiveSlot ? 1 : isDaytime ? 0.78 : isEvening ? 0.68 : 0.9}
+                    strokeWidth={isActiveSlot ? 4.2 : 3}
+                    strokeLinecap="round"
+                    onMouseEnter={() => setHoveredSlot(idx)}
+                    onMouseLeave={() => setHoveredSlot(null)}
+                    className="cursor-pointer transition-all duration-300 motion-reduce:transition-none"
+                  />
+                );
+              })}
+            </svg>
+
+            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
+              <span className="text-[10px] font-medium uppercase tracking-wider text-[var(--theme-text-subtle)]">
+                {hoveredSlot !== null ? 'Slot' : 'Peak'}
+              </span>
+              <span className="font-display text-xl font-bold text-[var(--theme-text)] tabular-nums">
+                {formatSlotTime(activeClockSlot)}
+              </span>
+              <span className="font-mono text-[10px] text-[var(--theme-text-subtle)] tabular-nums">
+                {activeClockHeadcount} active
+              </span>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-center gap-4 text-[11px] text-[var(--theme-text-subtle)]">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-[var(--theme-chart-grid)]" aria-hidden="true" />
+              <span>Night</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-[var(--theme-primary)]" aria-hidden="true" />
+              <span>Day</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-[var(--theme-secondary)]" aria-hidden="true" />
+              <span>Evening</span>
+            </span>
           </div>
         </div>
       </section>
+      ) : null}
 
-      {/* Row 3: Campus Notices (with Full CRUD) + Live Timetable */}
-      <section className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+      {/* Row 3: Clarvo Trio — Live Campus Pulse + Standing + Dark Department Card */}
+      {showOperationsBlock || dashboardFocus === 'finance' ? (
+      <section aria-label="Live Operations and Divisions" className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-12">
+        {/* Live Campus Pulse (00:21 real-time bars) */}
+        <div
+          style={{ animationDelay: '180ms' }}
+          className="theme-surface-card clarvo-card-enter flex flex-col justify-between rounded-2xl p-5 xl:col-span-5"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <div className="flex items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true" />
+                <span>Campus pulse live</span>
+              </div>
+              <p className="mt-1 font-display text-2xl font-bold text-[var(--theme-text)] tabular-nums">
+                {pulseBars[pulseBars.length - 1] ?? 92}% active
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate('attendance')}
+              className="inline-flex items-center gap-1 rounded-full border border-[var(--theme-border)] px-2.5 py-1 text-xs font-medium text-[var(--theme-text-muted)] transition-colors hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)]"
+            >
+              <span>Roll call</span>
+              <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
+
+          <div className="mt-4 flex h-24 items-end gap-1 pt-2">
+            {pulseBars.map((val, idx) => (
+              <div
+                key={idx}
+                style={{
+                  height: `${val}%`,
+                  backgroundColor:
+                    idx >= pulseBars.length - 4
+                      ? 'var(--theme-primary)'
+                      : 'rgba(var(--theme-primary-rgb), 0.34)',
+                }}
+                className="flex-1 rounded-t-sm transition-[height,background-color] duration-500 ease-out motion-reduce:transition-none"
+              />
+            ))}
+          </div>
+        </div>
+
+        {/* Dark Evergreen Card: Top Departments (00:09 style) */}
         <div
           style={{ animationDelay: '220ms' }}
-          className="theme-surface-card card-enter min-w-0 rounded-2xl p-5 lg:col-span-6 motion-reduce:animate-none"
+          className="theme-spotlight-dark clarvo-card-enter flex flex-col justify-between rounded-2xl p-5 xl:col-span-4"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h2 className="font-display text-sm font-semibold text-white">Top divisions</h2>
+              <p className="text-xs text-emerald-100/70">Enrolled course seats</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate('courses')}
+              className="text-xs font-medium text-emerald-300 hover:text-emerald-200"
+            >
+              All courses
+            </button>
+          </div>
+
+          <div className="mt-3 space-y-2.5">
+            {DEPARTMENT_METRICS.map((dept, idx) => {
+              const pct = Math.round((dept.enrolledSeats / maxDeptSeats) * 100);
+              return (
+                <div key={dept.department}>
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-medium text-white/90">{dept.department}</span>
+                    <span className="font-mono text-emerald-200 tabular-nums">
+                      {dept.enrolledSeats} seats
+                    </span>
+                  </div>
+                  <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-white/12">
+                    <div
+                      style={{
+                        width: `${pct}%`,
+                        animationDelay: `${idx * 70}ms`,
+                      }}
+                      className="clarvo-bar-grow-x h-full rounded-full bg-emerald-400"
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Standing Summary Card */}
+        <div
+          style={{ animationDelay: '260ms' }}
+          className="theme-surface-card clarvo-card-enter flex flex-col justify-between rounded-2xl p-5 md:col-span-2 xl:col-span-3"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h2 className="font-display text-sm font-semibold text-[var(--theme-text)]">
+                Academic standing
+              </h2>
+              <p className="text-xs text-[var(--theme-text-subtle)]">
+                Current term distribution
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate('students')}
+              className="text-xs font-medium text-[var(--theme-primary-text)] hover:underline"
+            >
+              Roster
+            </button>
+          </div>
+
+          <div className="mt-4 space-y-3">
+            {[
+              {
+                label: 'Active',
+                count: stats.activeCount,
+                colorClass: 'bg-emerald-500',
+              },
+              {
+                label: 'Probation',
+                count: stats.probationCount,
+                colorClass: 'bg-amber-500',
+              },
+              {
+                label: 'Graduated',
+                count: stats.graduatedCount,
+                colorClass: 'bg-sky-500',
+              },
+            ].map((item, idx) => {
+              const pct =
+                stats.totalStudents > 0 ? Math.round((item.count / stats.totalStudents) * 100) : 0;
+              return (
+                <div key={item.label}>
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-medium text-[var(--theme-text-muted)]">{item.label}</span>
+                    <span className="font-mono font-semibold text-[var(--theme-text)] tabular-nums">
+                      {item.count} ({pct}%)
+                    </span>
+                  </div>
+                  <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-[var(--theme-surface-alt)]">
+                    <div
+                      style={{
+                        width: `${pct}%`,
+                        animationDelay: `${idx * 60}ms`,
+                      }}
+                      className={`clarvo-bar-grow-x h-full rounded-full ${item.colorClass}`}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+      ) : null}
+
+      {/* Row 4: Clarvo Roster Table with Avatars, Auto-Fit Columns & Tactile Actions */}
+      {showAcademicsBlock ? (
+      <section
+        style={{ animationDelay: '240ms' }}
+        className="theme-surface-card clarvo-card-enter rounded-2xl p-5"
+      >
+        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="font-display text-base font-semibold text-[var(--theme-text)]">
+              Top student mastery
+            </h2>
+            <p className="text-xs text-[var(--theme-text-subtle)]">
+              Click any learner to inspect transcript details or print a photo ID card
+            </p>
+          </div>
+
+          <select
+            value={rosterSort}
+            onChange={(e) => setRosterSort(e.target.value as RosterSortMode)}
+            aria-label="Sort student snapshot"
+            className="theme-input h-9 min-w-[165px] rounded-xl px-3 text-xs font-medium"
+          >
+            <option value="attendance">Sort: Attendance</option>
+            <option value="gpa">Sort: Top GPA</option>
+            <option value="participation">Sort: Engagement</option>
+            <option value="senior">Sort: Upper Grade</option>
+          </select>
+        </div>
+
+        {/* Desktop Auto-Fit Table */}
+        <div className="hidden overflow-x-auto md:block">
+          <table className="w-full table-auto border-collapse text-left text-xs">
+            <thead>
+              <tr className="border-b border-[var(--theme-border)] text-[var(--theme-text-subtle)]">
+                <th className="pb-2.5 pr-3 font-medium">#</th>
+                <th className="pb-2.5 pr-4 font-medium">Student</th>
+                <th className="pb-2.5 pr-4 font-medium">Homeroom</th>
+                <th className="pb-2.5 pr-4 font-medium">Attendance</th>
+                <th className="pb-2.5 pr-4 text-right font-medium">GPA</th>
+                <th className="pb-2.5 pr-4 text-right font-medium">Standing</th>
+                <th className="pb-2.5 text-right font-medium">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[var(--theme-border)]">
+              {sortedRoster.map((student, idx) => (
+                <tr
+                  key={student.id}
+                  onClick={() => (onSelectStudent ? onSelectStudent(student) : onNavigate('students'))}
+                  className="group cursor-pointer transition-colors hover:bg-[var(--theme-surface-hover)]"
+                >
+                  <td className="py-3 pr-3 font-mono text-[var(--theme-text-subtle)] tabular-nums">
+                    {idx + 1}
+                  </td>
+                  <td className="py-3 pr-4">
+                    <div className="flex items-center gap-2.5">
+                      <EntityAvatar entityId={student.id} name={student.name} size="sm" />
+                      <div className="min-w-0">
+                        <p className="font-semibold text-[var(--theme-text)] group-hover:text-[var(--theme-primary-text)]">
+                          {student.name}
+                        </p>
+                        <p className="text-[11px] text-[var(--theme-text-subtle)]">
+                          Grade {student.grade} · {student.studentCode}
+                        </p>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="py-3 pr-4 text-[var(--theme-text-muted)]">{student.homeroom}</td>
+                  <td className="py-3 pr-4">
+                    <div className="flex items-center gap-2.5">
+                      <div className="h-1.5 w-24 overflow-hidden rounded-full bg-[var(--theme-surface-alt)]">
+                        <div
+                          style={{
+                            width: `${student.attendanceRate}%`,
+                            backgroundColor: 'var(--theme-primary)',
+                            animationDelay: `${idx * 50}ms`,
+                          }}
+                          className="clarvo-bar-grow-x h-full rounded-full"
+                        />
+                      </div>
+                      <span className="font-mono font-medium text-[var(--theme-text)] tabular-nums">
+                        {student.attendanceRate}%
+                      </span>
+                    </div>
+                  </td>
+                  <td className="py-3 pr-4 text-right font-mono font-semibold text-[var(--theme-text)] tabular-nums">
+                    {student.gpa.toFixed(2)}
+                  </td>
+                  <td className="py-3 pr-4 text-right font-medium text-[var(--theme-primary-text)]">
+                    {student.status}
+                  </td>
+                  <td className="py-3 text-right">
+                    <TableRowActions
+                      compact
+                      entityLabel={student.name}
+                      onView={() => (onSelectStudent ? onSelectStudent(student) : onNavigate('students'))}
+                      onPrint={
+                        onPrintDocument
+                          ? () =>
+                              onPrintDocument({
+                                kind: 'id-card',
+                                roleLabel: 'Student',
+                                entityId: student.id,
+                                personName: student.name,
+                                codeOrId: student.studentCode,
+                                departmentOrGrade: `Grade ${student.grade}`,
+                                subtitle: student.homeroom,
+                                validThru: 'Jun 2027',
+                                secondaryLine: `Guardian: ${student.guardianName}`,
+                                tertiaryLine: student.guardianPhone,
+                              })
+                          : undefined
+                      }
+                      printKind="id"
+                    />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Mobile Editorial Cards */}
+        <div className="space-y-3 md:hidden">
+          {sortedRoster.map((student) => (
+            <article
+              key={student.id}
+              onClick={() => (onSelectStudent ? onSelectStudent(student) : onNavigate('students'))}
+              className="cursor-pointer rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-4 transition-colors hover:border-[rgba(var(--theme-primary-rgb),0.45)]"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-3">
+                  <EntityAvatar entityId={student.id} name={student.name} size="sm" />
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-[var(--theme-text)]">
+                      {student.name}
+                    </p>
+                    <p className="mt-0.5 truncate text-xs text-[var(--theme-text-subtle)]">
+                      Grade {student.grade} · {student.homeroom}
+                    </p>
+                  </div>
+                </div>
+                <div className="shrink-0 text-right font-mono tabular-nums">
+                  <p className="text-xs font-bold text-[var(--theme-text)]">{student.attendanceRate}%</p>
+                  <p className="text-[11px] text-[var(--theme-primary-text)]">
+                    {student.gpa.toFixed(2)} GPA
+                  </p>
+                </div>
+              </div>
+              <div className="mt-3 flex items-center justify-between border-t border-[var(--theme-border)] pt-2.5 text-xs">
+                <span className="font-medium text-[var(--theme-primary-text)]">{student.status}</span>
+                <TableRowActions
+                  compact
+                  entityLabel={student.name}
+                  onView={() => (onSelectStudent ? onSelectStudent(student) : onNavigate('students'))}
+                  onPrint={
+                    onPrintDocument
+                      ? () =>
+                          onPrintDocument({
+                            kind: 'id-card',
+                            roleLabel: 'Student',
+                            entityId: student.id,
+                            personName: student.name,
+                            codeOrId: student.studentCode,
+                            departmentOrGrade: `Grade ${student.grade}`,
+                            subtitle: student.homeroom,
+                            validThru: 'Jun 2027',
+                            secondaryLine: `Guardian: ${student.guardianName}`,
+                            tertiaryLine: student.guardianPhone,
+                          })
+                      : undefined
+                  }
+                  printKind="id"
+                />
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+      ) : null}
+
+      {/* Row 5: Campus Notices (Full CRUD) + Live Timetable */}
+      <section className="grid grid-cols-1 gap-4 xl:grid-cols-12">
+        <div
+          style={{ animationDelay: '220ms' }}
+          className="theme-surface-card clarvo-card-enter min-w-0 rounded-2xl p-5 xl:col-span-6"
         >
           <div className="mb-4 flex flex-col gap-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -854,75 +1428,55 @@ export function OverviewView({
                   setEditingNotice(null);
                   setFormOpen(true);
                 }}
-                className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-[rgba(var(--theme-primary-rgb),0.15)] px-2.5 py-1.5 text-xs font-medium text-[var(--theme-primary-text)] ring-1 ring-[rgba(var(--theme-primary-rgb),0.35)] hover:bg-[rgba(var(--theme-primary-rgb),0.24)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)]"
+                className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold transition-transform hover:scale-105"
+                style={{
+                  backgroundColor: 'var(--theme-primary)',
+                  color: 'var(--theme-on-primary)',
+                }}
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Add Notice</span>
               </button>
             </div>
 
-            <div
-              role="group"
-              aria-label="Filter notices by audience"
-              className="flex max-w-full flex-wrap items-center gap-1 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface-alt)] p-1"
-            >
-              {AUDIENCE_FILTERS.map((audience) => {
-                const active = audienceFilter === audience;
-                return (
-                  <button
-                    key={audience}
-                    type="button"
-                    onClick={() => setAudienceFilter(audience)}
-                    aria-pressed={active}
-                    className={`whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none ${
-                      active
-                        ? 'theme-segment-active'
-                        : 'text-[var(--theme-text-subtle)] hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)]'
-                    }`}
-                  >
-                    {audience}
-                  </button>
-                );
-              })}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <select
+                value={audienceFilter}
+                onChange={(e) => setAudienceFilter(e.target.value as NoticeAudience)}
+                aria-label="Filter notices by audience"
+                className="theme-input h-9 min-w-[160px] rounded-xl px-3 text-xs font-medium"
+              >
+                {AUDIENCE_FILTERS.map((audience) => (
+                  <option key={audience} value={audience}>
+                    {audience === 'All' ? 'All Audiences' : audience}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
 
           <div className="divide-y divide-[var(--theme-border)]">
-            {filteredNotices.map((notice, idx) => (
-              <article
-                key={notice.id}
-                style={{ animationDelay: `${idx * 30}ms` }}
-                className="animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100 py-3.5 first:pt-1 last:pb-1"
-              >
+            {filteredNotices.map((notice) => (
+              <article key={notice.id} className="py-3.5 first:pt-1 last:pb-1">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <h3 className="min-w-0 flex-1 text-sm font-medium text-[var(--theme-text)]">
                     {notice.title}
                   </h3>
-                  <div className="flex shrink-0 items-center gap-1.5">
+                  <div className="flex shrink-0 items-center gap-2">
                     <span
                       className={`inline-flex shrink-0 items-center rounded-md px-2 py-0.5 text-xs font-medium ${NOTICE_STATUS_CLASSES[notice.status]}`}
                     >
                       {notice.status}
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => {
+                    <TableRowActions
+                      compact
+                      entityLabel={notice.title}
+                      onEdit={() => {
                         setEditingNotice(notice);
                         setFormOpen(true);
                       }}
-                      aria-label={`Edit ${notice.title}`}
-                      className="flex h-7 w-7 items-center justify-center rounded-lg text-[var(--theme-text-subtle)] hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-primary-text)]"
-                    >
-                      <Edit2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setDeletingNotice(notice)}
-                      aria-label={`Delete ${notice.title}`}
-                      className="flex h-7 w-7 items-center justify-center rounded-lg text-[var(--theme-text-subtle)] hover:bg-rose-500/15 hover:text-rose-700 dark:hover:text-rose-300"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    </button>
+                      onDelete={() => setDeletingNotice(notice)}
+                    />
                   </div>
                 </div>
                 <p className="mt-1 text-xs leading-relaxed text-[var(--theme-text-muted)]">
@@ -945,7 +1499,7 @@ export function OverviewView({
 
         <div
           style={{ animationDelay: '260ms' }}
-          className="theme-surface-card card-enter min-w-0 rounded-2xl p-5 lg:col-span-6 motion-reduce:animate-none"
+          className="theme-surface-card clarvo-card-enter min-w-0 rounded-2xl p-5 xl:col-span-6"
         >
           <div className="mb-4 flex items-center justify-between gap-3">
             <div className="min-w-0">
@@ -1001,9 +1555,6 @@ export function OverviewView({
           </div>
         </div>
       </section>
-
-      {/* Row 4: Full Recharts Analytics */}
-      <ChartsSection />
 
       <EntityFormModal<NoticeFormValues>
         open={formOpen}

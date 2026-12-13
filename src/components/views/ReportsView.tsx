@@ -1,16 +1,20 @@
 import { useMemo, useState } from 'react';
-import { Award, Edit2, Plus, Search, Trash2 } from 'lucide-react';
-import type { ReportCard, ReportStatus } from '../../types/school';
+import { Plus, Search } from 'lucide-react';
+import type { PrintDocumentPayload, ReportCard, ReportStatus, Student } from '../../types/school';
 import { DeleteConfirmModal } from '../DeleteConfirmModal';
+import { EntityAvatar } from '../EntityAvatar';
 import { EntityFormModal } from '../EntityFormModal';
 import type { FieldConfig } from '../EntityFormModal';
 import { NeuronButton } from '../NeuronButton';
+import { TableRowActions } from '../TableActionButtons';
 
 export interface ReportsViewProps {
   reports: ReportCard[];
+  students?: Student[];
   onAddReport: (report: ReportCard) => void;
   onUpdateReport: (report: ReportCard) => void;
   onDeleteReport: (id: string, studentName: string) => void;
+  onPrintDocument?: (payload: PrintDocumentPayload) => void;
 }
 
 type ReportFormValues = {
@@ -62,15 +66,25 @@ const STATUS_BADGE: Record<ReportStatus, string> = {
 
 export function ReportsView({
   reports,
+  students = [],
   onAddReport,
   onUpdateReport,
   onDeleteReport,
+  onPrintDocument,
 }: ReportsViewProps) {
   const [search, setSearch] = useState<string>('');
   const [statusFilter, setStatusFilter] = useState<'All' | ReportStatus>('All');
   const [formOpen, setFormOpen] = useState<boolean>(false);
   const [editingReport, setEditingReport] = useState<ReportCard | null>(null);
   const [deletingReport, setDeletingReport] = useState<ReportCard | null>(null);
+
+  const studentByName = useMemo(() => {
+    const map = new Map<string, Student>();
+    for (const s of students) {
+      map.set(s.name.toLowerCase(), s);
+    }
+    return map;
+  }, [students]);
 
   const summary = useMemo(() => {
     const count = reports.length;
@@ -155,29 +169,22 @@ export function ReportsView({
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div
-              role="group"
-              aria-label="Filter report cards by status"
-              className="flex flex-wrap items-center gap-1 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-1"
-            >
-              {STATUS_FILTERS.map((st) => {
-                const active = statusFilter === st;
-                return (
-                  <button
-                    key={st}
-                    type="button"
-                    onClick={() => setStatusFilter(st)}
-                    aria-pressed={active}
-                    className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none ${
-                      active
-                        ? 'theme-segment-active'
-                        : 'text-[var(--theme-text-subtle)] hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)]'
-                    }`}
-                  >
-                    {st}
-                  </button>
-                );
-              })}
+            <div>
+              <label htmlFor="report-status-filter" className="sr-only">
+                Filter report cards by status
+              </label>
+              <select
+                id="report-status-filter"
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value as 'All' | ReportStatus)}
+                className="h-11 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] px-3.5 text-sm text-[var(--theme-text-muted)] focus:border-[var(--theme-primary)] focus:outline-none focus:ring-2 focus:ring-[rgba(var(--theme-primary-rgb),0.25)]"
+              >
+                {STATUS_FILTERS.map((st) => (
+                  <option key={st} value={st}>
+                    {st === 'All' ? 'All Transcripts' : st}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <NeuronButton
@@ -204,156 +211,160 @@ export function ReportsView({
         </div>
       ) : (
         <>
-          <div className="hidden md:block overflow-x-auto rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)]">
-            <table className="w-full text-left text-sm text-[var(--theme-text-muted)]">
-              <thead className="border-b border-[var(--theme-border)] bg-[var(--theme-surface-alt)] text-xs uppercase tracking-wider text-[var(--theme-text-subtle)]">
+          <div className="hidden md:block overflow-x-auto rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-surface)]">
+            <table className="w-full table-auto text-left text-sm text-[var(--theme-text-muted)]">
+              <thead className="border-b border-[var(--theme-border)] bg-[var(--theme-surface-alt)] text-[11px] uppercase tracking-wider text-[var(--theme-text-subtle)]">
                 <tr>
-                  <th scope="col" className="px-5 py-3.5">Student &amp; Remarks</th>
+                  <th scope="col" className="px-4 py-3.5">Student &amp; Remarks</th>
                   <th scope="col" className="px-4 py-3.5">Term</th>
-                  <th scope="col" className="px-4 py-3.5 text-right">GPA</th>
-                  <th scope="col" className="px-4 py-3.5 text-right">Average</th>
+                  <th scope="col" className="px-4 py-3.5 text-right">GPA / Avg</th>
                   <th scope="col" className="px-4 py-3.5">Standing</th>
                   <th scope="col" className="px-4 py-3.5 text-right">Status</th>
-                  <th scope="col" className="px-5 py-3.5 text-right">Actions</th>
+                  <th scope="col" className="px-4 py-3.5 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody>
-                {filteredReports.map((rep, index) => (
-                  <tr
-                    key={rep.id}
-                    style={{ animationDelay: `${index * 30}ms` }}
-                    className="group border-b border-[var(--theme-border)] transition-colors duration-200 hover:bg-[var(--theme-surface-hover)] animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100 motion-reduce:transition-none"
-                  >
-                    <td className="max-w-xs px-5 py-3.5">
-                      <p className="truncate font-medium text-[var(--theme-text)]">{rep.studentName}</p>
-                      <p className="mt-0.5 line-clamp-1 text-xs text-[var(--theme-text-subtle)]">{rep.remarks}</p>
-                    </td>
-                    <td className="px-4 py-3.5 text-[var(--theme-text-muted)]">{rep.term}</td>
-                    <td className="px-4 py-3.5 text-right font-mono font-semibold text-[var(--theme-primary-text)] tabular-nums">
-                      {rep.gpa.toFixed(2)}
-                    </td>
-                    <td className="px-4 py-3.5 text-right font-mono text-[var(--theme-text)] tabular-nums">
-                      {rep.averageScore}%
-                    </td>
-                    <td className="px-4 py-3.5 text-xs font-medium text-emerald-700 dark:text-emerald-300">
-                      {rep.rank}
-                    </td>
-                    <td className="px-4 py-3.5 text-right">
-                      <span
-                        className={`inline-flex items-center rounded-md px-2.5 py-0.5 text-xs font-medium ${STATUS_BADGE[rep.status]}`}
-                      >
-                        {rep.status}
-                      </span>
-                    </td>
-                    <td className="px-5 py-3.5 text-right">
-                      <div className="inline-flex items-center justify-end gap-1.5 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 motion-reduce:transition-none">
-                        <button
-                          type="button"
-                          onClick={() => {
+                {filteredReports.map((rep, index) => {
+                  const matchedStudent = studentByName.get(rep.studentName.toLowerCase());
+                  return (
+                    <tr
+                      key={rep.id}
+                      style={{ animationDelay: `${index * 25}ms` }}
+                      className="border-b border-[var(--theme-border)] last:border-b-0 transition-colors duration-200 hover:bg-[var(--theme-surface-hover)] animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100 motion-reduce:transition-none"
+                    >
+                      <td className="max-w-xs px-4 py-3">
+                        <div className="flex items-center gap-3">
+                          <EntityAvatar
+                            entityId={matchedStudent?.id ?? rep.id}
+                            name={rep.studentName}
+                            size="sm"
+                            tone="secondary"
+                          />
+                          <div className="min-w-0">
+                            <p className="truncate font-medium text-[var(--theme-text)]">{rep.studentName}</p>
+                            <p className="mt-0.5 line-clamp-1 text-xs text-[var(--theme-text-subtle)]">{rep.remarks}</p>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="px-4 py-3 whitespace-nowrap text-[var(--theme-text-muted)]">{rep.term}</td>
+                      <td className="px-4 py-3 text-right whitespace-nowrap tabular-nums">
+                        <p className="font-mono font-semibold text-[var(--theme-primary-text)]">
+                          {rep.gpa.toFixed(2)} GPA
+                        </p>
+                        <p className="font-mono text-xs text-[var(--theme-text-subtle)]">{rep.averageScore}% avg</p>
+                      </td>
+                      <td className="px-4 py-3 text-xs font-medium text-emerald-700 dark:text-emerald-300">
+                        {rep.rank}
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        <span
+                          className={`inline-flex items-center rounded-md px-2.5 py-0.5 text-xs font-medium ${STATUS_BADGE[rep.status]}`}
+                        >
+                          {rep.status}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-right whitespace-nowrap">
+                        <TableRowActions
+                          compact
+                          entityLabel={rep.studentName}
+                          onPrint={
+                            onPrintDocument
+                              ? () =>
+                                  onPrintDocument({
+                                    kind: 'transcript',
+                                    report: rep,
+                                    student: matchedStudent,
+                                  })
+                              : undefined
+                          }
+                          printKind="print"
+                          printLabel="PDF"
+                          onEdit={() => {
                             setEditingReport(rep);
                             setFormOpen(true);
                           }}
-                          aria-label={`Edit transcript for ${rep.studentName}`}
-                          className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--theme-text-subtle)] transition-colors hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-primary-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)]"
-                        >
-                          <Edit2 className="h-4 w-4" aria-hidden="true" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setDeletingReport(rep)}
-                          aria-label={`Delete transcript for ${rep.studentName}`}
-                          className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--theme-text-subtle)] transition-colors hover:bg-rose-500/15 hover:text-rose-700 dark:text-rose-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
-                        >
-                          <Trash2 className="h-4 w-4" aria-hidden="true" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                          onDelete={() => setDeletingReport(rep)}
+                        />
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
 
           <div className="flex flex-col gap-3 md:hidden">
-            {filteredReports.map((rep, index) => (
-              <div
-                key={rep.id}
-                style={{ animationDelay: `${index * 30}ms` }}
-                className="flex flex-col gap-2 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-4 shadow-lg animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100"
-              >
-                <div className="flex items-start justify-between gap-2 pb-1">
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[rgba(var(--theme-secondary-rgb),0.14)] text-[var(--theme-secondary-text)] ring-1 ring-[rgba(var(--theme-secondary-rgb),0.32)]">
-                      <Award className="h-4 w-4" aria-hidden="true" />
+            {filteredReports.map((rep, index) => {
+              const matchedStudent = studentByName.get(rep.studentName.toLowerCase());
+              return (
+                <article
+                  key={rep.id}
+                  style={{ animationDelay: `${index * 25}ms` }}
+                  className="flex flex-col gap-2.5 rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-4 animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <EntityAvatar
+                        entityId={matchedStudent?.id ?? rep.id}
+                        name={rep.studentName}
+                        size="md"
+                        tone="secondary"
+                      />
+                      <div className="min-w-0">
+                        <p className="truncate font-display text-sm font-semibold text-[var(--theme-text)]">
+                          {rep.studentName}
+                        </p>
+                        <p className="truncate text-xs text-[var(--theme-text-subtle)]">
+                          {rep.term} · {rep.rank}
+                        </p>
+                      </div>
                     </div>
-                    <div className="min-w-0">
-                      <p className="truncate font-display text-sm font-semibold text-[var(--theme-text)]">
-                        {rep.studentName}
-                      </p>
-                      <p className="truncate text-xs text-[var(--theme-text-subtle)]">{rep.term}</p>
+                    <span
+                      className={`inline-flex shrink-0 items-center rounded-md px-2 py-0.5 text-xs font-medium ${STATUS_BADGE[rep.status]}`}
+                    >
+                      {rep.status}
+                    </span>
+                  </div>
+
+                  <p className="line-clamp-2 text-xs leading-relaxed text-[var(--theme-text-muted)]">{rep.remarks}</p>
+
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="font-mono font-semibold text-[var(--theme-primary-text)] tabular-nums">
+                      {rep.gpa.toFixed(2)} GPA · {rep.averageScore}%
+                    </span>
+                    <div className="h-1.5 w-24 overflow-hidden rounded-full bg-[var(--theme-chart-grid)]">
+                      <div
+                        style={{ width: `${Math.min(100, Math.max(0, rep.averageScore))}%` }}
+                        className="h-full rounded-full bg-gradient-to-r from-[var(--theme-primary)] to-emerald-500"
+                      />
                     </div>
                   </div>
-                  <span
-                    className={`inline-flex shrink-0 items-center rounded-md px-2 py-0.5 text-xs font-medium ${STATUS_BADGE[rep.status]}`}
-                  >
-                    {rep.status}
-                  </span>
-                </div>
 
-                <div className="flex items-center justify-between gap-3 text-sm">
-                  <span className="shrink-0 text-[var(--theme-text-subtle)]">Term GPA</span>
-                  <span className="font-mono font-semibold text-[var(--theme-primary-text)] tabular-nums">
-                    {rep.gpa.toFixed(2)}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between gap-3 text-sm">
-                  <span className="shrink-0 text-[var(--theme-text-subtle)]">Average Score</span>
-                  <span className="font-mono font-medium text-[var(--theme-text)] tabular-nums">
-                    {rep.averageScore}%
-                  </span>
-                </div>
-                <div className="flex items-center justify-between gap-3 text-sm">
-                  <span className="shrink-0 text-[var(--theme-text-subtle)]">Standing</span>
-                  <span className="min-w-0 truncate text-xs font-medium text-emerald-700 dark:text-emerald-300">
-                    {rep.rank}
-                  </span>
-                </div>
-
-                <p className="line-clamp-2 text-xs leading-relaxed text-[var(--theme-text-muted)]">{rep.remarks}</p>
-
-                <div className="mt-2 flex items-center justify-between gap-2 border-t border-[var(--theme-border)] pt-3">
-                  <div className="h-1.5 w-24 overflow-hidden rounded-full bg-[var(--theme-chart-grid)]">
-                    <div
-                      style={{ width: `${Math.min(100, Math.max(0, rep.averageScore))}%` }}
-                      className="h-full rounded-full bg-gradient-to-r from-[var(--theme-primary)] to-emerald-500"
-                    />
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => {
+                  <div className="flex items-center justify-end border-t border-[var(--theme-border)] pt-3">
+                    <TableRowActions
+                      entityLabel={rep.studentName}
+                      onPrint={
+                        onPrintDocument
+                          ? () =>
+                              onPrintDocument({
+                                kind: 'transcript',
+                                report: rep,
+                                student: matchedStudent,
+                              })
+                          : undefined
+                      }
+                      printKind="print"
+                      printLabel="PDF"
+                      onEdit={() => {
                         setEditingReport(rep);
                         setFormOpen(true);
                       }}
-                      aria-label={`Edit transcript for ${rep.studentName}`}
-                      className="inline-flex items-center gap-1 rounded-lg bg-[rgba(var(--theme-primary-rgb),0.15)] px-2.5 py-1.5 text-xs font-medium text-[var(--theme-primary-text)] ring-1 ring-[rgba(var(--theme-primary-rgb),0.32)] hover:bg-[rgba(var(--theme-primary-rgb),0.24)]"
-                    >
-                      <Edit2 className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Edit</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setDeletingReport(rep)}
-                      aria-label={`Delete transcript for ${rep.studentName}`}
-                      className="inline-flex items-center gap-1 rounded-lg bg-rose-500/15 px-2.5 py-1.5 text-xs font-medium text-rose-700 dark:text-rose-300 ring-1 ring-rose-600/25 dark:ring-rose-500/30 hover:bg-rose-500/25"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Delete</span>
-                    </button>
+                      onDelete={() => setDeletingReport(rep)}
+                    />
                   </div>
-                </div>
-              </div>
-            ))}
+                </article>
+              );
+            })}
           </div>
         </>
       )}

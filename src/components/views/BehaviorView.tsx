@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
-import { Calendar, Edit2, Plus, Search, ShieldAlert, Trash2 } from 'lucide-react';
+import { Calendar, Plus, Search } from 'lucide-react';
 import type { IncidentRecord, IncidentType } from '../../types/school';
 import { DeleteConfirmModal } from '../DeleteConfirmModal';
 import { EntityFormModal } from '../EntityFormModal';
 import type { FieldConfig } from '../EntityFormModal';
 import { NeuronButton } from '../NeuronButton';
+import { TableRowActions } from '../TableActionButtons';
 
 export interface BehaviorViewProps {
   incidents: IncidentRecord[];
@@ -107,29 +108,22 @@ export function BehaviorView({
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div
-              role="group"
-              aria-label="Filter incidents by type"
-              className="flex flex-wrap items-center gap-1 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-1"
-            >
-              {(['All', 'Positive', 'Warning'] as const).map((type) => {
-                const active = typeFilter === type;
-                return (
-                  <button
-                    key={type}
-                    type="button"
-                    onClick={() => setTypeFilter(type)}
-                    aria-pressed={active}
-                    className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none ${
-                      active
-                        ? 'theme-segment-active'
-                        : 'text-[var(--theme-text-subtle)] hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)]'
-                    }`}
-                  >
-                    {type}
-                  </button>
-                );
-              })}
+            <div>
+              <label htmlFor="behavior-type-filter" className="sr-only">
+                Filter incidents by type
+              </label>
+              <select
+                id="behavior-type-filter"
+                value={typeFilter}
+                onChange={(e) => setTypeFilter(e.target.value as 'All' | IncidentType)}
+                className="h-11 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] px-3.5 text-sm text-[var(--theme-text-muted)] focus:border-[var(--theme-primary)] focus:outline-none focus:ring-2 focus:ring-[rgba(var(--theme-primary-rgb),0.25)]"
+              >
+                {(['All', 'Positive', 'Warning'] as const).map((type) => (
+                  <option key={type} value={type}>
+                    {type === 'All' ? 'All Records' : type}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <NeuronButton
@@ -156,62 +150,51 @@ export function BehaviorView({
         </div>
       ) : (
         <>
-          <div className="hidden md:block overflow-x-auto rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)]">
-            <table className="w-full text-left text-sm text-[var(--theme-text-muted)]">
-              <thead className="border-b border-[var(--theme-border)] bg-[var(--theme-surface-alt)] text-xs uppercase tracking-wider text-[var(--theme-text-subtle)]">
+          <div className="hidden md:block overflow-x-auto rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-surface)]">
+            <table className="w-full table-auto text-left text-sm text-[var(--theme-text-muted)]">
+              <thead className="border-b border-[var(--theme-border)] bg-[var(--theme-surface-alt)] text-[11px] uppercase tracking-wider text-[var(--theme-text-subtle)]">
                 <tr>
-                  <th scope="col" className="px-5 py-3.5">Student</th>
+                  <th scope="col" className="px-4 py-3.5">Student &amp; Reporter</th>
                   <th scope="col" className="px-4 py-3.5">Date</th>
-                  <th scope="col" className="px-4 py-3.5">Reported By</th>
                   <th scope="col" className="px-4 py-3.5">Description</th>
                   <th scope="col" className="px-4 py-3.5 text-right">Type</th>
-                  <th scope="col" className="px-5 py-3.5 text-right">Actions</th>
+                  <th scope="col" className="px-4 py-3.5 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {filteredIncidents.map((item, index) => (
                   <tr
                     key={item.id}
-                    style={{ animationDelay: `${index * 30}ms` }}
-                    className="group border-b border-[var(--theme-border)] transition-colors duration-200 hover:bg-[var(--theme-surface-hover)] animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100 motion-reduce:transition-none"
+                    style={{ animationDelay: `${index * 25}ms` }}
+                    className="border-b border-[var(--theme-border)] last:border-b-0 transition-colors duration-200 hover:bg-[var(--theme-surface-hover)] animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100 motion-reduce:transition-none"
                   >
-                    <td className="px-5 py-3.5 font-medium text-[var(--theme-text)]">{item.studentName}</td>
-                    <td className="px-4 py-3.5 font-mono text-xs text-[var(--theme-text-muted)] tabular-nums">
+                    <td className="px-4 py-3">
+                      <p className="font-medium text-[var(--theme-text)]">{item.studentName}</p>
+                      <p className="text-xs text-[var(--theme-text-subtle)]">By {item.reportedBy}</p>
+                    </td>
+                    <td className="px-4 py-3 whitespace-nowrap font-mono text-xs text-[var(--theme-text-muted)] tabular-nums">
                       {item.date}
                     </td>
-                    <td className="px-4 py-3.5 text-[var(--theme-text-muted)]">{item.reportedBy}</td>
-                    <td className="max-w-xs px-4 py-3.5">
+                    <td className="max-w-xs px-4 py-3">
                       <p className="line-clamp-1 text-xs text-[var(--theme-text-muted)]">{item.description}</p>
                     </td>
-                    <td className="px-4 py-3.5 text-right">
+                    <td className="px-4 py-3 text-right">
                       <span
                         className={`inline-flex items-center rounded-md px-2.5 py-0.5 text-xs font-medium ${TYPE_BADGE[item.type]}`}
                       >
                         {item.type}
                       </span>
                     </td>
-                    <td className="px-5 py-3.5 text-right">
-                      <div className="inline-flex items-center justify-end gap-1.5 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 motion-reduce:transition-none">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setEditingIncident(item);
-                            setFormOpen(true);
-                          }}
-                          aria-label={`Edit record for ${item.studentName}`}
-                          className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--theme-text-subtle)] transition-colors hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-primary-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)]"
-                        >
-                          <Edit2 className="h-4 w-4" aria-hidden="true" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setDeletingIncident(item)}
-                          aria-label={`Delete record for ${item.studentName}`}
-                          className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--theme-text-subtle)] transition-colors hover:bg-rose-500/15 hover:text-rose-700 dark:text-rose-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
-                        >
-                          <Trash2 className="h-4 w-4" aria-hidden="true" />
-                        </button>
-                      </div>
+                    <td className="px-4 py-3 text-right whitespace-nowrap">
+                      <TableRowActions
+                        compact
+                        entityLabel={item.studentName}
+                        onEdit={() => {
+                          setEditingIncident(item);
+                          setFormOpen(true);
+                        }}
+                        onDelete={() => setDeletingIncident(item)}
+                      />
                     </td>
                   </tr>
                 ))}
@@ -221,24 +204,19 @@ export function BehaviorView({
 
           <div className="flex flex-col gap-3 md:hidden">
             {filteredIncidents.map((item, index) => (
-              <div
+              <article
                 key={item.id}
-                style={{ animationDelay: `${index * 30}ms` }}
-                className="flex flex-col gap-2 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-4 shadow-lg animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100"
+                style={{ animationDelay: `${index * 25}ms` }}
+                className="flex flex-col gap-2.5 rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-4 animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100"
               >
-                <div className="flex items-start justify-between gap-2 pb-1">
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--theme-surface-alt)] text-[var(--theme-primary-text)] ring-1 ring-[var(--theme-border)]">
-                      <ShieldAlert className="h-4 w-4" aria-hidden="true" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="truncate font-display text-sm font-semibold text-[var(--theme-text)]">
-                        {item.studentName}
-                      </p>
-                      <p className="truncate text-xs text-[var(--theme-text-subtle)]">
-                        Reported by {item.reportedBy}
-                      </p>
-                    </div>
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="truncate font-display text-sm font-semibold text-[var(--theme-text)]">
+                      {item.studentName}
+                    </p>
+                    <p className="truncate text-xs text-[var(--theme-text-subtle)]">
+                      Reported by {item.reportedBy}
+                    </p>
                   </div>
                   <span
                     className={`inline-flex shrink-0 items-center rounded-md px-2 py-0.5 text-xs font-medium ${TYPE_BADGE[item.type]}`}
@@ -251,38 +229,21 @@ export function BehaviorView({
                   {item.description}
                 </p>
 
-                <div className="flex items-center justify-between gap-3 text-sm">
-                  <span className="shrink-0 text-[var(--theme-text-subtle)]">Date</span>
+                <div className="flex items-center justify-between gap-2 border-t border-[var(--theme-border)] pt-3">
                   <span className="inline-flex items-center gap-1 font-mono text-xs font-medium text-[var(--theme-primary-text)] tabular-nums">
                     <Calendar className="h-3.5 w-3.5 text-[var(--theme-text-subtle)]" aria-hidden="true" />
                     <span>{item.date}</span>
                   </span>
-                </div>
-
-                <div className="mt-2 flex items-center justify-end gap-2 border-t border-[var(--theme-border)] pt-3">
-                  <button
-                    type="button"
-                    onClick={() => {
+                  <TableRowActions
+                    entityLabel={item.studentName}
+                    onEdit={() => {
                       setEditingIncident(item);
                       setFormOpen(true);
                     }}
-                    aria-label={`Edit record for ${item.studentName}`}
-                    className="inline-flex items-center gap-1 rounded-lg bg-[rgba(var(--theme-primary-rgb),0.15)] px-2.5 py-1.5 text-xs font-medium text-[var(--theme-primary-text)] ring-1 ring-[rgba(var(--theme-primary-rgb),0.32)] hover:bg-[rgba(var(--theme-primary-rgb),0.24)]"
-                  >
-                    <Edit2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Edit</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setDeletingIncident(item)}
-                    aria-label={`Delete record for ${item.studentName}`}
-                    className="inline-flex items-center gap-1 rounded-lg bg-rose-500/15 px-2.5 py-1.5 text-xs font-medium text-rose-700 dark:text-rose-300 ring-1 ring-rose-600/25 dark:ring-rose-500/30 hover:bg-rose-500/25"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Delete</span>
-                  </button>
+                    onDelete={() => setDeletingIncident(item)}
+                  />
                 </div>
-              </div>
+              </article>
             ))}
           </div>
         </>

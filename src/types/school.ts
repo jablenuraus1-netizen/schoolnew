@@ -23,8 +23,10 @@ export type ViewKey =
   | 'reports'
   | 'finance'
   | 'hr'
+  | 'substitutes'
   | 'admissions'
   | 'leave'
+  | 'documents'
   | 'library'
   | 'transport'
   | 'hostel'
@@ -177,6 +179,21 @@ export interface StaffMember {
   contractType: ContractType;
 }
 
+export type SubstituteStatus = 'Available' | 'Assigned' | 'On Leave';
+
+export interface SubstituteTeacher {
+  id: string;
+  name: string;
+  phone: string;
+  email: string;
+  subjects: string[];
+  dailyRate: number;
+  credentials: string;
+  status: SubstituteStatus;
+  coveringFor: string;
+  assignedRoom: string;
+}
+
 export type AdmissionStatus = 'Applied' | 'Waitlisted' | 'Enrolled' | 'Rejected';
 
 export interface AdmissionApplication {
@@ -210,6 +227,77 @@ export interface BusRoute {
   departureTime: string;
   status: RouteStatus;
 }
+
+export interface RouteStop {
+  id: string;
+  stopName: string;
+  eta: string;
+  studentsCount: number;
+}
+
+export interface TransportRouteExtra {
+  vehicleNumber: string;
+  driverPhone: string;
+  zone: string;
+  stops: RouteStop[];
+}
+
+export interface PayrollRecordExtra {
+  allowance: number;
+  deduction: number;
+  payStatus: 'Processed' | 'Pending';
+  lastPaidDate: string;
+}
+
+export interface SchoolProfile {
+  name: string;
+  tagline: string;
+  address: string;
+  phone: string;
+  email: string;
+  website: string;
+  principalName: string;
+  schoolCode: string;
+  academicYear: string;
+  logoDataUrl?: string;
+}
+
+export type PrintDocumentPayload =
+  | {
+      kind: 'id-card';
+      roleLabel: 'Student' | 'Employee' | 'Faculty' | 'Substitute';
+      entityId: string;
+      guardianPhotoId?: string;
+      personName: string;
+      codeOrId: string;
+      departmentOrGrade: string;
+      subtitle: string;
+      validThru: string;
+      secondaryLine?: string;
+      tertiaryLine?: string;
+    }
+  | {
+      kind: 'receipt';
+      invoice: Invoice;
+    }
+  | {
+      kind: 'payslip';
+      staff: StaffMember;
+      allowance: number;
+      deduction: number;
+      payStatus: 'Processed' | 'Pending';
+      payPeriod: string;
+    }
+  | {
+      kind: 'transcript';
+      report: ReportCard;
+      student?: Student;
+    }
+  | {
+      kind: 'route-manifest';
+      route: BusRoute;
+      extra: TransportRouteExtra;
+    };
 
 export interface DormRoom {
   id: string;

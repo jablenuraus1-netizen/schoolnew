@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { X } from 'lucide-react';
+import { guardianPhotoKey, saveEntityPhoto } from '../lib/mediaStorage';
 import type { GradeBand, Student, StudentStatus } from '../types/school';
 import { NeuronButton } from './NeuronButton';
+import { PhotoUploadField } from './PhotoUploadField';
 
 export interface AddStudentModalProps {
   open: boolean;
@@ -17,6 +19,8 @@ interface FormState {
   guardianPhone: string;
   guardianEmail: string;
   status: StudentStatus;
+  studentPhoto: string;
+  guardianPhoto: string;
 }
 
 interface FormErrors {
@@ -34,6 +38,8 @@ const INITIAL_FORM: FormState = {
   guardianPhone: '',
   guardianEmail: '',
   status: 'Active',
+  studentPhoto: '',
+  guardianPhoto: '',
 };
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -129,9 +135,10 @@ export function AddStudentModal({
     const randomCode = Math.floor(110 + Math.random() * 880);
     const homeroomPrefix = gradeBand <= 8 ? 'N' : 'B';
     const homeroomNumber = gradeBand * 10 + (randomCode % 9) + 1;
+    const studentId = `stu-${Date.now()}`;
 
     const newStudent: Student = {
-      id: `stu-${Date.now()}`,
+      id: studentId,
       studentCode: `OAK-2026-${randomCode}`,
       name: form.name.trim(),
       grade: gradeBand,
@@ -169,6 +176,13 @@ export function AddStudentModal({
         },
       ],
     };
+
+    if (form.studentPhoto) {
+      saveEntityPhoto(studentId, form.studentPhoto);
+    }
+    if (form.guardianPhoto) {
+      saveEntityPhoto(guardianPhotoKey(studentId), form.guardianPhoto);
+    }
 
     onAddStudent(newStudent);
     setForm(INITIAL_FORM);
@@ -213,6 +227,23 @@ export function AddStudentModal({
         </div>
 
         <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <PhotoUploadField
+              label="Student Portrait"
+              value={form.studentPhoto}
+              onChange={(studentPhoto) => setForm((prev) => ({ ...prev, studentPhoto }))}
+              previewName={form.name || 'Student'}
+              helperText="For student directory & ID pass"
+            />
+            <PhotoUploadField
+              label="Guardian Portrait"
+              value={form.guardianPhoto}
+              onChange={(guardianPhoto) => setForm((prev) => ({ ...prev, guardianPhoto }))}
+              previewName={form.guardianName || 'Guardian'}
+              helperText="For authorized campus pickup"
+            />
+          </div>
+
           <div>
             <label
               htmlFor="student-name"

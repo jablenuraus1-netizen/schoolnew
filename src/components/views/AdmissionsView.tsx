@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Calendar, Edit2, Plus, Search, Trash2, UserPlus } from 'lucide-react';
+import { Calendar, Plus, Search } from 'lucide-react';
 import type {
   AdmissionApplication,
   AdmissionStatus,
@@ -9,6 +9,7 @@ import { DeleteConfirmModal } from '../DeleteConfirmModal';
 import { EntityFormModal } from '../EntityFormModal';
 import type { FieldConfig } from '../EntityFormModal';
 import { NeuronButton } from '../NeuronButton';
+import { TableRowActions } from '../TableActionButtons';
 
 export interface AdmissionsViewProps {
   admissions: AdmissionApplication[];
@@ -122,31 +123,24 @@ export function AdmissionsView({
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div
-              role="group"
-              aria-label="Filter applications by status"
-              className="flex flex-wrap items-center gap-1 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-1"
-            >
-              {(['All', 'Applied', 'Waitlisted', 'Enrolled', 'Rejected'] as const).map(
-                (status) => {
-                  const active = statusFilter === status;
-                  return (
-                    <button
-                      key={status}
-                      type="button"
-                      onClick={() => setStatusFilter(status)}
-                      aria-pressed={active}
-                      className={`whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none ${
-                        active
-                          ? 'theme-segment-active'
-                          : 'text-[var(--theme-text-subtle)] hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)]'
-                      }`}
-                    >
-                      {status}
-                    </button>
-                  );
-                }
-              )}
+            <div>
+              <label htmlFor="admissions-status-filter" className="sr-only">
+                Filter applications by status
+              </label>
+              <select
+                id="admissions-status-filter"
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value as 'All' | AdmissionStatus)}
+                className="h-11 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] px-3.5 text-sm text-[var(--theme-text-muted)] focus:border-[var(--theme-primary)] focus:outline-none focus:ring-2 focus:ring-[rgba(var(--theme-primary-rgb),0.25)]"
+              >
+                {(['All', 'Applied', 'Waitlisted', 'Enrolled', 'Rejected'] as const).map(
+                  (status) => (
+                    <option key={status} value={status}>
+                      {status === 'All' ? 'All Applications' : status}
+                    </option>
+                  )
+                )}
+              </select>
             </div>
 
             <NeuronButton
@@ -173,62 +167,50 @@ export function AdmissionsView({
         </div>
       ) : (
         <>
-          <div className="hidden md:block overflow-x-auto rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)]">
-            <table className="w-full text-left text-sm text-[var(--theme-text-muted)]">
-              <thead className="border-b border-[var(--theme-border)] bg-[var(--theme-surface-alt)] text-xs uppercase tracking-wider text-[var(--theme-text-subtle)]">
+          <div className="hidden md:block overflow-x-auto rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-surface)]">
+            <table className="w-full table-auto text-left text-sm text-[var(--theme-text-muted)]">
+              <thead className="border-b border-[var(--theme-border)] bg-[var(--theme-surface-alt)] text-[11px] uppercase tracking-wider text-[var(--theme-text-subtle)]">
                 <tr>
-                  <th scope="col" className="px-5 py-3.5">Applicant</th>
+                  <th scope="col" className="px-4 py-3.5">Applicant</th>
                   <th scope="col" className="px-4 py-3.5">Grade Applied</th>
                   <th scope="col" className="px-4 py-3.5">Guardian</th>
                   <th scope="col" className="px-4 py-3.5">Applied Date</th>
                   <th scope="col" className="px-4 py-3.5 text-right">Status</th>
-                  <th scope="col" className="px-5 py-3.5 text-right">Actions</th>
+                  <th scope="col" className="px-4 py-3.5 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {filteredApps.map((app, index) => (
                   <tr
                     key={app.id}
-                    style={{ animationDelay: `${index * 30}ms` }}
-                    className="group border-b border-[var(--theme-border)] transition-colors duration-200 hover:bg-[var(--theme-surface-hover)] animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100 motion-reduce:transition-none"
+                    style={{ animationDelay: `${index * 25}ms` }}
+                    className="border-b border-[var(--theme-border)] last:border-b-0 transition-colors duration-200 hover:bg-[var(--theme-surface-hover)] animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100 motion-reduce:transition-none"
                   >
-                    <td className="px-5 py-3.5 font-medium text-[var(--theme-text)]">{app.applicantName}</td>
-                    <td className="px-4 py-3.5 text-[var(--theme-text-muted)] tabular-nums">
+                    <td className="px-4 py-3 font-medium text-[var(--theme-text)]">{app.applicantName}</td>
+                    <td className="px-4 py-3 whitespace-nowrap text-[var(--theme-text-muted)] tabular-nums">
                       Grade {app.gradeApplied}
                     </td>
-                    <td className="px-4 py-3.5 text-[var(--theme-text-muted)]">{app.guardianName}</td>
-                    <td className="px-4 py-3.5 font-mono text-xs text-[var(--theme-text-muted)] tabular-nums">
+                    <td className="px-4 py-3 text-[var(--theme-text-muted)]">{app.guardianName}</td>
+                    <td className="px-4 py-3 whitespace-nowrap font-mono text-xs text-[var(--theme-text-muted)] tabular-nums">
                       {app.appliedDate}
                     </td>
-                    <td className="px-4 py-3.5 text-right">
+                    <td className="px-4 py-3 text-right">
                       <span
                         className={`inline-flex items-center rounded-md px-2.5 py-0.5 text-xs font-medium ${STATUS_BADGE[app.status]}`}
                       >
                         {app.status}
                       </span>
                     </td>
-                    <td className="px-5 py-3.5 text-right">
-                      <div className="inline-flex items-center justify-end gap-1.5 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 motion-reduce:transition-none">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setEditingApp(app);
-                            setFormOpen(true);
-                          }}
-                          aria-label={`Edit ${app.applicantName}`}
-                          className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--theme-text-subtle)] transition-colors hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-primary-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)]"
-                        >
-                          <Edit2 className="h-4 w-4" aria-hidden="true" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setDeletingApp(app)}
-                          aria-label={`Delete ${app.applicantName}`}
-                          className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--theme-text-subtle)] transition-colors hover:bg-rose-500/15 hover:text-rose-700 dark:text-rose-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
-                        >
-                          <Trash2 className="h-4 w-4" aria-hidden="true" />
-                        </button>
-                      </div>
+                    <td className="px-4 py-3 text-right whitespace-nowrap">
+                      <TableRowActions
+                        compact
+                        entityLabel={app.applicantName}
+                        onEdit={() => {
+                          setEditingApp(app);
+                          setFormOpen(true);
+                        }}
+                        onDelete={() => setDeletingApp(app)}
+                      />
                     </td>
                   </tr>
                 ))}
@@ -238,24 +220,19 @@ export function AdmissionsView({
 
           <div className="flex flex-col gap-3 md:hidden">
             {filteredApps.map((app, index) => (
-              <div
+              <article
                 key={app.id}
-                style={{ animationDelay: `${index * 30}ms` }}
-                className="flex flex-col gap-2 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-4 shadow-lg animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100"
+                style={{ animationDelay: `${index * 25}ms` }}
+                className="flex flex-col gap-2.5 rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-4 animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100"
               >
-                <div className="flex items-start justify-between gap-2 pb-1">
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[rgba(var(--theme-primary-rgb),0.14)] text-[var(--theme-primary-text)] ring-1 ring-[rgba(var(--theme-primary-rgb),0.32)]">
-                      <UserPlus className="h-4 w-4" aria-hidden="true" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="truncate font-display text-sm font-semibold text-[var(--theme-text)]">
-                        {app.applicantName}
-                      </p>
-                      <p className="text-xs text-[var(--theme-text-subtle)] tabular-nums">
-                        Grade {app.gradeApplied} Applicant
-                      </p>
-                    </div>
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="truncate font-display text-sm font-semibold text-[var(--theme-text)]">
+                      {app.applicantName}
+                    </p>
+                    <p className="text-xs text-[var(--theme-text-subtle)] tabular-nums">
+                      Grade {app.gradeApplied} · Guardian: {app.guardianName}
+                    </p>
                   </div>
                   <span
                     className={`inline-flex shrink-0 items-center rounded-md px-2 py-0.5 text-xs font-medium ${STATUS_BADGE[app.status]}`}
@@ -264,44 +241,21 @@ export function AdmissionsView({
                   </span>
                 </div>
 
-                <div className="flex items-center justify-between gap-3 text-sm">
-                  <span className="shrink-0 text-[var(--theme-text-subtle)]">Guardian</span>
-                  <span className="min-w-0 truncate font-medium text-[var(--theme-text)]">
-                    {app.guardianName}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between gap-3 text-sm">
-                  <span className="shrink-0 text-[var(--theme-text-subtle)]">Applied Date</span>
-                  <span className="inline-flex items-center gap-1 font-mono text-xs font-medium text-[var(--theme-primary-text)] tabular-nums">
+                <div className="flex items-center justify-between gap-2 border-t border-[var(--theme-border)] pt-3 text-xs">
+                  <span className="inline-flex items-center gap-1 font-mono text-[var(--theme-primary-text)] tabular-nums">
                     <Calendar className="h-3.5 w-3.5 text-[var(--theme-text-subtle)]" aria-hidden="true" />
                     <span>{app.appliedDate}</span>
                   </span>
-                </div>
-
-                <div className="mt-2 flex items-center justify-end gap-2 border-t border-[var(--theme-border)] pt-3">
-                  <button
-                    type="button"
-                    onClick={() => {
+                  <TableRowActions
+                    entityLabel={app.applicantName}
+                    onEdit={() => {
                       setEditingApp(app);
                       setFormOpen(true);
                     }}
-                    aria-label={`Edit ${app.applicantName}`}
-                    className="inline-flex items-center gap-1 rounded-lg bg-[rgba(var(--theme-primary-rgb),0.15)] px-2.5 py-1.5 text-xs font-medium text-[var(--theme-primary-text)] ring-1 ring-[rgba(var(--theme-primary-rgb),0.32)] hover:bg-[rgba(var(--theme-primary-rgb),0.24)]"
-                  >
-                    <Edit2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Edit</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setDeletingApp(app)}
-                    aria-label={`Delete ${app.applicantName}`}
-                    className="inline-flex items-center gap-1 rounded-lg bg-rose-500/15 px-2.5 py-1.5 text-xs font-medium text-rose-700 dark:text-rose-300 ring-1 ring-rose-600/25 dark:ring-rose-500/30 hover:bg-rose-500/25"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Delete</span>
-                  </button>
+                    onDelete={() => setDeletingApp(app)}
+                  />
                 </div>
-              </div>
+              </article>
             ))}
           </div>
         </>

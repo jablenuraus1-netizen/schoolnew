@@ -1,10 +1,18 @@
 import { useMemo, useState } from 'react';
-import { ChevronRight, Edit2, Search, Trash2, UserPlus } from 'lucide-react';
-import type { GradeBand, Student, StudentStatus } from '../../types/school';
+import { Search, UserPlus } from 'lucide-react';
+import type { GradeBand, PrintDocumentPayload, Student, StudentStatus } from '../../types/school';
+import {
+  getEntityPhoto,
+  guardianPhotoKey,
+  removeEntityPhoto,
+  saveEntityPhoto,
+} from '../../lib/mediaStorage';
 import { DeleteConfirmModal } from '../DeleteConfirmModal';
+import { EntityAvatar } from '../EntityAvatar';
 import { EntityFormModal } from '../EntityFormModal';
 import type { FieldConfig } from '../EntityFormModal';
 import { NeuronButton } from '../NeuronButton';
+import { TableRowActions } from '../TableActionButtons';
 
 export interface StudentsViewProps {
   students: Student[];
@@ -12,12 +20,15 @@ export interface StudentsViewProps {
   onOpenAddModal: () => void;
   onUpdateStudent: (student: Student) => void;
   onDeleteStudent: (studentId: string, studentName: string) => void;
+  onPrintDocument?: (payload: PrintDocumentPayload) => void;
 }
 
 type StatusFilter = 'All' | StudentStatus;
 type GradeFilter = 'All' | GradeBand;
 
 type StudentEditForm = {
+  photo: string;
+  guardianPhoto: string;
   name: string;
   grade: number;
   homeroom: string;
@@ -27,6 +38,8 @@ type StudentEditForm = {
 };
 
 const EDIT_FIELDS: Array<FieldConfig<StudentEditForm>> = [
+  { key: 'photo', label: 'Student Portrait', type: 'photo', required: false },
+  { key: 'guardianPhoto', label: 'Guardian Portrait', type: 'photo', required: false },
   { key: 'name', label: 'Student Name', type: 'text' },
   { key: 'grade', label: 'Grade Level (6–12)', type: 'number', min: 6, max: 12 },
   { key: 'homeroom', label: 'Homeroom', type: 'text' },
@@ -70,6 +83,7 @@ export function StudentsView({
   onOpenAddModal,
   onUpdateStudent,
   onDeleteStudent,
+  onPrintDocument,
 }: StudentsViewProps) {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [gradeFilter, setGradeFilter] = useState<GradeFilter>('All');
@@ -121,6 +135,8 @@ export function StudentsView({
 
   const editInitialValues: StudentEditForm = editingStudent
     ? {
+        photo: getEntityPhoto(editingStudent.id) ?? '',
+        guardianPhoto: getEntityPhoto(guardianPhotoKey(editingStudent.id)) ?? '',
         name: editingStudent.name,
         grade: editingStudent.grade,
         homeroom: editingStudent.homeroom,
@@ -129,6 +145,8 @@ export function StudentsView({
         guardianPhone: editingStudent.guardianPhone,
       }
     : {
+        photo: '',
+        guardianPhoto: '',
         name: '',
         grade: 9,
         homeroom: '',
@@ -181,29 +199,22 @@ export function StudentsView({
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div
-              role="group"
-              aria-label="Filter by student status"
-              className="flex flex-wrap items-center gap-1 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-1"
-            >
-              {STATUS_OPTIONS.map((status) => {
-                const active = statusFilter === status;
-                return (
-                  <button
-                    key={status}
-                    type="button"
-                    onClick={() => setStatusFilter(status)}
-                    aria-pressed={active}
-                    className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none ${
-                      active
-                        ? 'theme-segment-active'
-                        : 'text-[var(--theme-text-subtle)] hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)]'
-                    }`}
-                  >
-                    {status}
-                  </button>
-                );
-              })}
+            <div className="shrink-0">
+              <label htmlFor="student-status-filter-select" className="sr-only">
+                Filter by student status
+              </label>
+              <select
+                id="student-status-filter-select"
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
+                className="h-11 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] px-3.5 text-sm text-[var(--theme-text-muted)] focus:border-[var(--theme-primary)] focus:outline-none focus:ring-2 focus:ring-[rgba(var(--theme-primary-rgb),0.25)]"
+              >
+                {STATUS_OPTIONS.map((status) => (
+                  <option key={status} value={status}>
+                    {status === 'All' ? 'All Statuses' : status}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <NeuronButton variant="cyan" size="sm" onClick={onOpenAddModal}>
@@ -250,18 +261,16 @@ export function StudentsView({
         </div>
       ) : (
         <>
-          <div className="hidden md:block overflow-x-auto rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)]">
-            <table className="w-full text-left text-sm text-[var(--theme-text-muted)]">
-              <thead className="border-b border-[var(--theme-border)] bg-[var(--theme-surface-alt)] text-xs uppercase tracking-wider text-[var(--theme-text-subtle)]">
+          <div className="hidden md:block overflow-x-auto rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-surface)]">
+            <table className="w-full table-auto text-left text-sm text-[var(--theme-text-muted)]">
+              <thead className="border-b border-[var(--theme-border)] bg-[var(--theme-surface-alt)] text-[11px] uppercase tracking-wider text-[var(--theme-text-subtle)]">
                 <tr>
-                  <th scope="col" className="px-5 py-3.5">Student</th>
-                  <th scope="col" className="px-4 py-3.5">Grade</th>
-                  <th scope="col" className="px-4 py-3.5">Homeroom</th>
+                  <th scope="col" className="px-4 py-3.5">Student</th>
+                  <th scope="col" className="px-4 py-3.5">Placement</th>
                   <th scope="col" className="px-4 py-3.5">Guardian</th>
-                  <th scope="col" className="px-4 py-3.5 text-right">GPA</th>
-                  <th scope="col" className="px-4 py-3.5 text-right">Attendance</th>
+                  <th scope="col" className="px-4 py-3.5 text-right">GPA / Att.</th>
                   <th scope="col" className="px-4 py-3.5 text-right">Status</th>
-                  <th scope="col" className="px-5 py-3.5 text-right">Actions</th>
+                  <th scope="col" className="px-4 py-3.5 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -269,27 +278,49 @@ export function StudentsView({
                   <tr
                     key={student.id}
                     onClick={() => onSelectStudent(student)}
-                    style={{ animationDelay: `${index * 30}ms` }}
-                    className="group cursor-pointer border-b border-[var(--theme-border)] transition-colors duration-200 hover:bg-[var(--theme-surface-hover)] animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100 motion-reduce:transition-none"
+                    style={{ animationDelay: `${index * 25}ms` }}
+                    className="group cursor-pointer border-b border-[var(--theme-border)] last:border-b-0 transition-colors duration-200 hover:bg-[var(--theme-surface-hover)] animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100 motion-reduce:transition-none"
                   >
-                    <td className="px-5 py-3.5">
-                      <p className="font-medium text-[var(--theme-text)]">{student.name}</p>
-                      <p className="font-mono text-xs text-[var(--theme-text-subtle)] tabular-nums">
-                        {student.studentCode}
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-3">
+                        <EntityAvatar entityId={student.id} name={student.name} size="sm" />
+                        <div className="min-w-0">
+                          <p className="truncate font-medium text-[var(--theme-text)]">{student.name}</p>
+                          <p className="font-mono text-xs text-[var(--theme-text-subtle)] tabular-nums">
+                            {student.studentCode}
+                          </p>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-4 py-3 whitespace-nowrap">
+                      <p className="font-medium text-[var(--theme-text)] tabular-nums">Grade {student.grade}</p>
+                      <p className="text-xs text-[var(--theme-text-subtle)]">{student.homeroom}</p>
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-2.5">
+                        <EntityAvatar
+                          entityId={guardianPhotoKey(student.id)}
+                          name={student.guardianName}
+                          size="xs"
+                          tone="emerald"
+                        />
+                        <div className="min-w-0">
+                          <p className="truncate text-[var(--theme-text)]">{student.guardianName}</p>
+                          <p className="font-mono text-xs text-[var(--theme-text-subtle)] tabular-nums">
+                            {student.guardianPhone}
+                          </p>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-4 py-3 text-right whitespace-nowrap tabular-nums">
+                      <p className="font-mono font-semibold text-[var(--theme-text)]">
+                        {student.gpa.toFixed(2)} GPA
+                      </p>
+                      <p className="font-mono text-xs text-[var(--theme-primary-text)]">
+                        {student.attendanceRate}% present
                       </p>
                     </td>
-                    <td className="px-4 py-3.5 text-[var(--theme-text-muted)] tabular-nums">
-                      Grade {student.grade}
-                    </td>
-                    <td className="px-4 py-3.5 text-[var(--theme-text-muted)]">{student.homeroom}</td>
-                    <td className="px-4 py-3.5 text-[var(--theme-text-muted)]">{student.guardianName}</td>
-                    <td className="px-4 py-3.5 text-right font-mono text-[var(--theme-text)] tabular-nums">
-                      {student.gpa.toFixed(2)}
-                    </td>
-                    <td className="px-4 py-3.5 text-right font-mono text-[var(--theme-primary-text)] tabular-nums">
-                      {student.attendanceRate}%
-                    </td>
-                    <td className="px-4 py-3.5 text-right">
+                    <td className="px-4 py-3 text-right">
                       <span
                         className={`inline-flex items-center rounded-md px-2.5 py-0.5 text-xs font-medium ${STATUS_BADGE[student.status]}`}
                       >
@@ -297,27 +328,36 @@ export function StudentsView({
                       </span>
                     </td>
                     <td
-                      className="px-5 py-3.5 text-right"
+                      className="px-4 py-3 text-right whitespace-nowrap"
                       onClick={(e) => e.stopPropagation()}
                     >
-                      <div className="inline-flex items-center justify-end gap-1.5 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 motion-reduce:transition-none">
-                        <button
-                          type="button"
-                          onClick={() => setEditingStudent(student)}
-                          aria-label={`Edit ${student.name}`}
-                          className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--theme-text-subtle)] transition-colors hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-primary-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none"
-                        >
-                          <Edit2 className="h-4 w-4" aria-hidden="true" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setDeletingStudent(student)}
-                          aria-label={`Delete ${student.name}`}
-                          className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--theme-text-subtle)] transition-colors hover:bg-rose-500/15 hover:text-rose-700 dark:text-rose-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 motion-reduce:transition-none"
-                        >
-                          <Trash2 className="h-4 w-4" aria-hidden="true" />
-                        </button>
-                      </div>
+                      <TableRowActions
+                        compact
+                        entityLabel={student.name}
+                        onView={() => onSelectStudent(student)}
+                        onPrint={
+                          onPrintDocument
+                            ? () =>
+                                onPrintDocument({
+                                  kind: 'id-card',
+                                  roleLabel: 'Student',
+                                  entityId: student.id,
+                                  guardianPhotoId: guardianPhotoKey(student.id),
+                                  personName: student.name,
+                                  codeOrId: student.studentCode,
+                                  departmentOrGrade: `Grade ${student.grade} · ${student.homeroom}`,
+                                  subtitle: `Guardian: ${student.guardianName}`,
+                                  validThru: '2027-06-30',
+                                  secondaryLine: `Guardian Phone: ${student.guardianPhone}`,
+                                  tertiaryLine: `Status: ${student.status}`,
+                                })
+                            : undefined
+                        }
+                        printKind="id"
+                        printLabel="ID Card"
+                        onEdit={() => setEditingStudent(student)}
+                        onDelete={() => setDeletingStudent(student)}
+                      />
                     </td>
                   </tr>
                 ))}
@@ -327,23 +367,26 @@ export function StudentsView({
 
           <div className="flex flex-col gap-3 md:hidden">
             {filteredStudents.map((student, index) => (
-              <div
+              <article
                 key={student.id}
-                style={{ animationDelay: `${index * 30}ms` }}
-                className="flex flex-col gap-2 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-4 shadow-lg animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100"
+                style={{ animationDelay: `${index * 25}ms` }}
+                className="flex flex-col gap-3 rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-4 animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100"
               >
-                <div className="flex items-start justify-between gap-2 pb-1">
+                <div className="flex items-start justify-between gap-3">
                   <button
                     type="button"
                     onClick={() => onSelectStudent(student)}
-                    className="min-w-0 flex-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)]"
+                    className="flex min-w-0 flex-1 items-center gap-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)]"
                   >
-                    <p className="truncate font-display text-sm font-semibold text-[var(--theme-text)]">
-                      {student.name}
-                    </p>
-                    <p className="mt-0.5 font-mono text-xs text-[var(--theme-text-subtle)] tabular-nums">
-                      {student.studentCode}
-                    </p>
+                    <EntityAvatar entityId={student.id} name={student.name} size="md" />
+                    <div className="min-w-0">
+                      <p className="truncate font-display text-sm font-semibold text-[var(--theme-text)]">
+                        {student.name}
+                      </p>
+                      <p className="mt-0.5 text-xs text-[var(--theme-text-subtle)] tabular-nums">
+                        {student.studentCode} · Grade {student.grade} · {student.homeroom}
+                      </p>
+                    </div>
                   </button>
                   <span
                     className={`inline-flex shrink-0 items-center rounded-md px-2 py-0.5 text-xs font-medium ${STATUS_BADGE[student.status]}`}
@@ -352,54 +395,50 @@ export function StudentsView({
                   </span>
                 </div>
 
-                <div className="flex items-center justify-between gap-3 text-sm">
-                  <span className="shrink-0 text-[var(--theme-text-subtle)]">Grade &amp; Room</span>
-                  <span className="min-w-0 truncate font-medium text-[var(--theme-text)] tabular-nums">
-                    Grade {student.grade} · {student.homeroom}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between gap-3 text-sm">
-                  <span className="shrink-0 text-[var(--theme-text-subtle)]">Guardian</span>
-                  <span className="min-w-0 truncate font-medium text-[var(--theme-text)]">
-                    {student.guardianName}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between gap-3 text-sm">
-                  <span className="shrink-0 text-[var(--theme-text-subtle)]">GPA &amp; Attendance</span>
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--theme-text-muted)]">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <EntityAvatar
+                      entityId={guardianPhotoKey(student.id)}
+                      name={student.guardianName}
+                      size="xs"
+                      tone="emerald"
+                    />
+                    <span className="truncate">{student.guardianName}</span>
+                  </div>
                   <span className="font-mono font-medium text-[var(--theme-primary-text)] tabular-nums">
-                    {student.gpa.toFixed(2)} · {student.attendanceRate}%
+                    {student.gpa.toFixed(2)} GPA · {student.attendanceRate}%
                   </span>
                 </div>
 
-                <div className="mt-2 flex items-center justify-end gap-2 border-t border-[var(--theme-border)] pt-3">
-                  <button
-                    type="button"
-                    onClick={() => onSelectStudent(student)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-[var(--theme-border)] bg-[var(--theme-surface-alt)] px-2.5 py-1.5 text-xs font-medium text-[var(--theme-text-muted)] hover:bg-[var(--theme-surface-hover)]"
-                  >
-                    <span>Profile</span>
-                    <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setEditingStudent(student)}
-                    aria-label={`Edit ${student.name}`}
-                    className="inline-flex items-center gap-1 rounded-lg bg-[rgba(var(--theme-primary-rgb),0.15)] px-2.5 py-1.5 text-xs font-medium text-[var(--theme-primary-text)] ring-1 ring-[rgba(var(--theme-primary-rgb),0.32)] hover:bg-[rgba(var(--theme-primary-rgb),0.24)]"
-                  >
-                    <Edit2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Edit</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setDeletingStudent(student)}
-                    aria-label={`Delete ${student.name}`}
-                    className="inline-flex items-center gap-1 rounded-lg bg-rose-500/15 px-2.5 py-1.5 text-xs font-medium text-rose-700 dark:text-rose-300 ring-1 ring-rose-600/25 dark:ring-rose-500/30 hover:bg-rose-500/25"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Delete</span>
-                  </button>
+                <div className="flex items-center justify-end border-t border-[var(--theme-border)] pt-3">
+                  <TableRowActions
+                    entityLabel={student.name}
+                    onView={() => onSelectStudent(student)}
+                    onPrint={
+                      onPrintDocument
+                        ? () =>
+                            onPrintDocument({
+                              kind: 'id-card',
+                              roleLabel: 'Student',
+                              entityId: student.id,
+                              guardianPhotoId: guardianPhotoKey(student.id),
+                              personName: student.name,
+                              codeOrId: student.studentCode,
+                              departmentOrGrade: `Grade ${student.grade} · ${student.homeroom}`,
+                              subtitle: `Guardian: ${student.guardianName}`,
+                              validThru: '2027-06-30',
+                              secondaryLine: `Guardian Phone: ${student.guardianPhone}`,
+                              tertiaryLine: `Status: ${student.status}`,
+                            })
+                        : undefined
+                    }
+                    printKind="id"
+                    printLabel="ID"
+                    onEdit={() => setEditingStudent(student)}
+                    onDelete={() => setDeletingStudent(student)}
+                  />
                 </div>
-              </div>
+              </article>
             ))}
           </div>
         </>
@@ -416,6 +455,17 @@ export function StudentsView({
         onSubmit={(values) => {
           if (!editingStudent) {
             return;
+          }
+          if (values.photo) {
+            saveEntityPhoto(editingStudent.id, values.photo);
+          } else {
+            removeEntityPhoto(editingStudent.id);
+          }
+          const gKey = guardianPhotoKey(editingStudent.id);
+          if (values.guardianPhoto) {
+            saveEntityPhoto(gKey, values.guardianPhoto);
+          } else {
+            removeEntityPhoto(gKey);
           }
           onUpdateStudent({
             ...editingStudent,
@@ -436,6 +486,8 @@ export function StudentsView({
         onClose={() => setDeletingStudent(null)}
         onConfirm={() => {
           if (deletingStudent) {
+            removeEntityPhoto(deletingStudent.id);
+            removeEntityPhoto(guardianPhotoKey(deletingStudent.id));
             onDeleteStudent(deletingStudent.id, deletingStudent.name);
           }
         }}

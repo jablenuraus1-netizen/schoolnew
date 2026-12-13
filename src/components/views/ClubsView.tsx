@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
-import { Clock, Edit2, MapPin, Plus, Search, Trash2, Trophy, Users } from 'lucide-react';
+import { Clock, MapPin, Plus, Search, Trophy, Users } from 'lucide-react';
 import type { Club } from '../../types/school';
 import { DeleteConfirmModal } from '../DeleteConfirmModal';
 import { EntityFormModal } from '../EntityFormModal';
 import type { FieldConfig } from '../EntityFormModal';
 import { NeuronButton } from '../NeuronButton';
+import { TableRowActions } from '../TableActionButtons';
 
 export interface ClubsViewProps {
   clubs: Club[];
@@ -115,7 +116,7 @@ export function ClubsView({
             <article
               key={club.id}
               style={{ animationDelay: `${index * 30}ms` }}
-              className="flex h-full flex-col justify-between rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-5 transition-all duration-300 hover:-translate-y-1 hover:border-[rgba(var(--theme-primary-rgb),0.55)] hover:shadow-[0_10px_28px_-8px_rgba(var(--theme-primary-rgb),0.22)] animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+              className="flex h-full flex-col justify-between rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-5 transition-colors hover:border-[rgba(var(--theme-primary-rgb),0.45)] animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100 motion-reduce:transition-none"
             >
               <div className="min-w-0">
                 <div className="flex items-start justify-between gap-3">
@@ -145,26 +146,16 @@ export function ClubsView({
                 </div>
               </div>
 
-              <div className="mt-4 flex items-center justify-end gap-1 border-t border-[var(--theme-border)] pt-3">
-                <button
-                  type="button"
-                  onClick={() => {
+              <div className="mt-4 flex items-center justify-end border-t border-[var(--theme-border)] pt-3">
+                <TableRowActions
+                  compact
+                  entityLabel={club.name}
+                  onEdit={() => {
                     setEditingClub(club);
                     setFormOpen(true);
                   }}
-                  aria-label={`Edit ${club.name}`}
-                  className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--theme-text-subtle)] hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-primary-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)]"
-                >
-                  <Edit2 className="h-4 w-4" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDeletingClub(club)}
-                  aria-label={`Delete ${club.name}`}
-                  className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--theme-text-subtle)] hover:bg-rose-500/15 hover:text-rose-700 dark:text-rose-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
-                >
-                  <Trash2 className="h-4 w-4" aria-hidden="true" />
-                </button>
+                  onDelete={() => setDeletingClub(club)}
+                />
               </div>
             </article>
           ))}

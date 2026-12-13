@@ -48,8 +48,8 @@ export interface UiTheme {
   chartGrid: string;
 }
 
-export const THEME_STORAGE_KEY = 'oakridge-erp-ui-theme-v2';
-export const DEFAULT_THEME_ID: ThemeId = 'crimson-noir';
+export const THEME_STORAGE_KEY = 'oakridge-erp-ui-theme-v3';
+export const DEFAULT_THEME_ID: ThemeId = 'emerald-botanical';
 
 export const UI_THEMES: readonly UiTheme[] = [
   {
@@ -143,30 +143,30 @@ export const UI_THEMES: readonly UiTheme[] = [
     id: 'emerald-botanical',
     name: 'Emerald Botanical',
     mode: 'light',
-    tagline: 'Crisp conservatory white with lush emerald & deep teal',
-    primaryName: 'Botanical Emerald',
-    primary: '#059669',
-    primaryRgb: '5, 150, 105',
-    primaryText: '#065F46',
+    tagline: 'Clarvo-inspired mint-sage canvas with crisp white cards & forest emerald',
+    primaryName: 'Forest Emerald',
+    primary: '#0F6248',
+    primaryRgb: '15, 98, 72',
+    primaryText: '#0A4D38',
     onPrimary: '#FFFFFF',
     secondaryName: 'River Teal',
-    secondary: '#0D9488',
-    secondaryRgb: '13, 148, 136',
-    secondaryText: '#115E59',
-    tertiary: '#D97706',
-    stage: '#CDE6D8',
-    canvas: '#F2FAF6',
+    secondary: '#1B8D68',
+    secondaryRgb: '27, 141, 104',
+    secondaryText: '#0F6248',
+    tertiary: '#0C2F24',
+    stage: '#DCE9E2',
+    canvas: '#EAF2EE',
     surface: '#FFFFFF',
-    surfaceAlt: '#E7F5EE',
-    surfaceGlass: 'rgba(255, 255, 255, 0.88)',
-    surfaceHover: 'rgba(5, 150, 105, 0.06)',
-    border: 'rgba(6, 95, 70, 0.13)',
-    borderStrong: 'rgba(6, 95, 70, 0.24)',
-    textPrimary: '#0B2219',
-    textMuted: '#264639',
-    textSubtle: '#47695B',
-    gridDot: 'rgba(5, 150, 105, 0.10)',
-    chartGrid: '#D1E7DC',
+    surfaceAlt: '#E1ECE6',
+    surfaceGlass: 'rgba(255, 255, 255, 0.90)',
+    surfaceHover: 'rgba(15, 98, 72, 0.06)',
+    border: 'rgba(15, 98, 72, 0.11)',
+    borderStrong: 'rgba(15, 98, 72, 0.22)',
+    textPrimary: '#0E241C',
+    textMuted: '#325146',
+    textSubtle: '#5D7A6E',
+    gridDot: 'rgba(15, 98, 72, 0.08)',
+    chartGrid: '#D3E3DB',
   },
   {
     id: 'royal-amethyst',

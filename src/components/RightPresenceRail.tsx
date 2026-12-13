@@ -48,7 +48,7 @@ export function RightPresenceRail({
   return (
     <aside
       aria-label="Campus Presence Rail"
-      className="hidden xl:flex xl:w-[68px] xl:shrink-0 xl:flex-col xl:items-center xl:justify-between xl:border-l xl:border-[var(--theme-border)] xl:py-4 xl:px-2"
+      className="hidden xl:sticky xl:top-2.5 xl:flex xl:min-h-[calc(100vh-3.25rem)] xl:w-[68px] xl:shrink-0 xl:self-start xl:flex-col xl:items-center xl:justify-between xl:border-l xl:border-[var(--theme-border)] xl:px-2 xl:py-4"
     >
       <div className="flex w-full flex-col items-center gap-3">
         <button

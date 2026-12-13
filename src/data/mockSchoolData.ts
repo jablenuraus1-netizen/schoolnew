@@ -25,6 +25,7 @@ import type {
   StaffMember,
   Student,
   SubjectAssignment,
+  SubstituteTeacher,
   Timeframe,
   TimetableSession,
 } from '../types/school';
@@ -1319,4 +1320,56 @@ export const INITIAL_PARENTS: ParentProfile[] = [
     preferredChannel: 'Email',
   },
 ];
+
+export const INITIAL_SUBSTITUTES: SubstituteTeacher[] = [
+  {
+    id: 'sub-1',
+    name: 'Caroline Okafor',
+    phone: '(503) 555-0312',
+    email: 'c.okafor.sub@oakridge.edu',
+    subjects: ['AP Calculus BC', 'Algebra II', 'Statistics'],
+    dailyRate: 265,
+    credentials: 'M.Ed. Secondary Math · Oregon Licensed',
+    status: 'Assigned',
+    coveringFor: 'Dr. Elena Rostova',
+    assignedRoom: 'Room B-204',
+  },
+  {
+    id: 'sub-2',
+    name: 'Dr. Benjamin Hale',
+    phone: '(503) 555-0348',
+    email: 'b.hale.sub@oakridge.edu',
+    subjects: ['AP Physics', 'Chemistry', 'Engineering'],
+    dailyRate: 280,
+    credentials: 'Ph.D. Applied Physics · Lab Safety Certified',
+    status: 'Available',
+    coveringFor: 'On Standby',
+    assignedRoom: 'Unassigned',
+  },
+  {
+    id: 'sub-3',
+    name: 'Sophia Castellanos',
+    phone: '(503) 555-0381',
+    email: 's.castellanos.sub@oakridge.edu',
+    subjects: ['World History', 'Ethics', 'Rhetoric'],
+    dailyRate: 245,
+    credentials: 'M.A. Humanities · Bilingual Cert',
+    status: 'Assigned',
+    coveringFor: 'Samuel Boateng',
+    assignedRoom: 'Room H-212',
+  },
+  {
+    id: 'sub-4',
+    name: 'Malcolm Vance-Reed',
+    phone: '(503) 555-0396',
+    email: 'm.reed.sub@oakridge.edu',
+    subjects: ['Studio Art', 'Ceramics', 'Design'],
+    dailyRate: 235,
+    credentials: 'B.F.A. Studio Arts · K-12 Visual Cert',
+    status: 'Available',
+    coveringFor: 'On Standby',
+    assignedRoom: 'Unassigned',
+  },
+];
+
 

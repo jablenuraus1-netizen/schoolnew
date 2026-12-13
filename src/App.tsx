@@ -25,6 +25,7 @@ import {
   INITIAL_STAFF_MEMBERS,
   INITIAL_STUDENTS,
   INITIAL_SUBJECT_ASSIGNMENTS,
+  INITIAL_SUBSTITUTES,
   INITIAL_TIMETABLE,
 } from './data/mockSchoolData';
 import type {
@@ -46,11 +47,13 @@ import type {
   MedicalRecord,
   NoticeItem,
   ParentProfile,
+  PrintDocumentPayload,
   ReportCard,
   SchoolEvent,
   StaffMember,
   Student,
   SubjectAssignment,
+  SubstituteTeacher,
   TimetableSession,
   ToastMessage,
   ToastTone,
@@ -64,7 +67,8 @@ import {
 } from './data/themes';
 import type { ThemeId } from './data/themes';
 import { AddStudentModal } from './components/AddStudentModal';
-import { RightPresenceRail } from './components/RightPresenceRail';
+import { PrintDocumentModal } from './components/PrintDocumentModal';
+import { SchoolProfileModal } from './components/SchoolProfileModal';
 import { Sidebar } from './components/Sidebar';
 import type { SidebarCounts } from './components/Sidebar';
 import { StudentDrawerModal } from './components/StudentDrawerModal';
@@ -78,6 +82,7 @@ import { BehaviorView } from './components/views/BehaviorView';
 import { CafeteriaView } from './components/views/CafeteriaView';
 import { ClubsView } from './components/views/ClubsView';
 import { CoursesView } from './components/views/CoursesView';
+import { DocumentsView } from './components/views/DocumentsView';
 import { EventsView } from './components/views/EventsView';
 import { ExamsView } from './components/views/ExamsView';
 import { FacultyView } from './components/views/FacultyView';
@@ -94,6 +99,7 @@ import { ParentsView } from './components/views/ParentsView';
 import { ReportsView } from './components/views/ReportsView';
 import { StudentsView } from './components/views/StudentsView';
 import { SubjectAssignmentsView } from './components/views/SubjectAssignmentsView';
+import { SubstitutesView } from './components/views/SubstitutesView';
 import { TimetableView } from './components/views/TimetableView';
 import { TransportView } from './components/views/TransportView';
 import {
@@ -107,6 +113,7 @@ import {
 } from './lib/erpFirestore';
 import type { ErpCollectionName } from './lib/erpFirestore';
 import { auth, signInWithGoogle, signOutUser } from './lib/firebase';
+import { useSchoolProfile } from './lib/mediaStorage';
 
 const VIEW_TO_COLLECTION: Partial<Record<ViewKey, ErpCollectionName>> = {
   students: 'students',
@@ -120,6 +127,7 @@ const VIEW_TO_COLLECTION: Partial<Record<ViewKey, ErpCollectionName>> = {
   reports: 'reports',
   finance: 'invoices',
   hr: 'staff',
+  substitutes: 'substitutes',
   admissions: 'admissions',
   leave: 'leaveRequests',
   library: 'books',
@@ -137,7 +145,7 @@ const VIEW_TO_COLLECTION: Partial<Record<ViewKey, ErpCollectionName>> = {
 
 export default function App() {
   const [activeView, setActiveView] = useState<ViewKey>('overview');
-  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(true);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
   const [activeThemeId, setActiveThemeId] = useState<ThemeId>(() => getInitialThemeId());
   const [themePickerOpen, setThemePickerOpen] = useState<boolean>(false);
@@ -168,6 +176,7 @@ export default function App() {
   const [reports, setReports] = useState<ReportCard[]>(INITIAL_REPORT_CARDS);
   const [invoices, setInvoices] = useState<Invoice[]>(INITIAL_INVOICES);
   const [staff, setStaff] = useState<StaffMember[]>(INITIAL_STAFF_MEMBERS);
+  const [substitutes, setSubstitutes] = useState<SubstituteTeacher[]>(INITIAL_SUBSTITUTES);
   const [admissions, setAdmissions] = useState<AdmissionApplication[]>(INITIAL_ADMISSIONS);
   const [leaveRequests, setLeaveRequests] = useState<LeaveRequest[]>(INITIAL_LEAVE_REQUESTS);
   const [books, setBooks] = useState<Book[]>(INITIAL_BOOKS);
@@ -182,6 +191,9 @@ export default function App() {
   const [announcements, setAnnouncements] = useState<Announcement[]>(INITIAL_ANNOUNCEMENTS);
   const [parents, setParents] = useState<ParentProfile[]>(INITIAL_PARENTS);
 
+  const [schoolProfile, setSchoolProfile] = useSchoolProfile();
+  const [schoolSettingsOpen, setSchoolSettingsOpen] = useState<boolean>(false);
+  const [printPayload, setPrintPayload] = useState<PrintDocumentPayload | null>(null);
   const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
   const [isAddStudentOpen, setIsAddStudentOpen] = useState<boolean>(false);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
@@ -274,6 +286,9 @@ export default function App() {
             break;
           case 'staff':
             setStaff(await fetchModuleDocs<StaffMember>(uid, 'staff'));
+            break;
+          case 'substitutes':
+            setSubstitutes(await fetchModuleDocs<SubstituteTeacher>(uid, 'substitutes'));
             break;
           case 'admissions':
             setAdmissions(await fetchModuleDocs<AdmissionApplication>(uid, 'admissions'));
@@ -408,6 +423,7 @@ export default function App() {
       setReports(INITIAL_REPORT_CARDS);
       setInvoices(INITIAL_INVOICES);
       setStaff(INITIAL_STAFF_MEMBERS);
+      setSubstitutes(INITIAL_SUBSTITUTES);
       setAdmissions(INITIAL_ADMISSIONS);
       setLeaveRequests(INITIAL_LEAVE_REQUESTS);
       setBooks(INITIAL_BOOKS);
@@ -441,6 +457,7 @@ export default function App() {
       reports: reports.length,
       invoicesPending: invoices.filter((i) => i.status !== 'Paid').length,
       staff: staff.length,
+      substitutes: substitutes.length,
       admissionsPending: admissions.filter(
         (a) => a.status === 'Applied' || a.status === 'Waitlisted'
       ).length,
@@ -468,6 +485,7 @@ export default function App() {
       reports,
       invoices,
       staff,
+      substitutes,
       admissions,
       leaveRequests,
       books,
@@ -602,8 +620,8 @@ export default function App() {
   };
 
   return (
-    <div className="bg-stage-canvas min-h-screen overflow-x-clip p-0 text-[var(--theme-text)] sm:p-3 lg:p-5">
-      <div className="bento-shell-frame mx-auto flex min-h-screen w-full max-w-[1440px] sm:min-h-[calc(100vh-1.5rem)] sm:rounded-[28px] lg:min-h-[calc(100vh-2.5rem)]">
+    <div className="bg-stage-canvas min-h-screen overflow-x-clip p-0 text-[var(--theme-text)] 2xl:p-4">
+      <div className="bento-shell-frame mx-auto flex min-h-screen w-full max-w-[1640px] 2xl:min-h-[calc(100vh-2rem)] 2xl:rounded-[28px]">
         <Sidebar
           activeView={activeView}
           onNavigate={setActiveView}
@@ -613,6 +631,8 @@ export default function App() {
           onCloseMobile={() => setMobileMenuOpen(false)}
           counts={sidebarCounts}
           activeTheme={activeTheme}
+          schoolProfile={schoolProfile}
+          onOpenSchoolSettings={() => setSchoolSettingsOpen(true)}
           onOpenThemes={() => setThemePickerOpen(true)}
           onOpenAddStudent={() => setIsAddStudentOpen(true)}
           userName={user?.displayName ?? null}
@@ -626,6 +646,7 @@ export default function App() {
           <TopBar
             activeView={activeView}
             activeTheme={activeTheme}
+            schoolName={schoolProfile.name}
             userName={user?.displayName ?? null}
             students={students}
             unreadCount={announcements.length}
@@ -641,12 +662,18 @@ export default function App() {
           />
 
           <main className="w-full min-w-0 flex-1 px-4 py-5 sm:px-6">
-            <div key={activeView} className="min-w-0">
+            <div key={activeView} className="clarvo-view-enter min-w-0">
             {activeView === 'overview' ? (
               <OverviewView
                 students={students}
                 faculty={faculty}
                 notices={notices}
+                invoices={invoices}
+                staff={staff}
+                substitutes={substitutes}
+                routes={routes}
+                schoolProfile={schoolProfile}
+                userName={user?.displayName ?? null}
                 onAddNotice={(notice) => {
                   const next = [notice, ...notices];
                   setNotices(next);
@@ -678,6 +705,11 @@ export default function App() {
                   syncDelete('notices', id, next);
                   pushToast('Notice Removed', `${title} deleted.`, 'danger');
                 }}
+                onSelectStudent={setSelectedStudent}
+                onOpenThemes={() => setThemePickerOpen(true)}
+                onOpenAddStudent={() => setIsAddStudentOpen(true)}
+                onOpenSchoolSettings={() => setSchoolSettingsOpen(true)}
+                onPrintDocument={setPrintPayload}
                 onNavigate={setActiveView}
               />
             ) : null}
@@ -687,6 +719,7 @@ export default function App() {
                 students={students}
                 onSelectStudent={setSelectedStudent}
                 onOpenAddModal={() => setIsAddStudentOpen(true)}
+                onPrintDocument={setPrintPayload}
                 onUpdateStudent={(updated) => {
                   const next = students.map((s) => (s.id === updated.id ? updated : s));
                   setStudents(next);
@@ -727,6 +760,7 @@ export default function App() {
             {activeView === 'faculty' ? (
               <FacultyView
                 faculty={faculty}
+                onPrintDocument={setPrintPayload}
                 onAddFaculty={(member) => {
                   const next = [member, ...faculty];
                   setFaculty(next);
@@ -981,6 +1015,8 @@ export default function App() {
             {activeView === 'reports' ? (
               <ReportsView
                 reports={reports}
+                students={students}
+                onPrintDocument={setPrintPayload}
                 onAddReport={(rep) => {
                   const next = [rep, ...reports];
                   setReports(next);
@@ -1018,6 +1054,7 @@ export default function App() {
             {activeView === 'finance' ? (
               <FeesView
                 invoices={invoices}
+                onPrintDocument={setPrintPayload}
                 onAddInvoice={(inv) => {
                   const next = [inv, ...invoices];
                   setInvoices(next);
@@ -1054,6 +1091,9 @@ export default function App() {
             {activeView === 'hr' ? (
               <HRView
                 staff={staff}
+                substituteCount={substitutes.length}
+                onPrintDocument={setPrintPayload}
+                onNavigate={setActiveView}
                 onAddStaff={(member) => {
                   const next = [member, ...staff];
                   setStaff(next);
@@ -1084,6 +1124,61 @@ export default function App() {
                   syncDelete('staff', id, next);
                   pushToast('Staff Removed', `${name} removed from HR ledger.`, 'danger');
                 }}
+              />
+            ) : null}
+
+            {activeView === 'substitutes' ? (
+              <SubstitutesView
+                substitutes={substitutes}
+                onPrintDocument={setPrintPayload}
+                onAddSubstitute={(sub) => {
+                  const next = [sub, ...substitutes];
+                  setSubstitutes(next);
+                  syncCreate('substitutes', sub, next);
+                  pushToast('Substitute Added', `${sub.name} added to substitute pool.`, 'success');
+                }}
+                onUpdateSubstitute={(updated) => {
+                  const next = substitutes.map((s) => (s.id === updated.id ? updated : s));
+                  setSubstitutes(next);
+                  syncUpdate(
+                    'substitutes',
+                    updated.id,
+                    {
+                      name: updated.name,
+                      phone: updated.phone,
+                      email: updated.email,
+                      subjects: updated.subjects,
+                      dailyRate: updated.dailyRate,
+                      credentials: updated.credentials,
+                      status: updated.status,
+                      coveringFor: updated.coveringFor,
+                      assignedRoom: updated.assignedRoom,
+                    },
+                    next
+                  );
+                  pushToast('Substitute Updated', `${updated.name} record saved.`, 'success');
+                }}
+                onDeleteSubstitute={(id, name) => {
+                  const next = substitutes.filter((s) => s.id !== id);
+                  setSubstitutes(next);
+                  syncDelete('substitutes', id, next);
+                  pushToast('Substitute Removed', `${name} removed from substitute pool.`, 'danger');
+                }}
+              />
+            ) : null}
+
+            {activeView === 'documents' ? (
+              <DocumentsView
+                schoolProfile={schoolProfile}
+                students={students}
+                staff={staff}
+                faculty={faculty}
+                substitutes={substitutes}
+                invoices={invoices}
+                reports={reports}
+                routes={routes}
+                onOpenSchoolSettings={() => setSchoolSettingsOpen(true)}
+                onPrintDocument={setPrintPayload}
               />
             ) : null}
 
@@ -1209,6 +1304,7 @@ export default function App() {
             {activeView === 'transport' ? (
               <TransportView
                 routes={routes}
+                onPrintDocument={setPrintPayload}
                 onAddRoute={(route) => {
                   const next = [route, ...routes];
                   setRoutes(next);
@@ -1573,21 +1669,12 @@ export default function App() {
             </div>
           </main>
         </div>
-
-        <RightPresenceRail
-          faculty={faculty}
-          parents={parents}
-          activeTheme={activeTheme}
-          userName={user?.displayName ?? null}
-          isSignedIn={Boolean(user)}
-          onNavigate={setActiveView}
-          onAuthAction={() => void handleSignOut()}
-        />
       </div>
 
       <StudentDrawerModal
         student={selectedStudent}
         onClose={() => setSelectedStudent(null)}
+        onPrintDocument={setPrintPayload}
       />
 
       <AddStudentModal
@@ -1618,6 +1705,27 @@ export default function App() {
           );
         }}
         onClose={() => setThemePickerOpen(false)}
+      />
+
+      <SchoolProfileModal
+        open={schoolSettingsOpen}
+        profile={schoolProfile}
+        onClose={() => setSchoolSettingsOpen(false)}
+        onSave={(nextProfile) => {
+          setSchoolProfile(nextProfile);
+          setSchoolSettingsOpen(false);
+          pushToast(
+            'School Profile Saved',
+            `${nextProfile.name} branding and campus details updated.`,
+            'success'
+          );
+        }}
+      />
+
+      <PrintDocumentModal
+        payload={printPayload}
+        schoolProfile={schoolProfile}
+        onClose={() => setPrintPayload(null)}
       />
 
       <Toast toasts={toasts} onDismiss={dismissToast} />

@@ -1,10 +1,13 @@
 import { useMemo, useState } from 'react';
-import { Edit2, Mail, Phone, Plus, Search, Trash2, UserCheck } from 'lucide-react';
+import { Mail, Phone, Plus, Search } from 'lucide-react';
 import type { ContactChannel, ParentProfile, Student } from '../../types/school';
+import { getEntityPhoto, removeEntityPhoto, saveEntityPhoto } from '../../lib/mediaStorage';
 import { DeleteConfirmModal } from '../DeleteConfirmModal';
+import { EntityAvatar } from '../EntityAvatar';
 import { EntityFormModal } from '../EntityFormModal';
 import type { FieldConfig } from '../EntityFormModal';
 import { NeuronButton } from '../NeuronButton';
+import { TableRowActions } from '../TableActionButtons';
 
 export interface ParentsViewProps {
   parents: ParentProfile[];
@@ -15,6 +18,7 @@ export interface ParentsViewProps {
 }
 
 type ParentFormValues = {
+  photo: string;
   parentName: string;
   relation: string;
   phone: string;
@@ -24,6 +28,7 @@ type ParentFormValues = {
 };
 
 const PARENT_FIELDS: Array<FieldConfig<ParentFormValues>> = [
+  { key: 'photo', label: 'Guardian Portrait', type: 'photo', required: false },
   { key: 'parentName', label: 'Parent / Guardian Name', type: 'text', placeholder: 'e.g. Priya Patel' },
   { key: 'relation', label: 'Relationship', type: 'text', placeholder: 'e.g. Mother, Father, Guardian' },
   { key: 'phone', label: 'Phone Number', type: 'text', placeholder: '(503) 555-0148' },
@@ -43,6 +48,7 @@ const PARENT_FIELDS: Array<FieldConfig<ParentFormValues>> = [
 ];
 
 const EMPTY_FORM: ParentFormValues = {
+  photo: '',
   parentName: '',
   relation: 'Parent',
   phone: '',
@@ -92,6 +98,7 @@ export function ParentsView({
 
   const initialValues: ParentFormValues = editingParent
     ? {
+        photo: getEntityPhoto(editingParent.id) ?? '',
         parentName: editingParent.parentName,
         relation: editingParent.relation,
         phone: editingParent.phone,
@@ -121,29 +128,22 @@ export function ParentsView({
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div
-              role="group"
-              aria-label="Filter parents by contact channel"
-              className="flex flex-wrap items-center gap-1 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-1"
-            >
-              {CHANNEL_FILTERS.map((ch) => {
-                const active = channelFilter === ch;
-                return (
-                  <button
-                    key={ch}
-                    type="button"
-                    onClick={() => setChannelFilter(ch)}
-                    aria-pressed={active}
-                    className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none ${
-                      active
-                        ? 'theme-segment-active'
-                        : 'text-[var(--theme-text-subtle)] hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)]'
-                    }`}
-                  >
-                    {ch}
-                  </button>
-                );
-              })}
+            <div>
+              <label htmlFor="parent-channel-filter" className="sr-only">
+                Filter parents by contact channel
+              </label>
+              <select
+                id="parent-channel-filter"
+                value={channelFilter}
+                onChange={(e) => setChannelFilter(e.target.value as 'All' | ContactChannel)}
+                className="h-11 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] px-3.5 text-sm text-[var(--theme-text-muted)] focus:border-[var(--theme-primary)] focus:outline-none focus:ring-2 focus:ring-[rgba(var(--theme-primary-rgb),0.25)]"
+              >
+                {CHANNEL_FILTERS.map((ch) => (
+                  <option key={ch} value={ch}>
+                    {ch === 'All' ? 'All Channels' : ch}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <NeuronButton
@@ -178,10 +178,13 @@ export function ParentsView({
             >
               <div className="min-w-0">
                 <div className="flex items-start justify-between gap-3">
-                  <div className="flex min-w-0 flex-1 items-center gap-2.5">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-400/30">
-                      <UserCheck className="h-4 w-4" aria-hidden="true" />
-                    </div>
+                  <div className="flex min-w-0 flex-1 items-center gap-3">
+                    <EntityAvatar
+                      entityId={parent.id}
+                      name={parent.parentName}
+                      size="md"
+                      tone="emerald"
+                    />
                     <div className="min-w-0 flex-1">
                       <h3 className="truncate font-display text-base font-semibold text-[var(--theme-text)]">
                         {parent.parentName}
@@ -209,46 +212,32 @@ export function ParentsView({
 
                 <div className="mt-4 border-t border-[var(--theme-border)] pt-3">
                   <p className="text-xs font-medium text-[var(--theme-text-subtle)]">Linked Students</p>
-                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                  <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[var(--theme-text)]">
                     {parent.studentNames.map((stuName, sIdx) => {
                       const matched = studentDirectoryNames.has(stuName.toLowerCase());
                       return (
-                        <span
-                          key={`${stuName}-${sIdx}`}
-                          className={`inline-flex max-w-full items-center truncate rounded-md px-2 py-0.5 text-xs font-medium ${
-                            matched
-                              ? 'bg-[rgba(var(--theme-primary-rgb),0.15)] text-[var(--theme-primary-text)] ring-1 ring-[rgba(var(--theme-primary-rgb),0.32)]'
-                              : 'bg-[var(--theme-surface-alt)] text-[var(--theme-text-muted)] ring-1 ring-[var(--theme-border)]'
-                          }`}
-                        >
-                          {stuName}
+                        <span key={`${stuName}-${sIdx}`}>
+                          {sIdx > 0 ? <span className="text-[var(--theme-text-subtle)]"> · </span> : null}
+                          <span className={matched ? 'font-medium text-[var(--theme-primary-text)]' : ''}>
+                            {stuName}
+                          </span>
                         </span>
                       );
                     })}
-                  </div>
+                  </p>
                 </div>
               </div>
 
-              <div className="mt-4 flex items-center justify-end gap-1 border-t border-[var(--theme-border)] pt-3">
-                <button
-                  type="button"
-                  onClick={() => {
+              <div className="mt-4 flex items-center justify-end border-t border-[var(--theme-border)] pt-3">
+                <TableRowActions
+                  compact
+                  entityLabel={parent.parentName}
+                  onEdit={() => {
                     setEditingParent(parent);
                     setFormOpen(true);
                   }}
-                  aria-label={`Edit ${parent.parentName}`}
-                  className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--theme-text-subtle)] hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-primary-text)]"
-                >
-                  <Edit2 className="h-4 w-4" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDeletingParent(parent)}
-                  aria-label={`Delete ${parent.parentName}`}
-                  className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--theme-text-subtle)] hover:bg-rose-500/15 hover:text-rose-700 dark:text-rose-300"
-                >
-                  <Trash2 className="h-4 w-4" aria-hidden="true" />
-                </button>
+                  onDelete={() => setDeletingParent(parent)}
+                />
               </div>
             </article>
           ))}
@@ -258,7 +247,7 @@ export function ParentsView({
       <EntityFormModal<ParentFormValues>
         open={formOpen}
         title={editingParent ? 'Edit Parent Profile' : 'Add Parent / Guardian'}
-        subtitle="Link guardian contact details to enrolled students by name"
+        subtitle="Upload guardian portrait and link contact details to enrolled students"
         submitLabel={editingParent ? 'Save Profile' : 'Add Parent'}
         fields={PARENT_FIELDS}
         initialValues={initialValues}
@@ -271,6 +260,11 @@ export function ParentsView({
             values.studentNames.length > 0 ? values.studentNames : ['Unassigned Student'];
 
           if (editingParent) {
+            if (values.photo) {
+              saveEntityPhoto(editingParent.id, values.photo);
+            } else {
+              removeEntityPhoto(editingParent.id);
+            }
             onUpdateParent({
               ...editingParent,
               parentName: values.parentName.trim(),
@@ -281,8 +275,12 @@ export function ParentsView({
               preferredChannel: values.preferredChannel,
             });
           } else {
+            const newId = `par-${Date.now()}`;
+            if (values.photo) {
+              saveEntityPhoto(newId, values.photo);
+            }
             onAddParent({
-              id: `par-${Date.now()}`,
+              id: newId,
               parentName: values.parentName.trim(),
               relation: values.relation.trim(),
               phone: values.phone.trim(),
@@ -301,6 +299,7 @@ export function ParentsView({
         onClose={() => setDeletingParent(null)}
         onConfirm={() => {
           if (deletingParent) {
+            removeEntityPhoto(deletingParent.id);
             onDeleteParent(deletingParent.id, deletingParent.parentName);
           }
         }}

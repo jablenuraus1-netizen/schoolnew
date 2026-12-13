@@ -27,6 +27,7 @@ export type ErpCollectionName =
   | 'reports'
   | 'invoices'
   | 'staff'
+  | 'substitutes'
   | 'admissions'
   | 'leaveRequests'
   | 'books'
@@ -107,6 +108,9 @@ const MAX_STR_LENGTH: Record<string, number> = {
   parentName: 120,
   relation: 60,
   phone: 40,
+  credentials: 180,
+  coveringFor: 120,
+  assignedRoom: 60,
 };
 
 export function sanitizeId(rawId: string): string {

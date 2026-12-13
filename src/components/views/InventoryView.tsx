@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
-import { Box, Edit2, MapPin, Plus, Search, Trash2 } from 'lucide-react';
+import { Box, MapPin, Plus, Search } from 'lucide-react';
 import type { InventoryCondition, InventoryItem } from '../../types/school';
 import { DeleteConfirmModal } from '../DeleteConfirmModal';
 import { EntityFormModal } from '../EntityFormModal';
 import type { FieldConfig } from '../EntityFormModal';
 import { NeuronButton } from '../NeuronButton';
+import { TableRowActions } from '../TableActionButtons';
 
 export interface InventoryViewProps {
   items: InventoryItem[];
@@ -104,30 +105,18 @@ export function InventoryView({
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div
-              role="group"
+            <select
+              value={conditionFilter}
+              onChange={(e) => setConditionFilter(e.target.value as 'All' | InventoryCondition)}
               aria-label="Filter inventory by condition"
-              className="flex flex-wrap items-center gap-1 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-1"
+              className="theme-input h-10 min-w-[175px] rounded-xl px-3 text-xs font-medium"
             >
-              {(['All', 'New', 'Good', 'Needs Repair'] as const).map((cond) => {
-                const active = conditionFilter === cond;
-                return (
-                  <button
-                    key={cond}
-                    type="button"
-                    onClick={() => setConditionFilter(cond)}
-                    aria-pressed={active}
-                    className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none ${
-                      active
-                        ? 'theme-segment-active'
-                        : 'text-[var(--theme-text-subtle)] hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)]'
-                    }`}
-                  >
-                    {cond}
-                  </button>
-                );
-              })}
-            </div>
+              {(['All', 'New', 'Good', 'Needs Repair'] as const).map((cond) => (
+                <option key={cond} value={cond}>
+                  {cond === 'All' ? 'All Conditions' : cond}
+                </option>
+              ))}
+            </select>
 
             <NeuronButton
               variant="cyan"
@@ -157,7 +146,7 @@ export function InventoryView({
             <article
               key={item.id}
               style={{ animationDelay: `${index * 30}ms` }}
-              className="flex h-full flex-col justify-between rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-5 transition-all duration-300 hover:-translate-y-1 hover:border-[rgba(var(--theme-primary-rgb),0.55)] hover:shadow-[0_10px_28px_-8px_rgba(var(--theme-primary-rgb),0.22)] animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+              className="flex h-full flex-col justify-between rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-5 transition-colors hover:border-[rgba(var(--theme-primary-rgb),0.45)] animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100 motion-reduce:transition-none"
             >
               <div className="min-w-0">
                 <div className="flex items-start justify-between gap-3">
@@ -188,27 +177,15 @@ export function InventoryView({
                   </span>
                 </div>
 
-                <div className="flex shrink-0 items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setEditingItem(item);
-                      setFormOpen(true);
-                    }}
-                    aria-label={`Edit ${item.itemName}`}
-                    className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--theme-text-subtle)] hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-primary-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)]"
-                  >
-                    <Edit2 className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setDeletingItem(item)}
-                    aria-label={`Delete ${item.itemName}`}
-                    className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--theme-text-subtle)] hover:bg-rose-500/15 hover:text-rose-700 dark:text-rose-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
-                  >
-                    <Trash2 className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                </div>
+                <TableRowActions
+                  compact
+                  entityLabel={item.itemName}
+                  onEdit={() => {
+                    setEditingItem(item);
+                    setFormOpen(true);
+                  }}
+                  onDelete={() => setDeletingItem(item)}
+                />
               </div>
             </article>
           ))}

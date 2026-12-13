@@ -472,6 +472,27 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "ownerId", "parentName", "relation", "phone", "email", "studentNames", "preferredChannel", "createdAt", "updatedAt"]
+    },
+    "SubstituteTeacher": {
+      "title": "SubstituteTeacher",
+      "description": "On-call and assigned substitute teacher roster.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 5, "maxLength": 40 },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 254 },
+        "subjects": { "type": "array" },
+        "dailyRate": { "type": "number" },
+        "credentials": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "status": { "type": "string", "enum": ["Available", "Assigned", "On Leave"] },
+        "coveringFor": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "assignedRoom": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "name", "phone", "email", "subjects", "dailyRate", "credentials", "status", "coveringFor", "assignedRoom", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
@@ -582,6 +603,10 @@
     "/users/{userId}/parents/{parentId}": {
       "schema": { "$ref": "#/entities/ParentProfile" },
       "description": "Parent and guardian profiles owned by user workspace"
+    },
+    "/users/{userId}/substitutes/{subId}": {
+      "schema": { "$ref": "#/entities/SubstituteTeacher" },
+      "description": "Substitute teacher roster owned by user workspace"
     }
   }
 }

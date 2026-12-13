@@ -587,6 +587,33 @@ service cloud.firestore {
         data.preferredChannel in ['Email', 'Phone', 'SMS'];
     }
 
+    function isValidSubstituteTeacher(data) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'name', 'phone', 'email', 'subjects',
+          'dailyRate', 'credentials', 'status', 'coveringFor', 'assignedRoom',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'ownerId', 'name', 'phone', 'email', 'subjects',
+          'dailyRate', 'credentials', 'status', 'coveringFor', 'assignedRoom',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.ownerId) &&
+        isValidStr(data.name, 2, 120) &&
+        isValidStr(data.phone, 5, 40) &&
+        isValidStr(data.email, 3, 254) &&
+        data.subjects is list &&
+        data.subjects.size() >= 1 &&
+        data.subjects.size() <= 20 &&
+        isValidStr(data.subjects[0], 1, 100) &&
+        isValidNumRange(data.dailyRate, 50, 5000) &&
+        isValidStr(data.credentials, 2, 180) &&
+        data.status in ['Available', 'Assigned', 'On Leave'] &&
+        isValidStr(data.coveringFor, 1, 120) &&
+        isValidStr(data.assignedRoom, 1, 60);
+    }
+
     match /admins/{adminUid} {
       allow get: if isValidId(adminUid) && (isOwner(adminUid) || isAdmin());
       allow list, create, update, delete: if false;
@@ -1292,6 +1319,32 @@ service cloud.firestore {
             )
           );
         allow delete: if isValidId(userId) && isValidId(parentId) && (isOwner(userId) || isAdmin());
+      }
+
+      match /substitutes/{subId} {
+        allow get: if isValidId(userId) && isValidId(subId) && (isOwner(userId) || isAdmin());
+        allow list: if (isOwner(userId) || isAdmin()) && existing().ownerId == userId;
+        allow create: if isEmailVerified() &&
+          isValidId(userId) &&
+          isValidId(subId) &&
+          isOwner(userId) &&
+          hasParentUser(userId) &&
+          isValidSubstituteTeacher(incoming()) &&
+          isCreateOwned(incoming(), subId, userId);
+        allow update: if isEmailVerified() &&
+          isValidId(userId) &&
+          isValidId(subId) &&
+          isValidSubstituteTeacher(incoming()) &&
+          isUpdateOwned(incoming(), existing(), subId, userId) && (
+            isAdmin() || (
+              isOwner(userId) &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'name', 'phone', 'email', 'subjects', 'dailyRate',
+                'credentials', 'status', 'coveringFor', 'assignedRoom', 'updatedAt'
+              ])
+            )
+          );
+        allow delete: if isValidId(userId) && isValidId(subId) && (isOwner(userId) || isAdmin());
       }
     }
   }
