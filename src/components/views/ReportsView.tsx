@@ -24,6 +24,18 @@ import { StatCard } from '../StatCard';
 import { Table } from '../Table';
 import type { TableColumn } from '../Table';
 import { TableRowActions } from '../TableActionButtons';
+import {
+  LineDrawingChart,
+  BarGrowthChart,
+  DonutRotationChart,
+  SparklineChart,
+  AreaWaveChart,
+  RadialProgressRings,
+  StackedBarChart,
+  NeuronScatterPulseChart,
+  LivePulsingPieGauge,
+  HorizontalProgressBars,
+} from '../charts/AdvancedCharts';
 
 export interface ReportsViewProps {
   reports: ReportCard[];
@@ -520,6 +532,25 @@ export function ReportsView({
           }
         }}
       />
+
+      <div className="mt-8 space-y-4">
+        <div>
+          <h2 className="text-lg font-bold text-[var(--theme-text)]">Advanced Institutional Analytics (10 Interactive Charts)</h2>
+          <p className="text-xs text-[var(--theme-text-muted)]">Real-time streaming, shuffle, pause/resume, and snapshot export</p>
+        </div>
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <LineDrawingChart />
+          <BarGrowthChart />
+          <DonutRotationChart />
+          <SparklineChart />
+          <AreaWaveChart />
+          <RadialProgressRings />
+          <StackedBarChart />
+          <NeuronScatterPulseChart />
+          <LivePulsingPieGauge />
+          <HorizontalProgressBars />
+        </div>
+      </div>
 
       <DeleteConfirmModal
         open={deletingReport !== null}

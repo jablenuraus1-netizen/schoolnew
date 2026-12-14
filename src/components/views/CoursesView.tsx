@@ -56,6 +56,7 @@ const DEPARTMENTS: Array<'All' | Department> = [
   'Humanities',
   'Arts',
   'Athletics',
+  'Commerce',
 ];
 
 const DEPT_BADGE: Record<Department, string> = {
@@ -63,6 +64,7 @@ const DEPT_BADGE: Record<Department, string> = {
   Humanities: 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 ring-1 ring-indigo-500/30',
   Arts: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-500/30',
   Athletics: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 ring-1 ring-amber-500/30',
+  Commerce: 'bg-violet-500/15 text-violet-700 dark:text-violet-300 ring-1 ring-violet-500/30',
 };
 
 export function CoursesView({

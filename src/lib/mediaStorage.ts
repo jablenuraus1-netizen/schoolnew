@@ -12,14 +12,14 @@ const PAYROLL_EXTRAS_KEY = 'oakridge_payroll_extras_v1';
 const MEDIA_EVENT = 'oakridge-media-updated';
 
 export const DEFAULT_SCHOOL_PROFILE: SchoolProfile = {
-  name: 'Oakridge Academy',
-  tagline: 'Independent Day & Boarding Preparatory School',
-  address: '742 Evergreen Crest Blvd, Portland, OR 97205',
-  phone: '(503) 555-0180',
-  email: 'registrar@oakridgeacademy.edu',
-  website: 'oakridgeacademy.edu',
-  principalName: 'Dr. Rachel Kim',
-  schoolCode: 'OAK-ERP-2026',
+  name: 'GemRus Academy',
+  tagline: 'Bangladesh National & English Version School ERP',
+  address: 'Plot 12, Gulshan Avenue, Dhaka-1212, Bangladesh',
+  phone: '+880 2-9885566',
+  email: 'registrar@gemrus.edu.bd',
+  website: 'gemrus.edu.bd',
+  principalName: 'Dr. Mahbub Alam',
+  schoolCode: 'GEM-BD-2026',
   academicYear: '2026–2027',
   logoDataUrl: '',
 };

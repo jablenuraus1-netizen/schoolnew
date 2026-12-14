@@ -66,14 +66,18 @@ const EMPTY_FORM: AdmissionFormValues = {
 
 const STATUS_BADGE: Record<AdmissionStatus, string> = {
   Applied: 'bg-sky-500/15 text-sky-700 dark:text-sky-300 ring-1 ring-sky-500/30',
+  'Under Review': 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 ring-1 ring-indigo-500/30',
   Waitlisted: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 ring-1 ring-amber-500/30',
+  Approved: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-500/30',
   Enrolled: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-500/30',
   Rejected: 'bg-rose-500/15 text-rose-700 dark:text-rose-300 ring-1 ring-rose-500/30',
 };
 
 const STAGE_COLOR: Record<AdmissionStatus, string> = {
   Applied: 'var(--accent)',
+  'Under Review': 'var(--theme-secondary)',
   Waitlisted: 'var(--warning)',
+  Approved: 'var(--success)',
   Enrolled: 'var(--success)',
   Rejected: 'var(--danger)',
 };

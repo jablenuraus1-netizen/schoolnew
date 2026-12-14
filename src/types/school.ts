@@ -1,30 +1,52 @@
-export type GradeBand = 6 | 7 | 8 | 9 | 10 | 11 | 12;
+export type GradeBand = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
 
 export type StudentStatus = 'Active' | 'Probation' | 'Graduated';
 
-export type Department = 'STEM' | 'Humanities' | 'Arts' | 'Athletics';
+export type Department = 'STEM' | 'Humanities' | 'Arts' | 'Athletics' | 'Commerce';
 
-export type NoticeAudience = 'All' | 'Grades 6-8' | 'Grades 9-12' | 'Faculty';
+export type NoticeAudience = 'All' | 'Grades 1-5' | 'Grades 6-8' | 'Grades 9-12' | 'Faculty';
 
 export type NoticeStatus = 'Live' | 'Upcoming' | 'Urgent';
 
 export type Timeframe = 'Weekly' | 'Monthly' | 'Term';
 
+export type UserRole = 'admin' | 'principal' | 'teacher' | 'clerk' | 'student' | 'parent';
+
+export interface UserAccessProfile {
+  uid: string;
+  email: string;
+  role: UserRole;
+  name: string;
+  assignedGrades?: GradeBand[];
+  assignedSections?: string[];
+  assignedSubjects?: string[];
+  linkedStudentIds?: string[];
+  linkedStaffId?: string;
+  status: 'Active' | 'Suspended';
+}
+
 export type ViewKey =
   | 'overview'
+  | 'admissions'
   | 'students'
+  | 'parents'
+  | 'academics'
+  | 'attendance'
+  | 'exams'
+  | 'teachers'
+  | 'fees'
+  | 'accounts'
+  | 'reports'
+  | 'communication'
+  | 'settings'
   | 'faculty'
   | 'assignments'
-  | 'attendance'
   | 'courses'
-  | 'exams'
   | 'timetable'
   | 'homework'
-  | 'reports'
   | 'finance'
   | 'hr'
   | 'substitutes'
-  | 'admissions'
   | 'leave'
   | 'documents'
   | 'library'
@@ -36,8 +58,7 @@ export type ViewKey =
   | 'clubs'
   | 'behavior'
   | 'events'
-  | 'announcements'
-  | 'parents';
+  | 'announcements';
 
 export interface SubjectGrade {
   subject: string;
@@ -52,15 +73,18 @@ export interface Student {
   studentCode: string;
   name: string;
   grade: GradeBand;
+  section: string;
   homeroom: string;
   status: StudentStatus;
-  gpa: number;
+  gpa: number; // 0..5.00 BD scale
   attendanceRate: number;
   presentToday: boolean;
   participationScore: number;
   guardianName: string;
   guardianPhone: string;
   guardianEmail: string;
+  district: string;
+  version: 'Bangla' | 'English';
   subjects: SubjectGrade[];
   counselorNote: string;
 }
@@ -71,6 +95,7 @@ export interface FacultyMember {
   role: string;
   department: Department;
   email: string;
+  phone: string;
   room: string;
   subjects: string[];
   weeklyPeriods: number;
@@ -155,16 +180,65 @@ export interface TimetableSession {
   department: Department;
 }
 
-export type InvoiceStatus = 'Paid' | 'Pending' | 'Overdue';
+export type InvoiceStatus = 'Paid' | 'Partial' | 'Pending' | 'Overdue';
+
+export interface InvoiceLineItem {
+  head: string;
+  amount: number;
+}
 
 export interface Invoice {
   id: string;
   invoiceNumber: string;
+  studentId?: string;
   studentName: string;
+  classGrade?: string;
+  sessionYear?: string;
+  billingMonth?: string;
   category: string;
   amount: number;
+  baseAmount?: number;
+  discountAmount?: number;
+  scholarshipAmount?: number;
+  waiverAmount?: number;
+  lateFeeAmount?: number;
+  netPayable?: number;
+  paidAmount?: number;
+  dueAmount?: number;
   dueDate: string;
   status: InvoiceStatus;
+  lineItems?: InvoiceLineItem[];
+}
+
+export type PaymentMethod = 'Cash' | 'Bank' | 'bKash' | 'Nagad';
+
+export interface FeePayment {
+  id: string;
+  receiptNumber: string;
+  invoiceId: string;
+  studentId: string;
+  studentName: string;
+  amountBDT: number;
+  method: PaymentMethod;
+  providerStatus: 'Recorded' | 'Pending Verification' | 'Verified';
+  referenceNo: string;
+  payerAccountMasked: string;
+  paidAt: string;
+  recordedBy: string;
+  notes: string;
+  reconciled: boolean;
+}
+
+export interface FeeStructure {
+  id: string;
+  classGrade: string;
+  sessionYear: string;
+  feeHead: string;
+  category: 'Tuition' | 'Admission' | 'Lab' | 'Library' | 'Exam' | 'Transport' | 'Development';
+  amountBDT: number;
+  frequency: 'Monthly' | 'One-Time' | 'Term' | 'Annual';
+  dueDay: number;
+  active: boolean;
 }
 
 export type ContractType = 'Full-Time' | 'Part-Time' | 'Visiting';
@@ -175,7 +249,7 @@ export interface StaffMember {
   role: string;
   department: string;
   salaryTier: string;
-  monthlySalary: number;
+  monthlySalary: number; // in BDT
   contractType: ContractType;
 }
 
@@ -187,22 +261,38 @@ export interface SubstituteTeacher {
   phone: string;
   email: string;
   subjects: string[];
-  dailyRate: number;
+  dailyRate: number; // in BDT
   credentials: string;
   status: SubstituteStatus;
   coveringFor: string;
   assignedRoom: string;
 }
 
-export type AdmissionStatus = 'Applied' | 'Waitlisted' | 'Enrolled' | 'Rejected';
+export type AdmissionStatus = 'Applied' | 'Under Review' | 'Waitlisted' | 'Approved' | 'Enrolled' | 'Rejected';
 
 export interface AdmissionApplication {
   id: string;
+  applicationCode?: string;
   applicantName: string;
   gradeApplied: GradeBand;
+  onlineOrInPerson?: 'Online' | 'In-Person';
+  version?: 'Bangla' | 'English';
+  sectionApplied?: string;
   guardianName: string;
+  phone?: string;
+  email?: string;
+  address?: string;
+  district?: string;
+  previousSchool?: string;
   appliedDate: string;
+  admissionFeeAmount?: number;
+  admissionFeePaid?: boolean;
+  paymentReference?: string;
+  receiptNumber?: string;
+  reviewNotes?: string;
+  reviewedBy?: string;
   status: AdmissionStatus;
+  enrolledStudentId?: string;
 }
 
 export type BookAvailability = 'Available' | 'Checked Out' | 'Reserved';
@@ -243,8 +333,8 @@ export interface TransportRouteExtra {
 }
 
 export interface PayrollRecordExtra {
-  allowance: number;
-  deduction: number;
+  allowance: number; // BDT
+  deduction: number; // BDT
   payStatus: 'Processed' | 'Pending';
   lastPaidDate: string;
 }
@@ -260,6 +350,19 @@ export interface SchoolProfile {
   schoolCode: string;
   academicYear: string;
   logoDataUrl?: string;
+}
+
+export interface AuditLogEntry {
+  id: string;
+  actionType: 'CREATE' | 'UPDATE' | 'DELETE' | 'PAYMENT' | 'ADMISSION_APPROVE' | 'DISBURSE_PAYROLL';
+  module: string;
+  targetId: string;
+  summary: string;
+  actorName: string;
+  actorRole: UserRole;
+  actorEmail: string;
+  timestamp: string;
+  metadata?: Record<string, unknown>;
 }
 
 export type PrintDocumentPayload =
@@ -403,7 +506,7 @@ export interface ReportCard {
   id: string;
   studentName: string;
   term: string;
-  gpa: number;
+  gpa: number; // 0..5.00
   averageScore: number;
   rank: string;
   status: ReportStatus;
