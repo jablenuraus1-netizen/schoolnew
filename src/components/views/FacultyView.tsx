@@ -10,6 +10,7 @@ import { EntityAvatar } from '../EntityAvatar';
 import { EntityFormModal } from '../EntityFormModal';
 import type { FieldConfig } from '../EntityFormModal';
 import { PageHeader } from '../PageHeader';
+import { AnimatedProgressBar } from '../ProgressBar';
 import { StatCard } from '../StatCard';
 import { TableRowActions } from '../TableActionButtons';
 
@@ -272,10 +273,11 @@ export function FacultyView({
                       {member.weeklyPeriods}/{member.maxWeeklyPeriods} ({loadPct}%)
                     </span>
                   </div>
-                  <div className="mt-2 h-2 w-full overflow-hidden rounded-[var(--radius-sm)] bg-[var(--surface-2)]">
-                    <div
-                      style={{ width: `${Math.min(loadPct, 100)}%`, backgroundColor: 'var(--accent)' }}
-                      className="h-full rounded-[var(--radius-sm)]"
+                  <div className="mt-2">
+                    <AnimatedProgressBar
+                      value={loadPct}
+                      color="var(--accent)"
+                      ariaLabel={`${member.name} weekly teaching load`}
                     />
                   </div>
                 </div>

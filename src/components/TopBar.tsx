@@ -241,7 +241,7 @@ export function TopBar({
 
             {searchFocused &&
             (quickResults.modules.length > 0 || quickResults.students.length > 0) ? (
-              <div className="theme-surface-card absolute right-0 top-11 z-40 w-72 rounded-2xl p-2 shadow-2xl">
+              <div className="ui-no-lift theme-surface-card absolute right-0 top-11 z-40 w-72 rounded-2xl p-2 shadow-2xl">
                 {quickResults.modules.length > 0 ? (
                   <div>
                     <p className="px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-subtle)]">
@@ -411,7 +411,7 @@ export function TopBar({
           />
           {searchQuery.trim().length > 0 &&
           (quickResults.modules.length > 0 || quickResults.students.length > 0) ? (
-            <div className="theme-surface-card mt-2 rounded-2xl p-2 shadow-xl">
+            <div className="ui-no-lift theme-surface-card mt-2 rounded-2xl p-2 shadow-xl">
               {quickResults.modules.map((mod) => (
                 <button
                   key={mod.key}

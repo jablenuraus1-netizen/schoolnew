@@ -8,6 +8,7 @@ import { EmptyState } from '../EmptyState';
 import { EntityFormModal } from '../EntityFormModal';
 import type { FieldConfig } from '../EntityFormModal';
 import { PageHeader } from '../PageHeader';
+import { AnimatedProgressBar } from '../ProgressBar';
 import { StatCard } from '../StatCard';
 import { TableRowActions } from '../TableActionButtons';
 
@@ -201,12 +202,13 @@ export function HostelView({
                     {room.assignedStudents}/{room.capacity} ({pct}%)
                   </span>
                 </div>
-                <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--surface-2)]">
-                  <div
-                    style={{ width: `${Math.min(pct, 100)}%` }}
-                    className="h-full rounded-full bg-[var(--accent)]"
-                  />
-                </div>
+                <AnimatedProgressBar
+                  value={pct}
+                  color="var(--accent)"
+                  trackClassName="h-2 w-full overflow-hidden rounded-full bg-[var(--surface-2)]"
+                  fillClassName="h-full rounded-full"
+                  ariaLabel={`${room.roomNumber} occupancy`}
+                />
               </Card>
             );
           })}

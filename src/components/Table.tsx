@@ -119,8 +119,8 @@ export function Table<T>({
             <article
               key={key}
               onClick={onRowClick ? () => onRowClick(row) : undefined}
-              className={`flex flex-col gap-3 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow)] ${
-                onRowClick ? 'cursor-pointer hover:border-[var(--accent)]' : ''
+              className={`ui-card flex flex-col gap-3 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow)] ${
+                onRowClick ? 'cursor-pointer' : ''
               }`}
             >
               {(mobileTitle || mobileBadge) ? (

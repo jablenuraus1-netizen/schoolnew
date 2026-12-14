@@ -5,6 +5,7 @@ import { useAnimatedNumber } from '../hooks/useAnimatedNumber';
 import { compressImageFile, guardianPhotoKey, saveEntityPhoto } from '../lib/mediaStorage';
 import type { PrintDocumentPayload, Student, StudentStatus } from '../types/school';
 import { EntityAvatar } from './EntityAvatar';
+import { AnimatedProgressBar } from './ProgressBar';
 
 export interface StudentDrawerModalProps {
   student: Student | null;
@@ -95,10 +96,10 @@ export function StudentDrawerModal({
     >
       <div
         onClick={onClose}
-        className="fixed inset-0 bg-black/55 backdrop-blur-sm animate-fade-in motion-reduce:animate-none"
+        className="ui-modal-backdrop fixed inset-0 bg-black/55 backdrop-blur-sm animate-fade-in motion-reduce:animate-none"
       />
 
-      <div className="theme-surface-card relative z-10 flex max-h-[90vh] w-full flex-col justify-between overflow-y-auto rounded-t-3xl p-5 shadow-2xl clarvo-card-enter md:m-3 md:h-[calc(100vh-1.5rem)] md:max-h-none md:w-[460px] md:rounded-3xl sm:p-6 motion-reduce:animate-none">
+      <div className="ui-modal-panel theme-surface-card relative z-10 flex max-h-[90vh] w-full flex-col justify-between overflow-y-auto rounded-t-3xl p-5 shadow-2xl md:m-3 md:h-[calc(100vh-1.5rem)] md:max-h-none md:w-[460px] md:rounded-3xl sm:p-6 motion-reduce:animate-none">
         <div>
           <div className="flex items-start justify-between gap-4 border-b border-[var(--theme-border)] pb-4">
             <div className="flex min-w-0 items-center gap-3">
@@ -170,10 +171,13 @@ export function StudentDrawerModal({
                 {avgSubjectScore}% course avg
               </span>
             </div>
-            <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-white/15">
-              <div
-                style={{ width: `${Math.min(Math.max(avgSubjectScore, 0), 100)}%` }}
-                className="clarvo-bar-grow-x h-full rounded-full bg-emerald-400"
+            <div className="mt-3">
+              <AnimatedProgressBar
+                value={avgSubjectScore}
+                color="#34d399"
+                trackClassName="h-1.5 w-full overflow-hidden rounded-full bg-white/15"
+                fillClassName="h-full rounded-full"
+                ariaLabel="Average course mastery"
               />
             </div>
           </div>
@@ -298,8 +302,8 @@ export function StudentDrawerModal({
               {student.subjects.map((item, idx) => (
                 <div
                   key={item.subject}
-                  style={{ animationDelay: `${idx * 40}ms` }}
-                  className="clarvo-card-enter rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface-alt)] p-2.5 motion-reduce:animate-none"
+                  style={{ animationDelay: `${Math.min(idx * 40, 240)}ms` }}
+                  className="ui-list-item rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface-alt)] p-2.5"
                 >
                   <div className="flex items-center justify-between gap-2 text-xs">
                     <div className="min-w-0">
@@ -315,13 +319,13 @@ export function StudentDrawerModal({
                       </span>
                     </div>
                   </div>
-                  <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--theme-chart-grid)]">
-                    <div
-                      style={{
-                        width: `${Math.min(Math.max(item.score, 0), 100)}%`,
-                        backgroundColor: 'var(--theme-primary)',
-                      }}
-                      className="clarvo-bar-grow-x h-full rounded-full"
+                  <div className="mt-1.5">
+                    <AnimatedProgressBar
+                      value={item.score}
+                      color="var(--theme-primary)"
+                      trackClassName="h-1.5 w-full overflow-hidden rounded-full bg-[var(--theme-chart-grid)]"
+                      fillClassName="h-full rounded-full"
+                      ariaLabel={`${item.subject} mastery score`}
                     />
                   </div>
                 </div>

@@ -17,6 +17,7 @@
   --radius: 12px;
   --radius-sm: 8px;
   --shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  --shadow-2: 0 12px 28px rgba(0, 0, 0, 0.38);
 
   /* Spacing Scale (ONLY: 4, 8, 16, 24, 32, 48) */
   --space-xs: 4px;
@@ -32,6 +33,7 @@
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
   /* Bridge legacy theme variables cleanly onto core design tokens */
+  --theme-accent: var(--accent);
   --theme-stage: var(--bg);
   --theme-canvas: var(--bg);
   --theme-surface: var(--surface);

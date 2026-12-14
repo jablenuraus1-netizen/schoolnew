@@ -580,6 +580,19 @@ export function applyThemeToDocument(theme: UiTheme): void {
   root.style.setProperty('--text', theme.textPrimary);
   root.style.setProperty('--text-muted', theme.textSubtle);
   root.style.setProperty('--accent', theme.primary);
+  root.style.setProperty('--theme-accent', theme.primary);
+  root.style.setProperty(
+    '--shadow',
+    theme.mode === 'dark'
+      ? '0 4px 16px rgba(0, 0, 0, 0.25)'
+      : '0 4px 16px rgba(15, 23, 42, 0.08)'
+  );
+  root.style.setProperty(
+    '--shadow-2',
+    theme.mode === 'dark'
+      ? '0 12px 28px rgba(0, 0, 0, 0.38)'
+      : '0 12px 28px rgba(15, 23, 42, 0.14)'
+  );
 
   root.style.setProperty('--theme-stage', theme.stage);
   root.style.setProperty('--theme-canvas', theme.canvas);

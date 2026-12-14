@@ -50,10 +50,10 @@ export function DeleteConfirmModal({
     >
       <div
         onClick={onClose}
-        className="fixed inset-0 bg-black/75 backdrop-blur-sm animate-fade-in motion-reduce:animate-none"
+        className="ui-modal-backdrop fixed inset-0 bg-black/75 backdrop-blur-sm animate-fade-in motion-reduce:animate-none"
       />
 
-      <div className="theme-surface-card relative z-10 max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border-rose-500/40 p-5 shadow-2xl animate-fade-in-up opacity-0 sm:p-6 motion-reduce:animate-none motion-reduce:opacity-100">
+      <div className="ui-modal-panel theme-surface-card relative z-10 max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border-rose-500/40 p-5 shadow-2xl animate-fade-in-up sm:p-6 motion-reduce:animate-none">
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-500/15 text-rose-700 ring-1 ring-rose-500/30 dark:text-rose-300">

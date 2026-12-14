@@ -29,6 +29,7 @@ import { Card, CardGrid } from '../Card';
 import { DeleteConfirmModal } from '../DeleteConfirmModal';
 import { EmptyState } from '../EmptyState';
 import { PageHeader } from '../PageHeader';
+import { AnimatedProgressBar } from '../ProgressBar';
 import { StatCard } from '../StatCard';
 import { LovelyActionButton } from '../TableActionButtons';
 
@@ -385,9 +386,9 @@ export function TransportView({
                     </span>
                   </div>
 
-                  <div className="mt-2 space-y-2 border-l border-[var(--border)] pl-3">
+                  <div className="mt-2 space-y-1 border-l border-[var(--border)] pl-2">
                     {extra.stops.map((stop) => (
-                      <div key={stop.id} className="flex items-center justify-between gap-2 text-[12px]">
+                      <div key={stop.id} className="ui-list-item flex items-center justify-between gap-2 px-2 py-1 text-[12px]">
                         <span className="inline-flex min-w-0 items-center gap-1.5 text-[var(--text)] wrap-anywhere">
                           <MapPin className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
                           <span>{stop.stopName}</span>
@@ -399,10 +400,13 @@ export function TransportView({
                     ))}
                   </div>
 
-                  <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[var(--surface-2)]">
-                    <div
-                      style={{ width: `${Math.min(occupancyPct, 100)}%` }}
-                      className="h-full rounded-full bg-[var(--accent)]"
+                  <div className="mt-3">
+                    <AnimatedProgressBar
+                      value={occupancyPct}
+                      color="var(--accent)"
+                      trackClassName="h-2 w-full overflow-hidden rounded-full bg-[var(--surface-2)]"
+                      fillClassName="h-full rounded-full"
+                      ariaLabel={`${route.routeName} capacity`}
                     />
                   </div>
                 </div>
@@ -421,10 +425,10 @@ export function TransportView({
         >
           <div
             onClick={() => setBuilderOpen(false)}
-            className="fixed inset-0 bg-black/75 backdrop-blur-sm"
+            className="ui-modal-backdrop fixed inset-0 bg-black/75 backdrop-blur-sm"
           />
 
-          <div className="relative z-10 max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4 text-[var(--text)] shadow-[var(--shadow)] sm:p-6">
+          <div className="ui-modal-panel relative z-10 max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4 text-[var(--text)] shadow-[var(--shadow)] sm:p-6">
             <div className="flex items-start justify-between gap-4 border-b border-[var(--border)] pb-4">
               <div className="min-w-0">
                 <h2

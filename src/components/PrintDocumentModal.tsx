@@ -125,10 +125,10 @@ export function PrintDocumentModal({
     >
       <div
         onClick={onClose}
-        className="no-print fixed inset-0 bg-black/75 backdrop-blur-sm animate-fade-in motion-reduce:animate-none"
+        className="ui-modal-backdrop no-print fixed inset-0 bg-black/75 backdrop-blur-sm animate-fade-in motion-reduce:animate-none"
       />
 
-      <div className="theme-surface-card print-sheet-card relative z-10 max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-2xl p-5 shadow-2xl animate-fade-in-up opacity-0 sm:p-6 motion-reduce:animate-none motion-reduce:opacity-100">
+      <div className="ui-modal-panel theme-surface-card print-sheet-card relative z-10 max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-2xl p-5 shadow-2xl animate-fade-in-up sm:p-6 motion-reduce:animate-none">
         {/* Modal Chrome Toolbar (hidden during printing) */}
         <div className="no-print mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--theme-border)] pb-4">
           <div className="min-w-0">

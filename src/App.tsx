@@ -465,8 +465,8 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--theme-stage)] p-0 sm:p-2.5 lg:p-3">
-      <div className="mx-auto flex min-h-[calc(100vh-1.5rem)] max-w-[1640px] rounded-none border-0 bg-[var(--theme-canvas)] shadow-2xl sm:rounded-3xl sm:border sm:border-[var(--theme-border)]">
+    <div className="ui-page-shell min-h-screen bg-[var(--theme-stage)] p-0 sm:p-2.5 lg:p-3">
+      <div className="ui-page-shell mx-auto flex min-h-[calc(100vh-1.5rem)] max-w-[1640px] rounded-none border-0 bg-[var(--theme-canvas)] shadow-2xl sm:rounded-3xl sm:border sm:border-[var(--theme-border)]">
         <Sidebar
           activeView={activeView}
           onNavigate={setActiveView}

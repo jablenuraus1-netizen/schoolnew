@@ -51,6 +51,7 @@ import { EntityAvatar } from '../EntityAvatar';
 import { EntityFormModal } from '../EntityFormModal';
 import type { FieldConfig } from '../EntityFormModal';
 import { PageHeader } from '../PageHeader';
+import { AnimatedProgressBar } from '../ProgressBar';
 import { SchoolLogoMark } from '../SchoolLogoMark';
 import { StatCard } from '../StatCard';
 import { Table } from '../Table';
@@ -547,10 +548,11 @@ export function OverviewView({
       minWidth: '150px',
       render: (student) => (
         <div className="flex items-center gap-2">
-          <div className="h-2 w-24 overflow-hidden rounded-[var(--radius-sm)] bg-[var(--surface-2)]">
-            <div
-              style={{ width: `${student.attendanceRate}%`, backgroundColor: 'var(--accent)' }}
-              className="h-full rounded-[var(--radius-sm)]"
+          <div className="w-24">
+            <AnimatedProgressBar
+              value={student.attendanceRate}
+              color="var(--accent)"
+              ariaLabel={`${student.name} attendance rate`}
             />
           </div>
           <span className="font-mono text-[12px] font-semibold text-[var(--text)] tabular-nums">
@@ -1039,10 +1041,11 @@ export function OverviewView({
                           {dept.enrolledSeats} seats
                         </span>
                       </div>
-                      <div className="mt-1 h-2 w-full overflow-hidden rounded-[var(--radius-sm)] bg-[var(--surface-2)]">
-                        <div
-                          style={{ width: `${pct}%`, backgroundColor: 'var(--accent)' }}
-                          className="h-full rounded-[var(--radius-sm)]"
+                      <div className="mt-1">
+                        <AnimatedProgressBar
+                          value={pct}
+                          color="var(--accent)"
+                          ariaLabel={`${dept.department} seat share`}
                         />
                       </div>
                     </div>
@@ -1084,10 +1087,11 @@ export function OverviewView({
                           {item.count} ({pct}%)
                         </span>
                       </div>
-                      <div className="mt-1 h-2 w-full overflow-hidden rounded-[var(--radius-sm)] bg-[var(--surface-2)]">
-                        <div
-                          style={{ width: `${pct}%`, backgroundColor: item.color }}
-                          className="h-full rounded-[var(--radius-sm)]"
+                      <div className="mt-1">
+                        <AnimatedProgressBar
+                          value={pct}
+                          color={item.color}
+                          ariaLabel={`${item.label} student percentage`}
                         />
                       </div>
                     </div>
@@ -1181,9 +1185,9 @@ export function OverviewView({
                 message="Try selecting All Audiences or publish a new campus bulletin."
               />
             ) : (
-              <div className="divide-y divide-[var(--border)]">
+              <div className="space-y-1.5">
                 {filteredNotices.map((notice) => (
-                  <article key={notice.id} className="py-3 first:pt-0 last:pb-0">
+                  <article key={notice.id} className="ui-list-item px-2.5 py-2.5">
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <h3 className="m-0 min-w-0 flex-1 text-[16px] font-semibold text-[var(--text)] wrap-anywhere">
                         {notice.title}
@@ -1240,11 +1244,11 @@ export function OverviewView({
               </button>
             }
           >
-            <div className="divide-y divide-[var(--border)]">
+            <div className="space-y-1.5">
               {LIVE_TIMETABLE.map((session) => (
                 <div
                   key={session.id}
-                  className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
+                  className="ui-list-item flex flex-col gap-2 px-2.5 py-2.5 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">

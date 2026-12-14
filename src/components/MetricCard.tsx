@@ -34,7 +34,7 @@ export function MetricCard({
   accent,
   index,
 }: MetricCardProps) {
-  const animatedValue = useCountUp(value, 750, decimals);
+  const animatedValue = useCountUp(value, 500, decimals);
   const color = ACCENT_TONE[accent];
 
   const formattedValue =
@@ -44,8 +44,8 @@ export function MetricCard({
 
   return (
     <article
-      style={{ animationDelay: `${index * 30}ms` }}
-      className="flex h-full flex-col justify-between rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow)] md:p-6"
+      style={{ animationDelay: `${Math.min(index * 40, 240)}ms` }}
+      className="ui-card ui-stat-card flex h-full flex-col justify-between rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow)] md:p-6"
     >
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0 flex-1">
@@ -59,7 +59,7 @@ export function MetricCard({
         </div>
 
         <div
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)]"
+          className="ui-stat-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)]"
           style={{ color }}
         >
           <Icon className="h-5 w-5" aria-hidden="true" />

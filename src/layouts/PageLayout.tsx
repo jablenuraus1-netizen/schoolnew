@@ -8,7 +8,7 @@ export interface PageLayoutProps {
 export function PageLayout({ children, className = '' }: PageLayoutProps) {
   return (
     <div
-      className={`mx-auto flex w-full max-w-[1280px] flex-col gap-8 p-6 md:p-8 ${className}`}
+      className={`ui-page-shell mx-auto flex w-full max-w-[1280px] flex-col gap-8 p-6 md:p-8 ${className}`}
     >
       {children}
     </div>

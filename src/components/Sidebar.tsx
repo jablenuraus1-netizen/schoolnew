@@ -43,6 +43,7 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import type { UiTheme } from '../data/themes';
 import type { SchoolProfile, ViewKey } from '../types/school';
+import { AnimatedProgressBar } from './ProgressBar';
 import { SchoolLogoMark } from './SchoolLogoMark';
 
 type SidebarSection =
@@ -702,7 +703,7 @@ export function Sidebar({
                       key={section.id}
                       role="listitem"
                       style={{ zIndex: GROUPED_SECTIONS.length - sectionIdx }}
-                      className={`relative rounded-2xl transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      className={`ui-no-lift relative rounded-2xl transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                         isOpen
                           ? 'theme-folder-open'
                           : 'theme-folder-card'
@@ -839,15 +840,13 @@ export function Sidebar({
                 {counts.students} / 25
               </span>
             </div>
-            <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--theme-surface-alt)]">
-              <div
-                style={{
-                  width: `${Math.min(Math.round((counts.students / 25) * 100), 100)}%`,
-                  backgroundColor: activeTheme.primary,
-                }}
-                className="clarvo-bar-grow-x h-full rounded-full"
-              />
-            </div>
+            <AnimatedProgressBar
+              value={(counts.students / 25) * 100}
+              color={activeTheme.primary}
+              trackClassName="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--theme-surface-alt)]"
+              fillClassName="h-full rounded-full"
+              ariaLabel="Enrollment goal"
+            />
           </div>
         ) : null}
 

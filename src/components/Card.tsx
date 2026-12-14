@@ -24,10 +24,8 @@ export function Card({
   return (
     <article
       onClick={onClick}
-      className={`flex h-full flex-col justify-between rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4 text-[var(--text)] shadow-[var(--shadow)] md:p-6 ${
-        onClick
-          ? 'cursor-pointer transition-colors duration-150 hover:border-[var(--accent)] hover:bg-[var(--surface-2)]'
-          : ''
+      className={`ui-card flex h-full flex-col justify-between rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4 text-[var(--text)] shadow-[var(--shadow)] md:p-6 ${
+        onClick ? 'cursor-pointer hover:bg-[var(--surface-2)]' : ''
       } ${className}`}
     >
       <div className="min-w-0 flex-1">

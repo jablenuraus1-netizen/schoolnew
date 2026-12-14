@@ -75,10 +75,10 @@ export function ThemePickerModal({
     >
       <div
         onClick={onClose}
-        className="fixed inset-0 bg-black/75 backdrop-blur-sm animate-fade-in motion-reduce:animate-none"
+        className="ui-modal-backdrop fixed inset-0 bg-black/75 backdrop-blur-sm animate-fade-in motion-reduce:animate-none"
       />
 
-      <div className="theme-surface-card relative z-10 max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl p-5 shadow-2xl animate-fade-in-up opacity-0 sm:p-6 motion-reduce:animate-none motion-reduce:opacity-100">
+      <div className="ui-modal-panel theme-surface-card relative z-10 max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl p-5 shadow-2xl animate-fade-in-up sm:p-6 motion-reduce:animate-none">
         <div className="flex flex-col gap-4 border-b border-[var(--theme-border)] pb-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2.5">
