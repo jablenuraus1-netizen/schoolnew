@@ -11,20 +11,6 @@ interface ErrorBoundaryState {
   message: string;
 }
 
-function formatErrorMessage(raw: string): string {
-  try {
-    const parsed = JSON.parse(raw) as { error?: string; operationType?: string; path?: string };
-    if (parsed.error) {
-      return `Database operation (${parsed.operationType ?? 'unknown'}) on ${
-        parsed.path ?? 'workspace'
-      } failed: ${parsed.error}`;
-    }
-  } catch {
-    // Plain error string
-  }
-  return raw || 'An unexpected error occurred in the workspace.';
-}
-
 export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
   public constructor(props: ErrorBoundaryProps) {
     super(props);
@@ -34,7 +20,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   public static getDerivedStateFromError(error: Error): ErrorBoundaryState {
     return {
       hasError: true,
-      message: formatErrorMessage(error.message),
+      message: error.message || 'An unexpected error occurred in the campus telemetry view.',
     };
   }
 
@@ -45,8 +31,8 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   public override render(): ReactNode {
     if (this.state.hasError) {
       return (
-        <div className="bg-campus-canvas flex min-h-screen items-center justify-center p-6 text-[var(--theme-text)]">
-          <div className="theme-surface-card w-full max-w-md rounded-2xl border-rose-500/35 p-6 shadow-2xl">
+        <div className="flex min-h-screen items-center justify-center bg-[var(--theme-canvas)] p-6 text-[var(--theme-text)]">
+          <div className="w-full max-w-md rounded-2xl border border-rose-500/30 bg-[var(--theme-surface)] p-6 shadow-2xl">
             <div className="flex items-center gap-3 text-rose-700 dark:text-rose-300">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-500/15 ring-1 ring-rose-500/30">
                 <AlertTriangle className="h-5 w-5" aria-hidden="true" />
@@ -61,10 +47,10 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
             <button
               type="button"
               onClick={() => this.setState({ hasError: false, message: '' })}
-              className="theme-segment-active mt-5 inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium"
+              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[rgba(var(--theme-primary-rgb),0.15)] px-4 py-2 text-sm font-medium text-[var(--theme-primary-text)] ring-1 ring-[rgba(var(--theme-primary-rgb),0.35)] transition-colors hover:bg-[rgba(var(--theme-primary-rgb),0.25)]"
             >
               <RotateCcw className="h-4 w-4" aria-hidden="true" />
-              <span>Return to Workspace</span>
+              <span>Return to Dashboard</span>
             </button>
           </div>
         </div>
