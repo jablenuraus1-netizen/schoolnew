@@ -41,25 +41,25 @@ export function Toast({ toasts, onDismiss }: ToastProps) {
         <div
           key={toast.id}
           role="status"
-          className="clarvo-card-enter pointer-events-auto flex w-fit max-w-full items-center gap-2.5 rounded-full border border-white/12 bg-[#0c2f24] px-4 py-2 text-white shadow-2xl motion-reduce:animate-none"
+          className="clarvo-card-enter pointer-events-auto flex w-fit max-w-full items-center gap-2.5 rounded-2xl border border-white/15 bg-[#0c2f24] px-4 py-2.5 text-white shadow-2xl motion-reduce:animate-none"
         >
           <span
             aria-hidden="true"
             className={`h-2 w-2 shrink-0 rounded-full ${DOT_TONES[toast.tone].split(' ')[0]}`}
           />
           <ToastIcon tone={toast.tone} />
-          <div className="min-w-0 flex-1 truncate text-xs">
+          <div className="min-w-0 flex-1 line-clamp-2 text-xs leading-snug sm:truncate">
             <span className="font-semibold text-white">{toast.title}</span>
             <span className="mx-1.5 text-white/40" aria-hidden="true">
               ·
             </span>
-            <span className="text-white/80">{toast.description}</span>
+            <span className="text-white/85">{toast.description}</span>
           </div>
           <button
             type="button"
             onClick={() => onDismiss(toast.id)}
             aria-label="Dismiss notification"
-            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-white/70 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 motion-reduce:transition-none"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white/75 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 motion-reduce:transition-none"
           >
             <X className="h-3.5 w-3.5" aria-hidden="true" />
           </button>

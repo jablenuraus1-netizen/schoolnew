@@ -24,12 +24,12 @@ function getInitials(name: string): string {
 }
 
 const AVATAR_TONES = [
-  'bg-rose-500/25 text-rose-100 ring-rose-400/30',
-  'bg-amber-500/25 text-amber-100 ring-amber-400/30',
-  'bg-teal-500/25 text-teal-100 ring-teal-400/30',
-  'bg-violet-500/25 text-violet-100 ring-violet-400/30',
-  'bg-sky-500/25 text-sky-100 ring-sky-400/30',
-  'bg-emerald-500/25 text-emerald-100 ring-emerald-400/30',
+  'bg-rose-500/20 text-rose-800 dark:text-rose-100 ring-rose-500/35 dark:ring-rose-400/30',
+  'bg-amber-500/20 text-amber-900 dark:text-amber-100 ring-amber-500/35 dark:ring-amber-400/30',
+  'bg-teal-500/20 text-teal-800 dark:text-teal-100 ring-teal-500/35 dark:ring-teal-400/30',
+  'bg-violet-500/20 text-violet-800 dark:text-violet-100 ring-violet-500/35 dark:ring-violet-400/30',
+  'bg-sky-500/20 text-sky-800 dark:text-sky-100 ring-sky-500/35 dark:ring-sky-400/30',
+  'bg-emerald-500/20 text-emerald-800 dark:text-emerald-100 ring-emerald-500/35 dark:ring-emerald-400/30',
 ];
 
 export function RightPresenceRail({
@@ -48,7 +48,7 @@ export function RightPresenceRail({
   return (
     <aside
       aria-label="Campus Presence Rail"
-      className="hidden xl:sticky xl:top-2.5 xl:flex xl:min-h-[calc(100vh-3.25rem)] xl:w-[68px] xl:shrink-0 xl:self-start xl:flex-col xl:items-center xl:justify-between xl:border-l xl:border-[var(--theme-border)] xl:px-2 xl:py-4"
+      className="hidden xl:sticky xl:top-2.5 xl:flex xl:max-h-[calc(100vh-1.5rem)] xl:min-h-[calc(100vh-3.25rem)] xl:w-[68px] xl:shrink-0 xl:self-start xl:flex-col xl:items-center xl:justify-between xl:overflow-y-auto xl:border-l xl:border-[var(--theme-border)] xl:px-2 xl:py-4"
     >
       <div className="flex w-full flex-col items-center gap-3">
         <button

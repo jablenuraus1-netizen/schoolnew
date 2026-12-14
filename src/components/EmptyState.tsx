@@ -16,7 +16,7 @@ export function EmptyState({
   action,
 }: EmptyStateProps) {
   return (
-    <div className="ui-empty-state flex flex-col items-center justify-center rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-[48px] text-center shadow-[var(--shadow)]">
+    <div className="ui-empty-state flex flex-col items-center justify-center rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-12 text-center shadow-[var(--shadow)]">
       <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text-muted)]">
         <Icon className="h-6 w-6" aria-hidden="true" />
       </div>

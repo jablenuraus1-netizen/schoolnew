@@ -11,6 +11,7 @@ export interface StatCardProps {
   caption?: string;
   icon?: LucideIcon;
   tone?: StatTone;
+  active?: boolean;
   onClick?: () => void;
 }
 
@@ -124,6 +125,7 @@ export function StatCard({
   caption,
   icon: Icon,
   tone = 'accent',
+  active = false,
   onClick,
 }: StatCardProps) {
   const color = TONE_COLOR[tone];
@@ -131,10 +133,25 @@ export function StatCard({
 
   return (
     <article
+      role={onClick ? 'button' : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      aria-pressed={onClick && active ? true : onClick ? false : undefined}
       onClick={onClick}
-      className={`ui-card ui-stat-card flex h-full flex-col justify-between rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow)] md:p-6 ${
-        onClick ? 'cursor-pointer hover:bg-[var(--surface-2)]' : ''
-      }`}
+      onKeyDown={
+        onClick
+          ? (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onClick();
+              }
+            }
+          : undefined
+      }
+      className={`ui-card ui-stat-card flex h-full flex-col justify-between rounded-[var(--radius)] border bg-[var(--surface)] p-4 shadow-[var(--shadow)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] md:p-6 ${
+        active
+          ? 'border-[var(--accent)] ring-1 ring-[var(--accent)]'
+          : 'border-[var(--border)]'
+      } ${onClick ? 'cursor-pointer hover:bg-[var(--surface-2)]' : ''}`}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">

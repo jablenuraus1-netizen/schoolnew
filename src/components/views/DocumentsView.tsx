@@ -8,6 +8,7 @@ import {
   MapPin,
   Printer,
   Receipt,
+  RotateCcw,
   Search,
   Wallet,
 } from 'lucide-react';
@@ -202,6 +203,32 @@ export function DocumentsView({
     [routes, qLower]
   );
 
+  const resetFilters = (): void => {
+    setSearch('');
+    setIdRoleFilter('All');
+  };
+
+  const hasFilters = search.trim().length > 0 || (category === 'ids' && idRoleFilter !== 'All');
+
+  const categoryTabs: Array<{ key: DocCategory; label: string; count: number }> = [
+    { key: 'ids', label: 'Campus IDs', count: students.length + staff.length + faculty.length + substitutes.length },
+    { key: 'receipts', label: 'Fee Receipts', count: invoices.length },
+    { key: 'payslips', label: 'Payslips', count: staff.length },
+    { key: 'transcripts', label: 'Transcripts', count: reports.length },
+    { key: 'routes', label: 'Route Manifests', count: routes.length },
+  ];
+
+  const activeShowingCount =
+    category === 'ids'
+      ? idCandidates.length
+      : category === 'receipts'
+        ? filteredInvoices.length
+        : category === 'payslips'
+          ? filteredStaff.length
+          : category === 'transcripts'
+            ? filteredReports.length
+            : filteredRoutes.length;
+
   return (
     <PageLayout>
       <PageHeader
@@ -211,9 +238,9 @@ export function DocumentsView({
           <button
             type="button"
             onClick={onOpenSchoolSettings}
-            className="inline-flex h-10 items-center gap-2 rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-white hover:opacity-95"
+            className="inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-[var(--on-accent)] hover:opacity-95"
           >
-            <Building2 className="h-4 w-4" aria-hidden="true" />
+            <Building2 className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Edit Logo &amp; Campus Info</span>
           </button>
         }
@@ -228,7 +255,7 @@ export function DocumentsView({
                 <h2 className="m-0 text-[18px] font-semibold text-[var(--text)] wrap-anywhere">
                   {schoolProfile.name}
                 </h2>
-                <span className="font-mono text-[12px] font-semibold text-[var(--accent)]">
+                <span className="font-mono text-[12px] font-semibold text-[var(--accent-text)]">
                   {schoolProfile.schoolCode}
                 </span>
               </div>
@@ -251,6 +278,35 @@ export function DocumentsView({
       </Card>
 
       <Card>
+        <div className="mb-4 flex flex-wrap items-center gap-2" role="tablist" aria-label="Document category tabs">
+          {categoryTabs.map((tab) => {
+            const active = category === tab.key;
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setCategory(tab.key)}
+                className={`inline-flex min-h-[36px] items-center gap-2 rounded-[var(--radius-sm)] border px-3 py-1.5 text-[12px] font-semibold transition-colors ${
+                  active
+                    ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]'
+                    : 'border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)] hover:border-[var(--accent)]'
+                }`}
+              >
+                <span>{tab.label}</span>
+                <span
+                  className={`rounded-full px-1.5 py-0.5 font-mono text-[11px] tabular-nums ${
+                    active ? 'bg-black/15' : 'bg-[var(--surface)] text-[var(--text-muted)]'
+                  }`}
+                >
+                  {tab.count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="relative flex-1">
             <Search
@@ -258,7 +314,7 @@ export function DocumentsView({
               aria-hidden="true"
             />
             <input
-              type="search"
+              type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search person, invoice ID, report card, or route..."
@@ -303,6 +359,20 @@ export function DocumentsView({
             ) : null}
           </div>
         </div>
+
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--text-muted)]">
+          <span>Showing {activeShowingCount} printable documents</span>
+          {hasFilters ? (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="inline-flex items-center gap-1 font-medium text-[var(--accent-text)] hover:underline"
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Reset filters</span>
+            </button>
+          ) : null}
+        </div>
       </Card>
 
       {category === 'ids' ? (
@@ -311,6 +381,17 @@ export function DocumentsView({
             icon={IdCard}
             title="No ID card records match search"
             message="Try clearing your search input or choosing All Roles."
+            action={
+              hasFilters ? (
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2 text-[13px] font-medium text-[var(--text)] hover:border-[var(--accent)]"
+                >
+                  Reset Filters
+                </button>
+              ) : undefined
+            }
           />
         ) : (
           <CardGrid>
@@ -321,7 +402,7 @@ export function DocumentsView({
                   <button
                     type="button"
                     onClick={() => onPrintDocument(item.payload)}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-[var(--radius-sm)] border border-[var(--accent)] bg-[var(--surface-2)] px-3 py-2 text-[12px] font-semibold text-[var(--accent)] hover:bg-[var(--accent)] hover:text-white"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-[var(--radius-sm)] border border-[var(--accent)] bg-[var(--surface-2)] px-3 py-2 text-[12px] font-semibold text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-[var(--on-accent)]"
                   >
                     <IdCard className="h-4 w-4" aria-hidden="true" />
                     <span>Preview &amp; Print ID Pass</span>
@@ -342,7 +423,7 @@ export function DocumentsView({
                     }
                   />
                   <div className="min-w-0 flex-1">
-                    <p className="m-0 text-[12px] font-semibold uppercase tracking-[0.05em] text-[var(--accent)]">
+                    <p className="m-0 text-[12px] font-semibold uppercase tracking-[0.05em] text-[var(--accent-text)]">
                       {item.role} · {item.code}
                     </p>
                     <h3 className="m-0 mt-1 text-[16px] font-semibold text-[var(--text)] wrap-anywhere">
@@ -361,7 +442,22 @@ export function DocumentsView({
 
       {category === 'receipts' ? (
         filteredInvoices.length === 0 ? (
-          <EmptyState icon={Receipt} title="No fee receipts found" message="Try another search query." />
+          <EmptyState
+            icon={Receipt}
+            title="No fee receipts found"
+            message="Try another search query."
+            action={
+              hasFilters ? (
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2 text-[13px] font-medium text-[var(--text)] hover:border-[var(--accent)]"
+                >
+                  Reset Search
+                </button>
+              ) : undefined
+            }
+          />
         ) : (
           <CardGrid>
             {filteredInvoices.map((inv) => (
@@ -371,7 +467,7 @@ export function DocumentsView({
                   <button
                     type="button"
                     onClick={() => onPrintDocument({ kind: 'receipt', invoice: inv })}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-[var(--radius-sm)] border border-[var(--accent)] bg-[var(--surface-2)] px-3 py-2 text-[12px] font-semibold text-[var(--accent)] hover:bg-[var(--accent)] hover:text-white"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-[var(--radius-sm)] border border-[var(--accent)] bg-[var(--surface-2)] px-3 py-2 text-[12px] font-semibold text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-[var(--on-accent)]"
                   >
                     <Receipt className="h-4 w-4" aria-hidden="true" />
                     <span>Print Receipt / PDF</span>
@@ -379,7 +475,7 @@ export function DocumentsView({
                 }
               >
                 <div className="flex items-center justify-between text-[12px] text-[var(--text-muted)]">
-                  <span className="font-mono font-semibold text-[var(--accent)]">{inv.invoiceNumber}</span>
+                  <span className="font-mono font-semibold text-[var(--accent-text)]">{inv.invoiceNumber}</span>
                   <span className="font-semibold">{inv.status}</span>
                 </div>
                 <h3 className="m-0 text-[16px] font-semibold text-[var(--text)] wrap-anywhere">
@@ -397,7 +493,22 @@ export function DocumentsView({
 
       {category === 'payslips' ? (
         filteredStaff.length === 0 ? (
-          <EmptyState icon={Wallet} title="No employee payslips found" message="Try another search query." />
+          <EmptyState
+            icon={Wallet}
+            title="No employee payslips found"
+            message="Try another search query."
+            action={
+              hasFilters ? (
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2 text-[13px] font-medium text-[var(--text)] hover:border-[var(--accent)]"
+                >
+                  Reset Search
+                </button>
+              ) : undefined
+            }
+          />
         ) : (
           <CardGrid>
             {filteredStaff.map((member) => {
@@ -419,7 +530,7 @@ export function DocumentsView({
                           payPeriod: 'December 2026',
                         })
                       }
-                      className="inline-flex w-full items-center justify-center gap-2 rounded-[var(--radius-sm)] border border-[var(--accent)] bg-[var(--surface-2)] px-3 py-2 text-[12px] font-semibold text-[var(--accent)] hover:bg-[var(--accent)] hover:text-white"
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-[var(--radius-sm)] border border-[var(--accent)] bg-[var(--surface-2)] px-3 py-2 text-[12px] font-semibold text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-[var(--on-accent)]"
                     >
                       <Wallet className="h-4 w-4" aria-hidden="true" />
                       <span>Print Payslip PDF</span>
@@ -449,7 +560,22 @@ export function DocumentsView({
 
       {category === 'transcripts' ? (
         filteredReports.length === 0 ? (
-          <EmptyState icon={Award} title="No transcripts found" message="Try another search query." />
+          <EmptyState
+            icon={Award}
+            title="No transcripts found"
+            message="Try another search query."
+            action={
+              hasFilters ? (
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2 text-[13px] font-medium text-[var(--text)] hover:border-[var(--accent)]"
+                >
+                  Reset Search
+                </button>
+              ) : undefined
+            }
+          />
         ) : (
           <CardGrid>
             {filteredReports.map((rep) => {
@@ -469,7 +595,7 @@ export function DocumentsView({
                           student: matchedStudent,
                         })
                       }
-                      className="inline-flex w-full items-center justify-center gap-2 rounded-[var(--radius-sm)] border border-[var(--accent)] bg-[var(--surface-2)] px-3 py-2 text-[12px] font-semibold text-[var(--accent)] hover:bg-[var(--accent)] hover:text-white"
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-[var(--radius-sm)] border border-[var(--accent)] bg-[var(--surface-2)] px-3 py-2 text-[12px] font-semibold text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-[var(--on-accent)]"
                     >
                       <Award className="h-4 w-4" aria-hidden="true" />
                       <span>Print Official Transcript</span>
@@ -478,7 +604,7 @@ export function DocumentsView({
                 >
                   <div className="flex items-center justify-between text-[12px] text-[var(--text-muted)]">
                     <span>{rep.term}</span>
-                    <span className="font-semibold text-[var(--accent)]">{rep.status}</span>
+                    <span className="font-semibold text-[var(--accent-text)]">{rep.status}</span>
                   </div>
                   <h3 className="m-0 text-[16px] font-semibold text-[var(--text)] wrap-anywhere">
                     {rep.studentName}
@@ -495,7 +621,22 @@ export function DocumentsView({
 
       {category === 'routes' ? (
         filteredRoutes.length === 0 ? (
-          <EmptyState icon={Bus} title="No route manifests found" message="Try another search query." />
+          <EmptyState
+            icon={Bus}
+            title="No route manifests found"
+            message="Try another search query."
+            action={
+              hasFilters ? (
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2 text-[13px] font-medium text-[var(--text)] hover:border-[var(--accent)]"
+                >
+                  Reset Search
+                </button>
+              ) : undefined
+            }
+          />
         ) : (
           <CardGrid>
             {filteredRoutes.map((route) => {
@@ -507,7 +648,7 @@ export function DocumentsView({
                     <button
                       type="button"
                       onClick={() => onPrintDocument({ kind: 'route-manifest', route, extra })}
-                      className="inline-flex w-full items-center justify-center gap-2 rounded-[var(--radius-sm)] border border-[var(--accent)] bg-[var(--surface-2)] px-3 py-2 text-[12px] font-semibold text-[var(--accent)] hover:bg-[var(--accent)] hover:text-white"
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-[var(--radius-sm)] border border-[var(--accent)] bg-[var(--surface-2)] px-3 py-2 text-[12px] font-semibold text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-[var(--on-accent)]"
                     >
                       <Bus className="h-4 w-4" aria-hidden="true" />
                       <span>Print Route Manifest</span>
@@ -533,7 +674,7 @@ export function DocumentsView({
 
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-[12px] text-[var(--text-muted)]">
         <span className="inline-flex items-center gap-2">
-          <FileCheck className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
+          <FileCheck className="h-4 w-4 text-[var(--accent-text)]" aria-hidden="true" />
           <span>All templates automatically embed your School Logo, Location &amp; Signatory</span>
         </span>
       </div>

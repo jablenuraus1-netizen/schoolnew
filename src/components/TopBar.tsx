@@ -193,7 +193,7 @@ export function TopBar({
             type="button"
             onClick={onOpenMobileMenu}
             aria-label="Open navigation menu"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] text-[var(--theme-text-muted)] transition-colors hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] lg:hidden motion-reduce:transition-none"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] text-[var(--theme-text-muted)] transition-colors hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] sm:h-9 sm:w-9 lg:hidden motion-reduce:transition-none"
           >
             <Menu className="h-4.5 w-4.5" aria-hidden="true" />
           </button>
@@ -203,11 +203,11 @@ export function TopBar({
               <button
                 type="button"
                 onClick={() => onNavigate('overview')}
-                className="max-w-[140px] truncate font-medium text-[var(--theme-text-subtle)] transition-colors hover:text-[var(--theme-text)]"
+                className="hidden max-w-[140px] truncate font-medium text-[var(--theme-text-subtle)] transition-colors hover:text-[var(--theme-text)] min-[420px]:inline"
               >
                 {schoolName}
               </button>
-              <span className="text-[var(--theme-text-subtle)]" aria-hidden="true">
+              <span className="hidden text-[var(--theme-text-subtle)] min-[420px]:inline" aria-hidden="true">
                 ·
               </span>
               <span className="truncate font-display text-sm font-semibold text-[var(--theme-text)]">
@@ -231,7 +231,7 @@ export function TopBar({
               aria-hidden="true"
             />
             <input
-              type="search"
+              type="text"
               value={searchQuery}
               onFocus={() => setSearchFocused(true)}
               onBlur={() => {
@@ -240,8 +240,21 @@ export function TopBar({
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search modules, students..."
               aria-label="Quick search across campus modules and students"
-              className="theme-input h-9 w-48 rounded-full pl-8 pr-3 text-xs transition-[width] duration-200 focus:w-64 lg:w-56"
+              className="theme-input h-9 w-48 rounded-full pl-8 pr-7 text-xs transition-[width] duration-200 focus:w-64 lg:w-56"
             />
+            {searchQuery.length > 0 ? (
+              <button
+                type="button"
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  setSearchQuery('');
+                }}
+                aria-label="Clear quick search"
+                className="absolute right-2 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full text-[var(--theme-text-subtle)] hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)]"
+              >
+                <X className="h-3 w-3" aria-hidden="true" />
+              </button>
+            ) : null}
 
             {searchFocused &&
             (quickResults.modules.length > 0 || quickResults.students.length > 0) ? (
@@ -309,7 +322,7 @@ export function TopBar({
             onClick={() => setMobileSearchOpen((prev) => !prev)}
             aria-label={mobileSearchOpen ? 'Close search' : 'Search modules and students'}
             title="Search"
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--theme-border)] bg-[var(--theme-surface)] text-[var(--theme-text-muted)] transition-colors hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] md:hidden"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--theme-border)] bg-[var(--theme-surface)] text-[var(--theme-text-muted)] transition-colors hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] sm:h-9 sm:w-9 md:hidden"
           >
             {mobileSearchOpen ? (
               <X className="h-4 w-4" aria-hidden="true" />
@@ -318,28 +331,36 @@ export function TopBar({
             )}
           </button>
 
-          {/* Google Drive Backup Icon Button */}
+          {/* Save to Google Drive Button */}
           {onOpenDriveBackup ? (
             <button
               type="button"
               onClick={onOpenDriveBackup}
               aria-label={
                 driveConnected
-                  ? 'Google Drive Backup (Connected)'
-                  : 'Google Drive Backup and Restore'
+                  ? 'Save data to Google Drive (Connected)'
+                  : 'Save data to Google Drive'
               }
               title={
                 driveConnected
-                  ? 'Google Drive Backup · Connected'
-                  : 'Google Drive Backup & Restore'
+                  ? 'Google Drive Connected · Save or Restore Data'
+                  : 'Save Data to Google Drive'
               }
-              className="relative flex h-9 w-9 items-center justify-center rounded-full border border-[var(--theme-border)] bg-[var(--theme-surface)] text-[var(--theme-text-muted)] transition-all hover:border-[var(--theme-border-strong)] hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none"
+              className="relative inline-flex h-10 items-center justify-center gap-1.5 rounded-full border border-[var(--theme-border)] bg-[var(--theme-surface)] px-2.5 text-xs font-medium text-[var(--theme-text)] transition-all hover:border-[var(--theme-border-strong)] hover:bg-[var(--theme-surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] sm:h-9 sm:px-3 motion-reduce:transition-none"
             >
-              <Cloud className="h-4 w-4" aria-hidden="true" />
+              <Cloud
+                className={`h-4 w-4 shrink-0 ${
+                  driveConnected ? 'text-emerald-500' : 'text-[var(--theme-primary-text)]'
+                }`}
+                aria-hidden="true"
+              />
+              <span className="hidden whitespace-nowrap sm:inline">
+                {driveConnected ? 'Drive Synced' : 'Save to Drive'}
+              </span>
               {driveConnected ? (
                 <span
                   aria-hidden="true"
-                  className="absolute bottom-1 right-1 h-2 w-2 rounded-full bg-emerald-500 ring-1 ring-[var(--theme-surface)]"
+                  className="h-2 w-2 rounded-full bg-emerald-500 sm:hidden"
                 />
               ) : null}
             </button>
@@ -351,7 +372,7 @@ export function TopBar({
             onClick={onOpenThemes}
             aria-label={`Open Colored UI Themes (${activeTheme.name})`}
             title={`Theme: ${activeTheme.name} (16 themes)`}
-            className="relative flex h-9 w-9 items-center justify-center rounded-full border border-[var(--theme-border)] bg-[var(--theme-surface)] text-[var(--theme-text-muted)] transition-all hover:border-[var(--theme-border-strong)] hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none"
+            className="relative flex h-10 w-10 items-center justify-center rounded-full border border-[var(--theme-border)] bg-[var(--theme-surface)] text-[var(--theme-text-muted)] transition-all hover:border-[var(--theme-border-strong)] hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] sm:h-9 sm:w-9 motion-reduce:transition-none"
           >
             <Palette className="h-4 w-4" style={{ color: activeTheme.primaryText }} aria-hidden="true" />
             <span
@@ -367,7 +388,7 @@ export function TopBar({
             onClick={() => onNavigate('announcements')}
             aria-label={`Campus Announcements (${unreadCount} unread)`}
             title={`Announcements (${unreadCount})`}
-            className="relative flex h-9 w-9 items-center justify-center rounded-full border border-[var(--theme-border)] bg-[var(--theme-surface)] text-[var(--theme-text-muted)] transition-colors hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)]"
+            className="relative flex h-10 w-10 items-center justify-center rounded-full border border-[var(--theme-border)] bg-[var(--theme-surface)] text-[var(--theme-text-muted)] transition-colors hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] sm:h-9 sm:w-9"
           >
             <Bell className="h-4 w-4" aria-hidden="true" />
             {unreadCount > 0 ? (
@@ -391,7 +412,7 @@ export function TopBar({
                 onClick={onSignOut}
                 title={`Signed in as ${userEmail} — Click to sign out`}
                 aria-label={`Sign out (${userEmail})`}
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--theme-border)] bg-[var(--theme-surface)] text-[var(--theme-text-muted)] transition-colors hover:bg-rose-500/12 hover:text-rose-600 dark:hover:text-rose-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--theme-border)] bg-[var(--theme-surface)] text-[var(--theme-text-muted)] transition-colors hover:bg-rose-500/12 hover:text-rose-600 dark:hover:text-rose-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] sm:h-9 sm:w-9 motion-reduce:transition-none"
               >
                 <LogOut className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -401,7 +422,7 @@ export function TopBar({
                 onClick={onSignIn}
                 title="Sign in with Google"
                 aria-label="Sign in with Google"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--theme-border)] bg-[var(--theme-surface)] text-[var(--theme-text-muted)] transition-colors hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--theme-border)] bg-[var(--theme-surface)] text-[var(--theme-text-muted)] transition-colors hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] sm:h-9 sm:w-9 motion-reduce:transition-none"
               >
                 <LogIn className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -414,7 +435,7 @@ export function TopBar({
             onClick={onOpenAddStudent}
             title="Enroll new student"
             aria-label="Enroll new student"
-            className="flex h-9 w-9 items-center justify-center rounded-full shadow-sm transition-transform duration-200 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none"
+            className="flex h-10 w-10 items-center justify-center rounded-full shadow-sm transition-transform duration-200 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] sm:h-9 sm:w-9 motion-reduce:transition-none"
             style={{
               backgroundColor: activeTheme.primary,
               color: activeTheme.onPrimary,
@@ -427,19 +448,31 @@ export function TopBar({
 
       {/* Expandable Mobile Search Strip */}
       {mobileSearchOpen ? (
-        <div className="relative mt-2.5 md:hidden">
-          <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--theme-text-subtle)]"
-            aria-hidden="true"
-          />
-          <input
-            type="search"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search modules or students..."
-            aria-label="Search modules or students"
-            className="theme-input h-9 w-full rounded-full pl-9 pr-4 text-xs"
-          />
+        <div className="mt-2.5 md:hidden">
+          <div className="relative">
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--theme-text-subtle)]"
+              aria-hidden="true"
+            />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search modules or students..."
+              aria-label="Search modules or students"
+              className="theme-input h-10 w-full rounded-full pl-9 pr-9 text-xs"
+            />
+            {searchQuery.length > 0 ? (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                aria-label="Clear mobile search"
+                className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[var(--theme-text-subtle)] hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)]"
+              >
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            ) : null}
+          </div>
           {searchQuery.trim().length > 0 &&
           (quickResults.modules.length > 0 || quickResults.students.length > 0) ? (
             <div className="ui-no-lift theme-surface-card mt-2 rounded-2xl p-2 shadow-xl">

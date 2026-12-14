@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { BookOpen, GraduationCap, Plus, Search, Users } from 'lucide-react';
+import { BookOpen, GraduationCap, Plus, RotateCcw, Search, Users } from 'lucide-react';
 import { PageLayout } from '../../layouts/PageLayout';
 import type { Course, Department } from '../../types/school';
 import { Card, CardGrid } from '../Card';
@@ -59,10 +59,10 @@ const DEPARTMENTS: Array<'All' | Department> = [
 ];
 
 const DEPT_BADGE: Record<Department, string> = {
-  STEM: 'bg-sky-500/15 text-sky-600 dark:text-sky-300 ring-1 ring-sky-500/30',
-  Humanities: 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 ring-1 ring-indigo-500/30',
-  Arts: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 ring-1 ring-emerald-500/30',
-  Athletics: 'bg-amber-500/15 text-amber-600 dark:text-amber-300 ring-1 ring-amber-500/30',
+  STEM: 'bg-sky-500/15 text-sky-700 dark:text-sky-300 ring-1 ring-sky-500/30',
+  Humanities: 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 ring-1 ring-indigo-500/30',
+  Arts: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-500/30',
+  Athletics: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 ring-1 ring-amber-500/30',
 };
 
 export function CoursesView({
@@ -90,8 +90,18 @@ export function CoursesView({
     });
   }, [courses, search, departmentFilter]);
 
+  const hasFilters = search.trim().length > 0 || departmentFilter !== 'All';
+  const resetFilters = (): void => {
+    setSearch('');
+    setDepartmentFilter('All');
+  };
+
   const totalSeats = useMemo(
     () => courses.reduce((sum, c) => sum + c.enrolledCount, 0),
+    [courses]
+  );
+  const stemCount = useMemo(
+    () => courses.filter((c) => c.department === 'STEM').length,
     [courses]
   );
 
@@ -118,18 +128,33 @@ export function CoursesView({
               setEditingCourse(null);
               setFormOpen(true);
             }}
-            className="inline-flex h-10 items-center gap-2 rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-white hover:opacity-95"
+            className="inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-[var(--on-accent)] hover:opacity-95"
           >
-            <Plus className="h-4 w-4" aria-hidden="true" />
+            <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Add Course</span>
           </button>
         }
       />
 
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <StatCard label="Active Courses" value={courses.length} icon={BookOpen} tone="accent" />
+        <StatCard
+          label="Active Courses"
+          value={courses.length}
+          icon={BookOpen}
+          tone="accent"
+          active={departmentFilter === 'All'}
+          onClick={() => setDepartmentFilter('All')}
+        />
         <StatCard label="Total Enrolled Seats" value={totalSeats} icon={Users} tone="success" />
-        <StatCard label="Filtered Catalog" value={filteredCourses.length} caption={departmentFilter} icon={GraduationCap} tone="accent" />
+        <StatCard
+          label="STEM Catalog"
+          value={stemCount}
+          caption="Click to filter STEM"
+          icon={GraduationCap}
+          tone="accent"
+          active={departmentFilter === 'STEM'}
+          onClick={() => setDepartmentFilter((prev) => (prev === 'STEM' ? 'All' : 'STEM'))}
+        />
       </section>
 
       <Card>
@@ -140,7 +165,7 @@ export function CoursesView({
               aria-hidden="true"
             />
             <input
-              type="search"
+              type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search course code, title, or instructor..."
@@ -161,6 +186,22 @@ export function CoursesView({
               </option>
             ))}
           </select>
+        </div>
+
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--text-muted)]">
+          <span>
+            Showing {filteredCourses.length} of {courses.length} courses
+          </span>
+          {hasFilters ? (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="inline-flex items-center gap-1 font-medium text-[var(--accent-text)] hover:underline"
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Reset filters</span>
+            </button>
+          ) : null}
         </div>
       </Card>
 
@@ -208,10 +249,10 @@ export function CoursesView({
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="flex min-w-0 items-center gap-2">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] text-[var(--accent)]">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] text-[var(--accent-text)]">
                     <BookOpen className="h-4 w-4" aria-hidden="true" />
                   </div>
-                  <span className="font-mono text-[12px] font-semibold text-[var(--accent)] tabular-nums">
+                  <span className="font-mono text-[12px] font-semibold text-[var(--accent-text)] tabular-nums">
                     {course.code}
                   </span>
                 </div>

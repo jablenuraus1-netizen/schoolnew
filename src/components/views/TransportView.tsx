@@ -16,6 +16,17 @@ import {
   Users,
   X,
 } from 'lucide-react';
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
+import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 import { PageLayout } from '../../layouts/PageLayout';
 import { getRouteExtra, saveRouteExtra } from '../../lib/mediaStorage';
 import type {
@@ -28,6 +39,11 @@ import type {
 import { Card, CardGrid } from '../Card';
 import { DeleteConfirmModal } from '../DeleteConfirmModal';
 import { EmptyState } from '../EmptyState';
+import {
+  ChartDrilldownBanner,
+  InteractiveChartTooltip,
+  InteractiveLegend,
+} from '../InteractiveChart';
 import { PageHeader } from '../PageHeader';
 import { AnimatedProgressBar } from '../ProgressBar';
 import { StatCard } from '../StatCard';
@@ -42,9 +58,9 @@ export interface TransportViewProps {
 }
 
 const STATUS_BADGE: Record<RouteStatus, string> = {
-  'On Route': 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 ring-1 ring-emerald-500/30',
-  Boarding: 'bg-blue-500/15 text-blue-600 dark:text-blue-300 ring-1 ring-blue-500/30',
-  Maintenance: 'bg-rose-500/15 text-rose-600 dark:text-rose-300 ring-1 ring-rose-500/30',
+  'On Route': 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-500/30',
+  Boarding: 'bg-blue-500/15 text-blue-700 dark:text-blue-300 ring-1 ring-blue-500/30',
+  Maintenance: 'bg-rose-500/15 text-rose-700 dark:text-rose-300 ring-1 ring-rose-500/30',
 };
 
 interface RouteBuilderState {
@@ -100,8 +116,12 @@ export function TransportView({
   onDeleteRoute,
   onPrintDocument,
 }: TransportViewProps) {
+  const prefersReducedMotion = usePrefersReducedMotion();
+
   const [search, setSearch] = useState<string>('');
   const [statusFilter, setStatusFilter] = useState<'All' | RouteStatus>('All');
+  const [selectedRouteId, setSelectedRouteId] = useState<string | null>(null);
+  const [hiddenSeries, setHiddenSeries] = useState<Set<string>>(() => new Set());
   const [builderOpen, setBuilderOpen] = useState<boolean>(false);
   const [editingRoute, setEditingRoute] = useState<BusRoute | null>(null);
   const [deletingRoute, setDeletingRoute] = useState<BusRoute | null>(null);
@@ -109,6 +129,7 @@ export function TransportView({
   const [newStopName, setNewStopName] = useState<string>('');
   const [newStopEta, setNewStopEta] = useState<string>('07:45 AM');
   const [newStopCount, setNewStopCount] = useState<number>(8);
+  const [builderError, setBuilderError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!builderOpen) {
@@ -132,6 +153,7 @@ export function TransportView({
     setEditingRoute(null);
     setBuilder(makeDefaultBuilderState(null));
     setNewStopName('');
+    setBuilderError(null);
     setBuilderOpen(true);
   };
 
@@ -139,6 +161,7 @@ export function TransportView({
     setEditingRoute(route);
     setBuilder(makeDefaultBuilderState(route));
     setNewStopName('');
+    setBuilderError(null);
     setBuilderOpen(true);
   };
 
@@ -147,6 +170,7 @@ export function TransportView({
     return routes.filter((route) => {
       const extra = getRouteExtra(route.id);
       const matchesStatus = statusFilter === 'All' || route.status === statusFilter;
+      const matchesSelected = !selectedRouteId || route.id === selectedRouteId;
       const matchesSearch =
         q.length === 0 ||
         route.routeName.toLowerCase().includes(q) ||
@@ -154,9 +178,9 @@ export function TransportView({
         extra.zone.toLowerCase().includes(q) ||
         extra.vehicleNumber.toLowerCase().includes(q) ||
         extra.stops.some((st) => st.stopName.toLowerCase().includes(q));
-      return matchesStatus && matchesSearch;
+      return matchesStatus && matchesSelected && matchesSearch;
     });
-  }, [routes, search, statusFilter]);
+  }, [routes, search, statusFilter, selectedRouteId]);
 
   const metrics = useMemo(() => {
     const totalRiders = routes.reduce((sum, r) => sum + r.assignedStudents, 0);
@@ -165,11 +189,55 @@ export function TransportView({
     return { totalRiders, totalCapacity, totalStops };
   }, [routes]);
 
+  const utilizationChartData = useMemo(() => {
+    return routes.map((route) => {
+      const shortName = route.routeName.split('·')[0]?.trim() || route.routeName;
+      const openSeats = Math.max(0, route.capacity - route.assignedStudents);
+      const pct = Math.round((route.assignedStudents / Math.max(1, route.capacity)) * 100);
+      return {
+        routeId: route.id,
+        shortName,
+        routeName: route.routeName,
+        riders: route.assignedStudents,
+        openSeats,
+        detail: `${route.driver} · ${pct}% full · Departs ${route.departureTime}`,
+      };
+    });
+  }, [routes]);
+
+  const toggleSeries = (key: string): void => {
+    setHiddenSeries((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else if (next.size < 1) next.add(key);
+      return next;
+    });
+  };
+
+  const resetFilters = (): void => {
+    setSearch('');
+    setStatusFilter('All');
+    setSelectedRouteId(null);
+  };
+
+  const hasActiveFilters =
+    search.trim().length > 0 || statusFilter !== 'All' || selectedRouteId !== null;
+
+  const selectedRouteChart = useMemo(
+    () =>
+      selectedRouteId
+        ? utilizationChartData.find((u) => u.routeId === selectedRouteId) ?? null
+        : null,
+    [utilizationChartData, selectedRouteId]
+  );
+
   const handleAddStop = (): void => {
     const trimmed = newStopName.trim();
     if (!trimmed) {
+      setBuilderError('Enter a stop name before clicking Add.');
       return;
     }
+    setBuilderError(null);
     setBuilder((prev) => ({
       ...prev,
       stops: [
@@ -202,8 +270,10 @@ export function TransportView({
   const handleSaveBuilder = (e: FormEvent<HTMLFormElement>): void => {
     e.preventDefault();
     if (!builder.routeName.trim() || !builder.driver.trim()) {
+      setBuilderError('Route Name and Driver Name are required.');
       return;
     }
+    setBuilderError(null);
     const capacity = Math.max(1, builder.capacity);
     const assignedStudents = Math.min(capacity, Math.max(0, builder.assignedStudents));
     const routeId = editingRoute ? editingRoute.id : `bus-${Date.now()}`;
@@ -250,21 +320,32 @@ export function TransportView({
           <button
             type="button"
             onClick={openCreateBuilder}
-            className="inline-flex h-10 items-center gap-2 rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-white hover:opacity-95"
+            className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-[var(--on-accent)] hover:opacity-95"
           >
-            <Plus className="h-4 w-4" aria-hidden="true" />
+            <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Create Route</span>
           </button>
         }
       />
 
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <StatCard label="Active Shuttle Fleet" value={`${routes.length} Routes`} icon={Bus} tone="accent" />
+        <StatCard
+          label="Active Shuttle Fleet"
+          value={`${routes.length} Routes`}
+          caption="Show all routes"
+          icon={Bus}
+          tone="accent"
+          active={!hasActiveFilters}
+          onClick={resetFilters}
+        />
         <StatCard
           label="Assigned Riders / Seats"
           value={`${metrics.totalRiders} / ${metrics.totalCapacity}`}
+          caption="Filter On Route"
           icon={Users}
           tone="success"
+          active={statusFilter === 'On Route'}
+          onClick={() => setStatusFilter((p) => (p === 'On Route' ? 'All' : 'On Route'))}
         />
         <StatCard
           label="Mapped Pickup Waypoints"
@@ -273,6 +354,118 @@ export function TransportView({
           tone="warning"
         />
       </section>
+
+      {routes.length > 0 ? (
+        <Card
+          title="Fleet Seat Utilization"
+          subtitle="Click any shuttle bar to inspect that route card below"
+          action={
+            <InteractiveLegend
+              items={[
+                { key: 'riders', label: 'Assigned Riders', color: 'var(--accent)' },
+                { key: 'openSeats', label: 'Open Seats', color: 'var(--success)' },
+              ]}
+              hiddenKeys={hiddenSeries}
+              onToggle={toggleSeries}
+            />
+          }
+        >
+          <div className="h-[200px] w-full">
+            <ResponsiveContainer width="100%" height={200}>
+              <BarChart
+                data={utilizationChartData}
+                margin={{ top: 10, right: 12, left: -16, bottom: 0 }}
+                onClick={(state) => {
+                  const match = utilizationChartData.find(
+                    (u) => u.shortName === String(state?.activeLabel ?? '')
+                  );
+                  if (match) {
+                    setSelectedRouteId((prev) =>
+                      prev === match.routeId ? null : match.routeId
+                    );
+                  }
+                }}
+              >
+                <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false} />
+                <XAxis
+                  dataKey="shortName"
+                  stroke="var(--text-muted)"
+                  tick={{ fill: 'var(--text-muted)', fontSize: 12 }}
+                  tickLine={false}
+                  axisLine={false}
+                />
+                <YAxis
+                  allowDecimals={false}
+                  stroke="var(--text-muted)"
+                  tick={{ fill: 'var(--text-muted)', fontSize: 12 }}
+                  tickLine={false}
+                  axisLine={false}
+                />
+                <Tooltip
+                  cursor={{ fill: 'var(--accent-soft)' }}
+                  content={
+                    <InteractiveChartTooltip
+                      valueFormatter={(val) => `${val} seats`}
+                      subtitle={(p) => (typeof p.detail === 'string' ? p.detail : undefined)}
+                      hint="Click route bar to isolate route card"
+                    />
+                  }
+                />
+                {!hiddenSeries.has('riders') ? (
+                  <Bar
+                    dataKey="riders"
+                    stackId="fleet"
+                    name="Assigned Riders"
+                    radius={hiddenSeries.has('openSeats') ? [6, 6, 0, 0] : [0, 0, 0, 0]}
+                    cursor="pointer"
+                    isAnimationActive={!prefersReducedMotion}
+                    animationDuration={440}
+                  >
+                    {utilizationChartData.map((entry) => (
+                      <Cell
+                        key={entry.routeId}
+                        fill="var(--accent)"
+                        fillOpacity={
+                          selectedRouteId && selectedRouteId !== entry.routeId ? 0.35 : 0.95
+                        }
+                      />
+                    ))}
+                  </Bar>
+                ) : null}
+                {!hiddenSeries.has('openSeats') ? (
+                  <Bar
+                    dataKey="openSeats"
+                    stackId="fleet"
+                    name="Open Seats"
+                    radius={[6, 6, 0, 0]}
+                    cursor="pointer"
+                    isAnimationActive={!prefersReducedMotion}
+                    animationDuration={480}
+                  >
+                    {utilizationChartData.map((entry) => (
+                      <Cell
+                        key={entry.routeId}
+                        fill="var(--success)"
+                        fillOpacity={
+                          selectedRouteId && selectedRouteId !== entry.routeId ? 0.25 : 0.45
+                        }
+                      />
+                    ))}
+                  </Bar>
+                ) : null}
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+
+          {selectedRouteChart ? (
+            <ChartDrilldownBanner
+              label={selectedRouteChart.routeName}
+              detail={selectedRouteChart.detail}
+              onClear={() => setSelectedRouteId(null)}
+            />
+          ) : null}
+        </Card>
+      ) : null}
 
       <Card>
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
@@ -304,6 +497,21 @@ export function TransportView({
             <option value="Maintenance">Maintenance</option>
           </select>
         </div>
+
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--text-muted)]">
+          <span className="tabular-nums">
+            Showing {filteredRoutes.length} of {routes.length} routes
+          </span>
+          {hasActiveFilters ? (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="font-medium text-[var(--accent-text)] hover:underline"
+            >
+              Reset filters
+            </button>
+          ) : null}
+        </div>
       </Card>
 
       {filteredRoutes.length === 0 ? (
@@ -311,6 +519,17 @@ export function TransportView({
           icon={Bus}
           title="No bus routes found"
           message="Adjust the status dropdown or create a new shuttle route with stops."
+          action={
+            hasActiveFilters ? (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2 text-[14px] font-medium text-[var(--text)] hover:border-[var(--accent)]"
+              >
+                Clear Filters
+              </button>
+            ) : undefined
+          }
         />
       ) : (
         <CardGrid>
@@ -378,7 +597,7 @@ export function TransportView({
                 <div className="border-t border-[var(--border)] pt-3">
                   <div className="flex items-center justify-between gap-2 text-[12px]">
                     <span className="inline-flex items-center gap-1 font-semibold text-[var(--text-muted)]">
-                      <Navigation className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+                      <Navigation className="h-3.5 w-3.5 text-[var(--accent-text)]" aria-hidden="true" />
                       <span>Route Waypoints ({extra.stops.length})</span>
                     </span>
                     <span className="font-mono text-[var(--text-muted)] tabular-nums">
@@ -390,7 +609,7 @@ export function TransportView({
                     {extra.stops.map((stop) => (
                       <div key={stop.id} className="ui-list-item flex items-center justify-between gap-2 px-2 py-1 text-[12px]">
                         <span className="inline-flex min-w-0 items-center gap-1.5 text-[var(--text)] wrap-anywhere">
-                          <MapPin className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
+                          <MapPin className="h-3.5 w-3.5 shrink-0 text-[var(--accent-text)]" aria-hidden="true" />
                           <span>{stop.stopName}</span>
                         </span>
                         <span className="shrink-0 font-mono text-[12px] text-[var(--text-muted)] tabular-nums">
@@ -445,13 +664,22 @@ export function TransportView({
                 type="button"
                 onClick={() => setBuilderOpen(false)}
                 aria-label="Close route builder"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text-muted)] hover:text-[var(--text)]"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text-muted)] hover:text-[var(--text)]"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
 
             <form onSubmit={handleSaveBuilder} className="mt-4 space-y-4">
+              {builderError ? (
+                <div
+                  role="alert"
+                  className="rounded-[var(--radius-sm)] border border-rose-500/35 bg-rose-500/12 px-3 py-2 text-[12px] font-medium text-rose-700 dark:text-rose-200"
+                >
+                  {builderError}
+                </div>
+              ) : null}
+
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="block text-[12px] font-semibold uppercase tracking-[0.05em] text-[var(--text-muted)]">
@@ -588,7 +816,7 @@ export function TransportView({
                       className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-[12px]"
                     >
                       <div className="flex min-w-0 items-center gap-2 wrap-anywhere">
-                        <span className="font-mono font-bold text-[var(--accent)] tabular-nums">
+                        <span className="font-mono font-bold text-[var(--accent-text)] tabular-nums">
                           {idx + 1}.
                         </span>
                         <span className="font-semibold text-[var(--text)]">{stop.stopName}</span>
@@ -597,22 +825,24 @@ export function TransportView({
                         </span>
                       </div>
 
-                      <div className="flex items-center gap-1">
+                      <div className="flex items-center gap-1.5">
                         <button
                           type="button"
                           onClick={() => moveStop(idx, -1)}
+                          disabled={idx === 0}
                           aria-label="Move stop earlier"
-                          className="flex h-7 w-7 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]"
+                          className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)] disabled:opacity-35"
                         >
-                          <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
+                          <ArrowUp className="h-4 w-4" aria-hidden="true" />
                         </button>
                         <button
                           type="button"
                           onClick={() => moveStop(idx, 1)}
+                          disabled={idx === builder.stops.length - 1}
                           aria-label="Move stop later"
-                          className="flex h-7 w-7 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]"
+                          className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)] disabled:opacity-35"
                         >
-                          <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+                          <ArrowDown className="h-4 w-4" aria-hidden="true" />
                         </button>
                         <button
                           type="button"
@@ -623,9 +853,9 @@ export function TransportView({
                             }))
                           }
                           aria-label={`Remove stop ${stop.stopName}`}
-                          className="flex h-7 w-7 items-center justify-center rounded-[var(--radius-sm)] border border-rose-500/30 text-rose-500 hover:bg-rose-500/15"
+                          className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-sm)] border border-rose-500/30 text-rose-500 hover:bg-rose-500/15"
                         >
-                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          <Trash2 className="h-4 w-4" aria-hidden="true" />
                         </button>
                       </div>
                     </div>
@@ -638,6 +868,7 @@ export function TransportView({
                     value={newStopName}
                     onChange={(e) => setNewStopName(e.target.value)}
                     placeholder="Add stop name..."
+                    aria-label="New stop name"
                     className="theme-input h-10 rounded-[var(--radius-sm)] px-3 text-[12px] sm:col-span-5"
                   />
                   <input
@@ -645,6 +876,7 @@ export function TransportView({
                     value={newStopEta}
                     onChange={(e) => setNewStopEta(e.target.value)}
                     placeholder="ETA (07:45 AM)"
+                    aria-label="New stop ETA"
                     className="theme-input h-10 rounded-[var(--radius-sm)] px-3 font-mono text-[12px] sm:col-span-3"
                   />
                   <input
@@ -654,12 +886,13 @@ export function TransportView({
                     value={newStopCount}
                     onChange={(e) => setNewStopCount(Number(e.target.value) || 0)}
                     placeholder="Riders"
+                    aria-label="New stop rider count"
                     className="theme-input h-10 rounded-[var(--radius-sm)] px-3 font-mono text-[12px] tabular-nums sm:col-span-2"
                   />
                   <button
                     type="button"
                     onClick={handleAddStop}
-                    className="inline-flex h-10 items-center justify-center gap-1 rounded-[var(--radius-sm)] border border-[var(--accent)] bg-[var(--surface)] px-3 text-[12px] font-semibold text-[var(--accent)] hover:bg-[var(--accent)] hover:text-white sm:col-span-2"
+                    className="inline-flex h-10 items-center justify-center gap-1 rounded-[var(--radius-sm)] border border-[var(--accent)] bg-[var(--surface)] px-3 text-[12px] font-semibold text-[var(--accent-text)] hover:bg-[var(--accent)] hover:text-[var(--on-accent)] sm:col-span-2"
                   >
                     <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Add</span>
@@ -677,7 +910,7 @@ export function TransportView({
                 </button>
                 <button
                   type="submit"
-                  className="h-10 rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-white hover:opacity-95"
+                  className="h-10 rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-[var(--on-accent)] hover:opacity-95"
                 >
                   {editingRoute ? 'Save Route & Stops' : 'Publish Route'}
                 </button>

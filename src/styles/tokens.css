@@ -11,7 +11,12 @@
   --text: #e8eaed;
   --text-muted: #9aa0ab;
   --accent: #4f8cff;
+  --on-accent: #ffffff;
+  --accent-text: #7aa8ff;
+  --accent-soft: rgba(79, 140, 255, 0.14);
+  --secondary-text: #4ade80;
   --success: #22c55e;
+  --on-success: #ffffff;
   --warning: #f59e0b;
   --danger: #ef4444;
   --radius: 12px;
@@ -47,11 +52,11 @@
   --theme-text-subtle: var(--text-muted);
   --theme-primary: var(--accent);
   --theme-primary-rgb: 79, 140, 255;
-  --theme-primary-text: var(--accent);
-  --theme-on-primary: #ffffff;
-  --theme-secondary: #6ea8ff;
-  --theme-secondary-rgb: 110, 168, 255;
-  --theme-secondary-text: #a5c7ff;
+  --theme-primary-text: var(--accent-text);
+  --theme-on-primary: var(--on-accent);
+  --theme-secondary: #22c55e;
+  --theme-secondary-rgb: 34, 197, 94;
+  --theme-secondary-text: var(--secondary-text);
   --theme-tertiary: #141821;
   --theme-grid-dot: rgba(79, 140, 255, 0.08);
   --theme-chart-grid: var(--border);
@@ -176,7 +181,7 @@
 
 .ui-card-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
   gap: 16px;
   align-items: stretch;
 }

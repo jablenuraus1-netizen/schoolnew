@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Check, Plus, Search, X } from 'lucide-react';
+import { CalendarCheck, Check, Clock, ClipboardList, Plus, RotateCcw, Search, X } from 'lucide-react';
 import { PageLayout } from '../../layouts/PageLayout';
 import type { LeaveRequest, LeaveStatus, LeaveType } from '../../types/school';
 import { Card } from '../Card';
@@ -7,6 +7,7 @@ import { DeleteConfirmModal } from '../DeleteConfirmModal';
 import { EntityFormModal } from '../EntityFormModal';
 import type { FieldConfig } from '../EntityFormModal';
 import { PageHeader } from '../PageHeader';
+import { StatCard } from '../StatCard';
 import { Table } from '../Table';
 import type { TableColumn } from '../Table';
 import { LovelyActionButton, TableRowActions } from '../TableActionButtons';
@@ -66,9 +67,9 @@ const EMPTY_FORM: LeaveFormValues = {
 const STATUS_FILTERS: Array<'All' | LeaveStatus> = ['All', 'Pending', 'Approved', 'Declined'];
 
 const STATUS_BADGE: Record<LeaveStatus, string> = {
-  Pending: 'bg-amber-500/15 text-amber-600 dark:text-amber-300 ring-1 ring-amber-500/30',
-  Approved: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 ring-1 ring-emerald-500/30',
-  Declined: 'bg-rose-500/15 text-rose-600 dark:text-rose-300 ring-1 ring-rose-500/30',
+  Pending: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 ring-1 ring-amber-500/30',
+  Approved: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-500/30',
+  Declined: 'bg-rose-500/15 text-rose-700 dark:text-rose-300 ring-1 ring-rose-500/30',
 };
 
 export function LeaveView({
@@ -82,6 +83,21 @@ export function LeaveView({
   const [formOpen, setFormOpen] = useState<boolean>(false);
   const [editingReq, setEditingReq] = useState<LeaveRequest | null>(null);
   const [deletingReq, setDeletingReq] = useState<LeaveRequest | null>(null);
+
+  const counts = useMemo(
+    () => ({
+      total: requests.length,
+      pending: requests.filter((r) => r.status === 'Pending').length,
+      approved: requests.filter((r) => r.status === 'Approved').length,
+    }),
+    [requests]
+  );
+
+  const hasFilters = search.trim().length > 0 || statusFilter !== 'All';
+  const resetFilters = (): void => {
+    setSearch('');
+    setStatusFilter('All');
+  };
 
   const filteredRequests = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -114,6 +130,8 @@ export function LeaveView({
       key: 'staff',
       header: 'Staff Member',
       minWidth: '180px',
+      sortable: true,
+      sortValue: (req) => req.staffName,
       render: (req) => (
         <div>
           <p className="m-0 font-semibold text-[var(--text)] wrap-anywhere">{req.staffName}</p>
@@ -125,10 +143,12 @@ export function LeaveView({
       key: 'dates',
       header: 'Type & Dates',
       minWidth: '190px',
+      sortable: true,
+      sortValue: (req) => req.startDate,
       render: (req) => (
         <div>
           <p className="m-0 text-[14px] font-medium text-[var(--text)]">{req.leaveType}</p>
-          <p className="m-0 font-mono text-[12px] text-[var(--accent)] tabular-nums">
+          <p className="m-0 font-mono text-[12px] text-[var(--accent-text)] tabular-nums">
             {req.startDate} &rarr; {req.endDate}
           </p>
         </div>
@@ -145,6 +165,8 @@ export function LeaveView({
       key: 'status',
       header: 'Status',
       align: 'right',
+      sortable: true,
+      sortValue: (req) => req.status,
       render: (req) => (
         <span
           className={`inline-flex items-center rounded-[var(--radius-sm)] px-2 py-0.5 text-[12px] font-medium ${STATUS_BADGE[req.status]}`}
@@ -203,13 +225,40 @@ export function LeaveView({
               setEditingReq(null);
               setFormOpen(true);
             }}
-            className="inline-flex h-10 items-center gap-2 rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-white hover:opacity-95"
+            className="inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-[var(--on-accent)] hover:opacity-95"
           >
-            <Plus className="h-4 w-4" aria-hidden="true" />
+            <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Request Leave</span>
           </button>
         }
       />
+
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <StatCard
+          label="Pending Approvals"
+          value={counts.pending}
+          icon={Clock}
+          tone="warning"
+          active={statusFilter === 'Pending'}
+          onClick={() => setStatusFilter((prev) => (prev === 'Pending' ? 'All' : 'Pending'))}
+        />
+        <StatCard
+          label="Approved Leaves"
+          value={counts.approved}
+          icon={CalendarCheck}
+          tone="success"
+          active={statusFilter === 'Approved'}
+          onClick={() => setStatusFilter((prev) => (prev === 'Approved' ? 'All' : 'Approved'))}
+        />
+        <StatCard
+          label="Total Requests"
+          value={counts.total}
+          icon={ClipboardList}
+          tone="accent"
+          active={statusFilter === 'All'}
+          onClick={() => setStatusFilter('All')}
+        />
+      </section>
 
       <Card>
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
@@ -219,7 +268,7 @@ export function LeaveView({
               aria-hidden="true"
             />
             <input
-              type="search"
+              type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search staff member, role, leave type, or reason..."
@@ -242,6 +291,22 @@ export function LeaveView({
             ))}
           </select>
         </div>
+
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--text-muted)]">
+          <span>
+            Showing {filteredRequests.length} of {requests.length} requests
+          </span>
+          {hasFilters ? (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="inline-flex items-center gap-1 font-medium text-[var(--accent-text)] hover:underline"
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Reset filters</span>
+            </button>
+          ) : null}
+        </div>
       </Card>
 
       <Table
@@ -250,6 +315,17 @@ export function LeaveView({
         getRowKey={(req) => req.id}
         emptyTitle="No leave requests found"
         emptyMessage="Adjust filters or log a new staff time-off request."
+        emptyAction={
+          hasFilters ? (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2 text-[13px] font-medium text-[var(--text)] hover:border-[var(--accent)]"
+            >
+              Reset Filters
+            </button>
+          ) : undefined
+        }
         mobileTitle={(req) => req.staffName}
         mobileBadge={(req) => (
           <span

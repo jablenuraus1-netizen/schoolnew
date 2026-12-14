@@ -580,6 +580,10 @@ export function applyThemeToDocument(theme: UiTheme): void {
   root.style.setProperty('--text', theme.textPrimary);
   root.style.setProperty('--text-muted', theme.textSubtle);
   root.style.setProperty('--accent', theme.primary);
+  root.style.setProperty('--on-accent', theme.onPrimary);
+  root.style.setProperty('--accent-text', theme.primaryText);
+  root.style.setProperty('--accent-soft', `rgba(${theme.primaryRgb}, 0.14)`);
+  root.style.setProperty('--secondary-text', theme.secondaryText);
   root.style.setProperty('--theme-accent', theme.primary);
   root.style.setProperty(
     '--shadow',

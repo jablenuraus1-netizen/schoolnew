@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   Activity,
   ArrowRight,
+  BarChart3,
   Building2,
   Bus,
   CalendarClock,
@@ -12,6 +13,7 @@ import {
   Palette,
   Phone,
   Plus,
+  RotateCcw,
   Settings2,
   TrendingUp,
   UserCheck,
@@ -22,18 +24,26 @@ import {
 import {
   Area,
   AreaChart,
+  Bar,
+  BarChart,
   CartesianGrid,
+  Cell,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from 'recharts';
+import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 import { PageLayout } from '../../layouts/PageLayout';
-import { DEPARTMENT_METRICS, LIVE_TIMETABLE } from '../../data/mockSchoolData';
 import { DEFAULT_SCHOOL_PROFILE, getPayrollExtra } from '../../lib/mediaStorage';
 import type {
+  AdmissionApplication,
   BusRoute,
+  Course,
+  Exam,
   FacultyMember,
+  GradeBand,
+  HomeworkTask,
   Invoice,
   NoticeAudience,
   NoticeItem,
@@ -42,7 +52,9 @@ import type {
   SchoolProfile,
   StaffMember,
   Student,
+  StudentStatus,
   SubstituteTeacher,
+  TimetableSession,
   ViewKey,
 } from '../../types/school';
 import { Card } from '../Card';
@@ -51,6 +63,12 @@ import { EmptyState } from '../EmptyState';
 import { EntityAvatar } from '../EntityAvatar';
 import { EntityFormModal } from '../EntityFormModal';
 import type { FieldConfig } from '../EntityFormModal';
+import {
+  ChartDrilldownBanner,
+  ChartEmptyState,
+  InteractiveChartTooltip,
+  InteractiveLegend,
+} from '../InteractiveChart';
 import { PageHeader } from '../PageHeader';
 import { AnimatedProgressBar } from '../ProgressBar';
 import { SchoolLogoMark } from '../SchoolLogoMark';
@@ -67,6 +85,12 @@ export interface OverviewViewProps {
   staff?: StaffMember[];
   substitutes?: SubstituteTeacher[];
   routes?: BusRoute[];
+  courses?: Course[];
+  admissions?: AdmissionApplication[];
+  timetable?: TimetableSession[];
+  exams?: Exam[];
+  homework?: HomeworkTask[];
+  syncLoading?: boolean;
   schoolProfile?: SchoolProfile;
   userName?: string | null;
   onAddNotice: (notice: NoticeItem) => void;
@@ -92,182 +116,22 @@ type NoticeFormValues = {
 };
 
 type MetricTabKey = 'attendance' | 'hours' | 'revenue' | 'admissions';
-type ChartRange = '7D' | '30D' | '90D' | '12M';
+type ChartVisualMode = 'area' | 'bar';
 type ClockMode = 'Weekdays' | 'Weekends';
 type RosterSortMode = 'attendance' | 'gpa' | 'participation' | 'senior';
 type DashboardFocus = 'all' | 'academics' | 'operations' | 'finance';
 
-interface TrendPoint {
-  date: string;
+interface TelemetryPoint {
+  label: string;
   current: number;
-  previous: number;
+  baseline: number;
+  detail: string;
+  targetView: ViewKey;
+  gradeFilter?: GradeBand;
+  departmentFilter?: string;
 }
 
-const CHART_SERIES: Record<MetricTabKey, Record<ChartRange, TrendPoint[]>> = {
-  attendance: {
-    '7D': [
-      { date: 'Mon', current: 91, previous: 87 },
-      { date: 'Tue', current: 93, previous: 88 },
-      { date: 'Wed', current: 95, previous: 90 },
-      { date: 'Thu', current: 94, previous: 89 },
-      { date: 'Fri', current: 92, previous: 88 },
-      { date: 'Sat', current: 89, previous: 84 },
-      { date: 'Sun', current: 94, previous: 89 },
-    ],
-    '30D': [
-      { date: 'Nov 5', current: 86, previous: 81 },
-      { date: 'Nov 10', current: 89, previous: 83 },
-      { date: 'Nov 15', current: 92, previous: 86 },
-      { date: 'Nov 20', current: 90, previous: 85 },
-      { date: 'Nov 25', current: 94, previous: 88 },
-      { date: 'Nov 30', current: 95, previous: 89 },
-      { date: 'Dec 4', current: 96, previous: 90 },
-    ],
-    '90D': [
-      { date: 'Sep 15', current: 84, previous: 79 },
-      { date: 'Oct 1', current: 88, previous: 82 },
-      { date: 'Oct 15', current: 90, previous: 85 },
-      { date: 'Nov 1', current: 92, previous: 87 },
-      { date: 'Nov 15', current: 94, previous: 88 },
-      { date: 'Dec 1', current: 95, previous: 90 },
-    ],
-    '12M': [
-      { date: 'Jan', current: 85, previous: 80 },
-      { date: 'Mar', current: 88, previous: 83 },
-      { date: 'May', current: 91, previous: 86 },
-      { date: 'Jul', current: 87, previous: 82 },
-      { date: 'Sep', current: 93, previous: 88 },
-      { date: 'Nov', current: 95, previous: 90 },
-    ],
-  },
-  hours: {
-    '7D': [
-      { date: 'Mon', current: 142, previous: 130 },
-      { date: 'Tue', current: 158, previous: 142 },
-      { date: 'Wed', current: 164, previous: 148 },
-      { date: 'Thu', current: 160, previous: 146 },
-      { date: 'Fri', current: 152, previous: 138 },
-      { date: 'Sat', current: 74, previous: 62 },
-      { date: 'Sun', current: 46, previous: 40 },
-    ],
-    '30D': [
-      { date: 'Nov 5', current: 610, previous: 560 },
-      { date: 'Nov 10', current: 642, previous: 585 },
-      { date: 'Nov 15', current: 668, previous: 604 },
-      { date: 'Nov 20', current: 655, previous: 598 },
-      { date: 'Nov 25', current: 690, previous: 620 },
-      { date: 'Nov 30', current: 715, previous: 645 },
-      { date: 'Dec 4', current: 734, previous: 660 },
-    ],
-    '90D': [
-      { date: 'Sep 15', current: 1840, previous: 1680 },
-      { date: 'Oct 1', current: 1920, previous: 1740 },
-      { date: 'Oct 15', current: 1980, previous: 1810 },
-      { date: 'Nov 1', current: 2050, previous: 1860 },
-      { date: 'Nov 15', current: 2120, previous: 1920 },
-      { date: 'Dec 1', current: 2210, previous: 1990 },
-    ],
-    '12M': [
-      { date: 'Jan', current: 7400, previous: 6800 },
-      { date: 'Mar', current: 7850, previous: 7100 },
-      { date: 'May', current: 8120, previous: 7420 },
-      { date: 'Jul', current: 6100, previous: 5650 },
-      { date: 'Sep', current: 8420, previous: 7690 },
-      { date: 'Nov', current: 8790, previous: 8020 },
-    ],
-  },
-  revenue: {
-    '7D': [
-      { date: 'Mon', current: 18, previous: 15 },
-      { date: 'Tue', current: 24, previous: 20 },
-      { date: 'Wed', current: 31, previous: 26 },
-      { date: 'Thu', current: 29, previous: 24 },
-      { date: 'Fri', current: 36, previous: 30 },
-      { date: 'Sat', current: 22, previous: 19 },
-      { date: 'Sun', current: 27, previous: 21 },
-    ],
-    '30D': [
-      { date: 'Nov 5', current: 92, previous: 82 },
-      { date: 'Nov 10', current: 108, previous: 94 },
-      { date: 'Nov 15', current: 121, previous: 106 },
-      { date: 'Nov 20', current: 134, previous: 118 },
-      { date: 'Nov 25', current: 146, previous: 129 },
-      { date: 'Nov 30', current: 158, previous: 138 },
-      { date: 'Dec 4', current: 172, previous: 149 },
-    ],
-    '90D': [
-      { date: 'Sep 15', current: 260, previous: 228 },
-      { date: 'Oct 1', current: 310, previous: 274 },
-      { date: 'Oct 15', current: 358, previous: 312 },
-      { date: 'Nov 1', current: 412, previous: 355 },
-      { date: 'Nov 15', current: 465, previous: 402 },
-      { date: 'Dec 1', current: 518, previous: 446 },
-    ],
-    '12M': [
-      { date: 'Jan', current: 1420, previous: 1280 },
-      { date: 'Mar', current: 1580, previous: 1410 },
-      { date: 'May', current: 1740, previous: 1540 },
-      { date: 'Jul', current: 1620, previous: 1450 },
-      { date: 'Sep', current: 1960, previous: 1710 },
-      { date: 'Nov', current: 2180, previous: 1890 },
-    ],
-  },
-  admissions: {
-    '7D': [
-      { date: 'Mon', current: 6, previous: 4 },
-      { date: 'Tue', current: 9, previous: 6 },
-      { date: 'Wed', current: 11, previous: 8 },
-      { date: 'Thu', current: 8, previous: 7 },
-      { date: 'Fri', current: 14, previous: 10 },
-      { date: 'Sat', current: 10, previous: 7 },
-      { date: 'Sun', current: 12, previous: 9 },
-    ],
-    '30D': [
-      { date: 'Nov 5', current: 28, previous: 22 },
-      { date: 'Nov 10', current: 35, previous: 28 },
-      { date: 'Nov 15', current: 44, previous: 34 },
-      { date: 'Nov 20', current: 52, previous: 40 },
-      { date: 'Nov 25', current: 64, previous: 48 },
-      { date: 'Nov 30', current: 76, previous: 58 },
-      { date: 'Dec 4', current: 88, previous: 66 },
-    ],
-    '90D': [
-      { date: 'Sep 15', current: 82, previous: 64 },
-      { date: 'Oct 1', current: 108, previous: 85 },
-      { date: 'Oct 15', current: 136, previous: 106 },
-      { date: 'Nov 1', current: 168, previous: 132 },
-      { date: 'Nov 15', current: 196, previous: 154 },
-      { date: 'Dec 1', current: 228, previous: 178 },
-    ],
-    '12M': [
-      { date: 'Jan', current: 140, previous: 112 },
-      { date: 'Mar', current: 186, previous: 148 },
-      { date: 'May', current: 230, previous: 182 },
-      { date: 'Jul', current: 265, previous: 204 },
-      { date: 'Sep', current: 312, previous: 245 },
-      { date: 'Nov', current: 364, previous: 288 },
-    ],
-  },
-};
-
-const CLOCK_WEEKDAYS: readonly number[] = [
-  14, 12, 10, 10, 12, 14, 18, 22, 28, 38, 52, 68,
-  82, 91, 95, 97, 94, 88, 84, 86, 89, 85, 76, 68,
-  62, 58, 54, 48, 42, 36, 30, 26, 22, 20, 18, 16,
-  15, 14, 12, 12, 11, 10, 10, 11, 12, 13, 14, 15,
-];
-
-const CLOCK_WEEKENDS: readonly number[] = [
-  16, 14, 12, 10, 10, 12, 14, 16, 20, 24, 30, 38,
-  46, 54, 62, 68, 72, 75, 78, 74, 70, 66, 64, 62,
-  58, 55, 52, 48, 44, 40, 36, 32, 30, 28, 26, 24,
-  22, 20, 18, 17, 16, 15, 14, 14, 15, 16, 16, 17,
-];
-
-const INITIAL_PULSE_BARS: readonly number[] = [
-  44, 52, 48, 58, 64, 60, 72, 68, 74, 70, 78, 84, 80, 88,
-  82, 76, 85, 90, 86, 92, 88, 84, 94, 96,
-];
+const GRADES: GradeBand[] = [6, 7, 8, 9, 10, 11, 12];
 
 const NOTICE_FIELDS: Array<FieldConfig<NoticeFormValues>> = [
   { key: 'title', label: 'Notice Title', type: 'text', placeholder: 'e.g. Library Study Extension' },
@@ -324,39 +188,33 @@ function formatSlotTime(slotIdx: number): string {
   return `${hrs}:${mins}`;
 }
 
-interface AreaTooltipEntry {
-  name?: string | number;
-  value?: number | string;
+function parseTimeRangeToMinutes(range: string): [number, number] | null {
+  const matches = range.match(/\d{1,2}:\d{2}/g);
+  if (!matches || matches.length === 0) return null;
+  const toMins = (token: string, isPmHint = false): number => {
+    const [hStr, mStr] = token.split(':');
+    let h = Number(hStr);
+    const m = Number(mStr);
+    if (isPmHint && h < 12) h += 12;
+    return h * 60 + m;
+  };
+  const upper = range.toUpperCase();
+  const start = toMins(matches[0], upper.includes('PM') && Number(matches[0].split(':')[0]) < 7);
+  const end = matches[1]
+    ? toMins(matches[1], upper.includes('PM') && Number(matches[1].split(':')[0]) < 12)
+    : start + 50;
+  return [start, Math.max(start + 30, end)];
 }
 
-function OverviewChartTooltip({
-  active,
-  payload,
-  label,
-  unit,
-}: {
-  active?: boolean;
-  payload?: AreaTooltipEntry[];
-  label?: string | number;
-  unit: string;
-}) {
-  if (!active || !payload || payload.length === 0) {
-    return null;
-  }
-  return (
-    <div className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-[12px] shadow-[var(--shadow)]">
-      <p className="m-0 mb-1 font-semibold text-[var(--text)]">{String(label ?? '')}</p>
-      {payload.map((entry, idx) => (
-        <div key={`${String(entry.name)}-${idx}`} className="flex items-center justify-between gap-4">
-          <span className="text-[var(--text-muted)]">{String(entry.name ?? '')}</span>
-          <span className="font-mono font-semibold text-[var(--text)] tabular-nums">
-            {entry.value}
-            {unit}
-          </span>
-        </div>
-      ))}
-    </div>
-  );
+function parseDepartureToMinutes(dep: string): number | null {
+  const m = dep.match(/(\d{1,2}):(\d{2})\s*(AM|PM)?/i);
+  if (!m) return null;
+  let hr = Number(m[1]);
+  const min = Number(m[2]);
+  const mer = m[3]?.toUpperCase();
+  if (mer === 'PM' && hr < 12) hr += 12;
+  if (mer === 'AM' && hr === 12) hr = 0;
+  return hr * 60 + min;
 }
 
 export function OverviewView({
@@ -367,6 +225,12 @@ export function OverviewView({
   staff = [],
   substitutes = [],
   routes = [],
+  courses = [],
+  admissions = [],
+  timetable = [],
+  exams = [],
+  homework = [],
+  syncLoading = false,
   schoolProfile = DEFAULT_SCHOOL_PROFILE,
   userName,
   onAddNotice,
@@ -381,36 +245,27 @@ export function OverviewView({
   onPrintDocument,
   onNavigate,
 }: OverviewViewProps) {
+  const prefersReducedMotion = usePrefersReducedMotion();
+
   const [dashboardFocus, setDashboardFocus] = useState<DashboardFocus>('all');
   const [metricTab, setMetricTab] = useState<MetricTabKey>('attendance');
-  const [chartRange, setChartRange] = useState<ChartRange>('30D');
+  const [chartVisual, setChartVisual] = useState<ChartVisualMode>('area');
+  const [hiddenSeries, setHiddenSeries] = useState<Set<string>>(() => new Set());
+  const [selectedPointLabel, setSelectedPointLabel] = useState<string | null>(null);
+
   const [clockMode, setClockMode] = useState<ClockMode>('Weekdays');
   const [hoveredSlot, setHoveredSlot] = useState<number | null>(null);
-  const [pulseBars, setPulseBars] = useState<number[]>([...INITIAL_PULSE_BARS]);
+  const [pinnedSlot, setPinnedSlot] = useState<number | null>(null);
+
   const [rosterSort, setRosterSort] = useState<RosterSortMode>('attendance');
+  const [gradeFilter, setGradeFilter] = useState<GradeBand | 'All'>('All');
+  const [divisionFilter, setDivisionFilter] = useState<string | null>(null);
+  const [standingFilter, setStandingFilter] = useState<StudentStatus | null>(null);
+
   const [audienceFilter, setAudienceFilter] = useState<NoticeAudience>('All');
   const [formOpen, setFormOpen] = useState<boolean>(false);
   const [editingNotice, setEditingNotice] = useState<NoticeItem | null>(null);
   const [deletingNotice, setDeletingNotice] = useState<NoticeItem | null>(null);
-
-  useEffect(() => {
-    const prefersReducedMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) return;
-
-    const interval = window.setInterval(() => {
-      setPulseBars((prev) => {
-        const tail = prev.slice(1);
-        const last = prev[prev.length - 1] ?? 86;
-        const delta = Math.round((Math.random() - 0.45) * 14);
-        const nextVal = Math.min(Math.max(last + delta, 52), 98);
-        return [...tail, nextVal];
-      });
-    }, 3200);
-
-    return () => window.clearInterval(interval);
-  }, []);
 
   const stats = useMemo(() => {
     const totalStudents = students.length;
@@ -422,11 +277,17 @@ export function OverviewView({
         : 0;
     const weeklyHours = faculty.reduce((sum, f) => sum + f.weeklyPeriods, 0);
     const totalTuition = invoices.reduce((sum, inv) => sum + inv.amount, 0);
+    const paidAmount = invoices
+      .filter((i) => i.status === 'Paid')
+      .reduce((sum, inv) => sum + inv.amount, 0);
     const paidInvoices = invoices.filter((i) => i.status === 'Paid').length;
     const activeCount = students.filter((s) => s.status === 'Active').length;
     const probationCount = students.filter((s) => s.status === 'Probation').length;
     const graduatedCount = students.filter((s) => s.status === 'Graduated').length;
     const availableSubsCount = substitutes.filter((s) => s.status === 'Available').length;
+    const enrolledAdmissions = admissions.filter((a) => a.status === 'Enrolled').length;
+    const activeExams = exams.filter((e) => e.status === 'Scheduled').length;
+    const openHomework = homework.filter((h) => h.status === 'Open').length;
     const netPayrollTotal = staff.reduce((sum, member) => {
       const extra = getPayrollExtra(member.id, member.monthlySalary);
       return sum + member.monthlySalary + extra.allowance - extra.deduction;
@@ -439,61 +300,298 @@ export function OverviewView({
       avgAttendance,
       weeklyHours,
       totalTuition,
+      paidAmount,
       paidInvoices,
       activeCount,
       probationCount,
       graduatedCount,
       availableSubsCount,
+      enrolledAdmissions,
+      activeExams,
+      openHomework,
       netPayrollTotal,
     };
-  }, [students, faculty, invoices, substitutes, staff]);
+  }, [students, faculty, invoices, substitutes, staff, admissions, exams, homework]);
 
-  const chartSeries = CHART_SERIES[metricTab][chartRange];
+  // Live Department Metrics derived from Courses + Faculty
+  const departmentMetrics = useMemo(() => {
+    const deptMap = new Map<
+      string,
+      {
+        department: string;
+        facultyCount: number;
+        weeklyPeriods: number;
+        enrolledSeats: number;
+        courseCount: number;
+      }
+    >();
+
+    for (const f of faculty) {
+      const cur = deptMap.get(f.department) ?? {
+        department: f.department,
+        facultyCount: 0,
+        weeklyPeriods: 0,
+        enrolledSeats: 0,
+        courseCount: 0,
+      };
+      cur.facultyCount += 1;
+      cur.weeklyPeriods += f.weeklyPeriods;
+      deptMap.set(f.department, cur);
+    }
+
+    for (const c of courses) {
+      const cur = deptMap.get(c.department) ?? {
+        department: c.department,
+        facultyCount: 0,
+        weeklyPeriods: 0,
+        enrolledSeats: 0,
+        courseCount: 0,
+      };
+      cur.enrolledSeats += c.enrolledCount;
+      cur.courseCount += 1;
+      deptMap.set(c.department, cur);
+    }
+
+    return Array.from(deptMap.values()).sort(
+      (a, b) => b.enrolledSeats - a.enrolledSeats || b.weeklyPeriods - a.weeklyPeriods
+    );
+  }, [faculty, courses]);
+
+  // Live Telemetry Series computed from current state collections
+  const telemetryData = useMemo<TelemetryPoint[]>(() => {
+    if (metricTab === 'attendance') {
+      return GRADES.map((grade) => {
+        const cohort = students.filter((s) => s.grade === grade);
+        const present = cohort.filter((s) => s.presentToday).length;
+        const presentPct = cohort.length > 0 ? Math.round((present / cohort.length) * 100) : 0;
+        const termAvg =
+          cohort.length > 0
+            ? Math.round(cohort.reduce((sum, s) => sum + s.attendanceRate, 0) / cohort.length)
+            : 0;
+        return {
+          label: `Gr ${grade}`,
+          current: presentPct,
+          baseline: termAvg,
+          detail: `${present}/${cohort.length} present · ${termAvg}% term avg`,
+          targetView: 'attendance',
+          gradeFilter: grade,
+        };
+      });
+    }
+
+    if (metricTab === 'hours') {
+      return departmentMetrics.map((d) => ({
+        label: d.department,
+        current: d.weeklyPeriods,
+        baseline: Math.round(d.facultyCount * 18),
+        detail: `${d.facultyCount} educators · ${d.courseCount} courses (${d.enrolledSeats} enrolled)`,
+        targetView: 'faculty',
+        departmentFilter: d.department,
+      }));
+    }
+
+    if (metricTab === 'revenue') {
+      const buckets: Array<{ status: 'Paid' | 'Pending' | 'Overdue'; targetPct: number }> = [
+        { status: 'Paid', targetPct: 100 },
+        { status: 'Pending', targetPct: 60 },
+        { status: 'Overdue', targetPct: 25 },
+      ];
+      return buckets.map(({ status, targetPct }) => {
+        const rows = invoices.filter((i) => i.status === status);
+        const totalAmt = rows.reduce((sum, i) => sum + i.amount, 0);
+        const avgTarget = Math.round((stats.totalTuition / 3) * (targetPct / 100));
+        return {
+          label: status,
+          current: Math.round(totalAmt / 100) / 10,
+          baseline: Math.round(avgTarget / 100) / 10,
+          detail: `${rows.length} invoice${rows.length === 1 ? '' : 's'} · $${totalAmt.toLocaleString()}`,
+          targetView: 'finance',
+        };
+      });
+    }
+
+    const stages: Array<AdmissionApplication['status']> = [
+      'Applied',
+      'Waitlisted',
+      'Enrolled',
+      'Rejected',
+    ];
+    return stages.map((stage) => {
+      const apps = admissions.filter((a) => a.status === stage);
+      const gradesList = Array.from(new Set(apps.map((a) => `G${a.gradeApplied}`))).join(', ');
+      return {
+        label: stage,
+        current: apps.length,
+        baseline: Math.max(1, Math.round(admissions.length / 4)),
+        detail: apps.length > 0 ? `Target grades: ${gradesList}` : 'No records in stage',
+        targetView: 'admissions',
+      };
+    });
+  }, [metricTab, students, departmentMetrics, invoices, admissions, stats.totalTuition]);
+
   const chartUnit =
     metricTab === 'attendance' ? '%' : metricTab === 'hours' ? 'h' : metricTab === 'revenue' ? 'K' : '';
 
   const chartTitleMap: Record<MetricTabKey, string> = {
-    attendance: 'Daily Attendance Trend',
-    hours: 'Instructional Hours',
-    revenue: 'Fee Ledger Trajectory',
-    admissions: 'Admissions Pace',
+    attendance: 'Live Presence by Grade',
+    hours: 'Teaching Load by Department',
+    revenue: 'Fee Ledger Breakdown ($K)',
+    admissions: 'Admissions Funnel Stages',
   };
 
+  const chartSeriesLabels = useMemo(() => {
+    if (metricTab === 'attendance') {
+      return { current: 'Live Presence %', baseline: 'Term Attendance Avg %' };
+    }
+    if (metricTab === 'hours') {
+      return { current: 'Scheduled Weekly Hours', baseline: 'Target Load (18h/faculty)' };
+    }
+    if (metricTab === 'revenue') {
+      return { current: 'Ledger Total ($K)', baseline: 'Allocation Benchmark ($K)' };
+    }
+    return { current: 'Applicants', baseline: 'Stage Benchmark' };
+  }, [metricTab]);
+
   const subKpis: Array<{ key: MetricTabKey; label: string; value: string; delta: string }> = [
-    { key: 'attendance', label: 'Attendance', value: `${stats.avgAttendance.toFixed(1)}%`, delta: '+3.1%' },
-    { key: 'hours', label: 'Teaching hrs', value: `${stats.weeklyHours}h`, delta: '+4.8%' },
-    { key: 'revenue', label: 'Fee ledger', value: `$${(stats.totalTuition / 1000).toFixed(1)}K`, delta: '+8.2%' },
-    { key: 'admissions', label: 'Enrolled', value: `${stats.totalStudents}`, delta: '+6.4%' },
+    {
+      key: 'attendance',
+      label: 'Attendance',
+      value: `${stats.avgAttendance.toFixed(1)}%`,
+      delta: `${stats.presentToday}/${stats.totalStudents} live`,
+    },
+    {
+      key: 'hours',
+      label: 'Teaching hrs',
+      value: `${stats.weeklyHours}h`,
+      delta: `${faculty.length} faculty`,
+    },
+    {
+      key: 'revenue',
+      label: 'Fee ledger',
+      value: `$${(stats.totalTuition / 1000).toFixed(1)}K`,
+      delta: `${stats.paidInvoices}/${invoices.length} paid`,
+    },
+    {
+      key: 'admissions',
+      label: 'Admissions',
+      value: `${admissions.length}`,
+      delta: `${stats.enrolledAdmissions} enrolled`,
+    },
   ];
 
-  const clockBars = clockMode === 'Weekdays' ? CLOCK_WEEKDAYS : CLOCK_WEEKENDS;
-  const peakSlotIndex = useMemo(() => {
-    let bestIdx = 0;
-    let bestVal = -1;
-    clockBars.forEach((v, idx) => {
-      if (v > bestVal) {
-        bestVal = v;
-        bestIdx = idx;
-      }
-    });
-    return bestIdx;
-  }, [clockBars]);
+  // Live Campus Activity Clock derived from Timetable + Bus Routes + Student Check-ins
+  const clockData = useMemo(() => {
+    const slots = Array.from({ length: 48 }, (_, idx) => {
+      const slotStart = idx * 30;
+      const slotEnd = slotStart + 30;
+      const matchingSessions = timetable.filter((session) => {
+        const isWeekend =
+          session.day.toLowerCase().includes('sat') || session.day.toLowerCase().includes('sun');
+        if (clockMode === 'Weekends' && !isWeekend) return false;
+        if (clockMode === 'Weekdays' && isWeekend) return false;
+        const parsed = parseTimeRangeToMinutes(session.time);
+        if (!parsed) return false;
+        return parsed[0] < slotEnd && parsed[1] > slotStart;
+      });
 
-  const activeClockSlot = hoveredSlot !== null ? hoveredSlot : peakSlotIndex;
-  const activeClockPct = clockBars[activeClockSlot] ?? 88;
+      const matchingRoutes = routes.filter((route) => {
+        if (clockMode === 'Weekends') return false;
+        const depMins = parseDepartureToMinutes(route.departureTime);
+        if (depMins === null) return false;
+        return depMins >= slotStart - 15 && depMins < slotEnd + 15;
+      });
+
+      const isSchoolDay = clockMode === 'Weekdays' && idx >= 15 && idx < 33;
+      const isAfterSchool = idx >= 33 && idx < 39;
+      const baseActivity = isSchoolDay
+        ? Math.max(25, Math.round(stats.presencePct * 0.55))
+        : isAfterSchool
+          ? 24
+          : 8;
+      const density = Math.min(
+        98,
+        baseActivity + matchingSessions.length * 16 + matchingRoutes.length * 14
+      );
+
+      return {
+        idx,
+        density,
+        sessions: matchingSessions,
+        routes: matchingRoutes,
+      };
+    });
+    return slots;
+  }, [timetable, routes, clockMode, stats.presencePct]);
+
+  const peakSlotIndex = useMemo(() => {
+    let bestIdx = 16;
+    let bestVal = -1;
+    for (const s of clockData) {
+      if (s.density > bestVal) {
+        bestVal = s.density;
+        bestIdx = s.idx;
+      }
+    }
+    return bestIdx;
+  }, [clockData]);
+
+  const activeClockSlot = hoveredSlot !== null ? hoveredSlot : pinnedSlot !== null ? pinnedSlot : peakSlotIndex;
+  const activeSlotInfo = clockData[activeClockSlot];
   const activeClockHeadcount = Math.max(
     1,
-    Math.round((activeClockPct / 100) * Math.max(stats.totalStudents, 12))
+    Math.round(((activeSlotInfo?.density ?? 50) / 100) * Math.max(stats.totalStudents, 12))
   );
 
-  const sortedRoster = useMemo(() => {
-    const copy = [...students];
+  // Live Cohort Engagement & Presence Bars (replaces fake Math.random pulseBars)
+  const cohortPulseData = useMemo(() => {
+    return GRADES.map((grade) => {
+      const group = students.filter((s) => s.grade === grade);
+      const presentPct =
+        group.length > 0
+          ? Math.round((group.filter((s) => s.presentToday).length / group.length) * 100)
+          : 0;
+      const participationPct =
+        group.length > 0
+          ? Math.round(group.reduce((sum, s) => sum + s.participationScore, 0) / group.length)
+          : 0;
+      return {
+        grade,
+        label: `Gr ${grade}`,
+        presence: presentPct,
+        engagement: participationPct,
+        count: group.length,
+      };
+    });
+  }, [students]);
+
+  // Top Student Mastery filtered & sorted dynamically
+  const filteredAndSortedRoster = useMemo(() => {
+    const filtered = students.filter((s) => {
+      const matchesGrade = gradeFilter === 'All' || s.grade === gradeFilter;
+      const matchesStanding = !standingFilter || s.status === standingFilter;
+      const matchesDivision =
+        !divisionFilter ||
+        s.subjects.some((subj) => subj.department.toLowerCase() === divisionFilter.toLowerCase());
+      return matchesGrade && matchesStanding && matchesDivision;
+    });
+
+    const copy = [...filtered];
     if (rosterSort === 'attendance') copy.sort((a, b) => b.attendanceRate - a.attendanceRate);
     else if (rosterSort === 'gpa') copy.sort((a, b) => b.gpa - a.gpa);
     else if (rosterSort === 'participation') copy.sort((a, b) => b.participationScore - a.participationScore);
     else copy.sort((a, b) => b.grade - a.grade);
-    return copy.slice(0, 6);
-  }, [students, rosterSort]);
+
+    return copy.slice(0, 8);
+  }, [students, gradeFilter, standingFilter, divisionFilter, rosterSort]);
+
+  const hasRosterFilters =
+    gradeFilter !== 'All' || standingFilter !== null || divisionFilter !== null;
+
+  const resetRosterFilters = (): void => {
+    setGradeFilter('All');
+    setStandingFilter(null);
+    setDivisionFilter(null);
+  };
 
   const filteredNotices = useMemo(() => {
     if (audienceFilter === 'All') return notices;
@@ -519,17 +617,44 @@ export function OverviewView({
     day: 'numeric',
   }).format(new Date());
 
-  const maxDeptSeats = Math.max(...DEPARTMENT_METRICS.map((d) => d.enrolledSeats), 1);
+  const maxDeptSeats = Math.max(...departmentMetrics.map((d) => d.enrolledSeats), 1);
   const showOperationsBlock = dashboardFocus === 'all' || dashboardFocus === 'operations';
   const showAcademicsBlock = dashboardFocus === 'all' || dashboardFocus === 'academics';
   const showTelemetryBlock =
     dashboardFocus === 'all' || dashboardFocus === 'academics' || dashboardFocus === 'finance';
+
+  const selectedPoint = useMemo(
+    () => telemetryData.find((pt) => pt.label === selectedPointLabel) ?? null,
+    [telemetryData, selectedPointLabel]
+  );
+
+  const toggleSeries = (key: string): void => {
+    setHiddenSeries((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else if (next.size < 1) next.add(key);
+      return next;
+    });
+  };
+
+  const handlePointInspect = (pt: TelemetryPoint | undefined): void => {
+    if (!pt) return;
+    setSelectedPointLabel((prev) => (prev === pt.label ? null : pt.label));
+    if (pt.gradeFilter) {
+      setGradeFilter((prev) => (prev === pt.gradeFilter ? 'All' : pt.gradeFilter!));
+    }
+    if (pt.departmentFilter) {
+      setDivisionFilter((prev) => (prev === pt.departmentFilter ? null : pt.departmentFilter!));
+    }
+  };
 
   const rosterColumns: Array<TableColumn<Student>> = [
     {
       key: 'student',
       header: 'Student',
       minWidth: '210px',
+      sortable: true,
+      sortValue: (s) => s.name,
       render: (student) => (
         <div className="flex items-center gap-3">
           <EntityAvatar entityId={student.id} name={student.name} size="sm" />
@@ -545,12 +670,16 @@ export function OverviewView({
     {
       key: 'homeroom',
       header: 'Homeroom',
+      sortable: true,
+      sortValue: (s) => s.homeroom,
       render: (student) => <span className="text-[var(--text-muted)]">{student.homeroom}</span>,
     },
     {
       key: 'attendance',
       header: 'Attendance',
       minWidth: '150px',
+      sortable: true,
+      sortValue: (s) => s.attendanceRate,
       render: (student) => (
         <div className="flex items-center gap-2">
           <div className="w-24">
@@ -570,6 +699,8 @@ export function OverviewView({
       key: 'gpa',
       header: 'GPA',
       align: 'right',
+      sortable: true,
+      sortValue: (s) => s.gpa,
       render: (student) => (
         <span className="font-mono font-semibold text-[var(--text)] tabular-nums">
           {student.gpa.toFixed(2)}
@@ -580,8 +711,10 @@ export function OverviewView({
       key: 'status',
       header: 'Standing',
       align: 'right',
+      sortable: true,
+      sortValue: (s) => s.status,
       render: (student) => (
-        <span className="inline-flex items-center rounded-[var(--radius-sm)] bg-[var(--surface-2)] px-2 py-1 text-[12px] font-semibold text-[var(--accent)]">
+        <span className="inline-flex items-center rounded-[var(--radius-sm)] bg-[var(--surface-2)] px-2 py-1 text-[12px] font-semibold text-[var(--accent-text)]">
           {student.status}
         </span>
       ),
@@ -618,11 +751,16 @@ export function OverviewView({
     },
   ];
 
+  const avgEngagement =
+    cohortPulseData.length > 0
+      ? Math.round(cohortPulseData.reduce((s, d) => s + d.engagement, 0) / cohortPulseData.length)
+      : 0;
+
   return (
     <PageLayout>
       <PageHeader
         title={`${getTimeGreeting()}, ${displayOwner}`}
-        subtitle={`${todayFormatted} · ${schoolProfile.name} · ${stats.totalStudents} learners · ${LIVE_TIMETABLE.length} active blocks`}
+        subtitle={`${todayFormatted} · ${schoolProfile.name} · ${stats.totalStudents} learners · ${timetable.length} scheduled blocks · ${stats.activeExams} upcoming exams`}
         actions={
           <>
             <select
@@ -640,9 +778,9 @@ export function OverviewView({
             <button
               type="button"
               onClick={() => onNavigate('documents')}
-              className="inline-flex h-10 items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] px-3 text-[12px] font-medium text-[var(--text)] hover:bg-[var(--surface-2)]"
+              className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] px-3 text-[12px] font-medium text-[var(--text)] hover:bg-[var(--surface-2)]"
             >
-              <IdCard className="h-4 w-4" aria-hidden="true" />
+              <IdCard className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Print Center</span>
             </button>
 
@@ -651,7 +789,7 @@ export function OverviewView({
                 type="button"
                 onClick={onOpenSchoolSettings}
                 aria-label="Edit School Identity"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] hover:bg-[var(--surface-2)]"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] hover:bg-[var(--surface-2)]"
               >
                 <Building2 className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -661,7 +799,7 @@ export function OverviewView({
               type="button"
               onClick={() => (onOpenThemes ? onOpenThemes() : onNavigate('reports'))}
               aria-label="Switch UI Theme"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] text-[var(--accent)] hover:bg-[var(--surface-2)]"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] text-[var(--accent-text)] hover:bg-[var(--surface-2)]"
             >
               <Palette className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -669,9 +807,9 @@ export function OverviewView({
             <button
               type="button"
               onClick={() => (onOpenAddStudent ? onOpenAddStudent() : onNavigate('students'))}
-              className="inline-flex h-10 items-center gap-2 rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-white hover:opacity-95"
+              className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-[var(--on-accent)] hover:opacity-95"
             >
-              <UserPlus className="h-4 w-4" aria-hidden="true" />
+              <UserPlus className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Enroll</span>
             </button>
           </>
@@ -688,7 +826,7 @@ export function OverviewView({
                 <h2 className="m-0 text-[18px] font-semibold text-[var(--text)] wrap-anywhere">
                   {schoolProfile.name}
                 </h2>
-                <span className="rounded-[var(--radius-sm)] bg-[var(--surface-2)] px-2 py-0.5 font-mono text-[12px] font-medium text-[var(--accent)]">
+                <span className="rounded-[var(--radius-sm)] bg-[var(--surface-2)] px-2 py-0.5 font-mono text-[12px] font-medium text-[var(--accent-text)]">
                   {schoolProfile.academicYear}
                 </span>
                 <span className="rounded-[var(--radius-sm)] bg-[var(--surface-2)] px-2 py-0.5 font-mono text-[12px] text-[var(--text-muted)]">
@@ -715,23 +853,23 @@ export function OverviewView({
             <button
               type="button"
               onClick={() => onNavigate('transport')}
-              className="inline-flex items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-[12px] font-medium text-[var(--text)] hover:border-[var(--accent)]"
+              className="inline-flex min-h-[40px] items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-[12px] font-medium text-[var(--text)] hover:border-[var(--accent)]"
             >
-              <Bus className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
+              <Bus className="h-4 w-4 text-[var(--accent-text)]" aria-hidden="true" />
               <span>Routes ({routes.length})</span>
             </button>
             <button
               type="button"
               onClick={() => onNavigate('hr')}
-              className="inline-flex items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-[12px] font-medium text-[var(--text)] hover:border-[var(--accent)]"
+              className="inline-flex min-h-[40px] items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-[12px] font-medium text-[var(--text)] hover:border-[var(--accent)]"
             >
               <Wallet className="h-4 w-4 text-[var(--success)]" aria-hidden="true" />
-              <span>Payroll (${stats.netPayrollTotal.toLocaleString()})</span>
+              <span className="tabular-nums">Payroll (${stats.netPayrollTotal.toLocaleString()})</span>
             </button>
             <button
               type="button"
               onClick={() => onNavigate('substitutes')}
-              className="inline-flex items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-[12px] font-medium text-[var(--text)] hover:border-[var(--accent)]"
+              className="inline-flex min-h-[40px] items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-[12px] font-medium text-[var(--text)] hover:border-[var(--accent)]"
             >
               <UserCog className="h-4 w-4 text-[var(--warning)]" aria-hidden="true" />
               <span>Substitutes ({stats.availableSubsCount})</span>
@@ -740,20 +878,20 @@ export function OverviewView({
               <button
                 type="button"
                 onClick={onOpenDriveBackup}
-                className="inline-flex items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-[12px] font-medium text-[var(--text)] hover:border-[var(--accent)]"
+                className="inline-flex min-h-[40px] items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-[12px] font-medium text-[var(--text)] hover:border-[var(--accent)]"
               >
                 <Cloud
-                  className={`h-4 w-4 ${driveConnected ? 'text-[var(--success)]' : 'text-[var(--accent)]'}`}
+                  className={`h-4 w-4 ${driveConnected ? 'text-[var(--success)]' : 'text-[var(--accent-text)]'}`}
                   aria-hidden="true"
                 />
-                <span>{driveConnected ? 'Drive Connected' : 'Drive Backup'}</span>
+                <span>{driveConnected ? 'Save to Drive (Connected)' : 'Save to Drive'}</span>
               </button>
             ) : null}
             {onOpenSchoolSettings ? (
               <button
                 type="button"
                 onClick={onOpenSchoolSettings}
-                className="inline-flex items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--accent)] bg-[var(--surface-2)] px-3 py-2 text-[12px] font-semibold text-[var(--accent)] hover:opacity-90"
+                className="inline-flex min-h-[40px] items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--accent)] bg-[var(--surface-2)] px-3 py-2 text-[12px] font-semibold text-[var(--accent-text)] hover:opacity-90"
               >
                 <Settings2 className="h-4 w-4" aria-hidden="true" />
                 <span>School Profile</span>
@@ -769,7 +907,7 @@ export function OverviewView({
           label="Attending Today"
           value={`${stats.presentToday}/${stats.totalStudents}`}
           delta={`${stats.presencePct}% live`}
-          deltaPositive
+          deltaPositive={stats.presencePct >= 75}
           caption="Checked in now"
           icon={UserCheck}
           tone="success"
@@ -778,19 +916,19 @@ export function OverviewView({
         <StatCard
           label="Enrolled Learners"
           value={stats.totalStudents}
-          delta="+6.4%"
+          delta={`${courses.length} courses`}
           deltaPositive
-          caption={`${stats.activeCount} active standing`}
+          caption={`${stats.activeCount} active · ${stats.probationCount} probation`}
           icon={GraduationCap}
           tone="accent"
           onClick={() => onNavigate('students')}
         />
         <StatCard
-          label="Term Fee Ledger"
-          value={`$${(stats.totalTuition / 1000).toFixed(1)}K`}
-          delta="+8.2%"
-          deltaPositive
-          caption={`${stats.paidInvoices}/${invoices.length} settled`}
+          label="Fee Collection"
+          value={`$${(stats.paidAmount / 1000).toFixed(1)}K`}
+          delta={`${stats.paidInvoices}/${invoices.length} paid`}
+          deltaPositive={stats.paidInvoices >= Math.ceil(invoices.length / 2)}
+          caption={`Of $${(stats.totalTuition / 1000).toFixed(1)}K total ledger`}
           icon={Wallet}
           tone="success"
           onClick={() => onNavigate('finance')}
@@ -800,32 +938,58 @@ export function OverviewView({
           value={`${stats.weeklyHours}h`}
           delta={`${faculty.length} faculty`}
           deltaPositive
-          caption={`${(stats.weeklyHours / 5).toFixed(1)} periods/day`}
+          caption={`${stats.openHomework} open assignments`}
           icon={Activity}
           tone="accent"
           onClick={() => onNavigate('faculty')}
         />
       </section>
 
-      {/* Telemetry Chart & Polar Clock */}
+      {/* Live Telemetry Chart & Polar Clock */}
       {showTelemetryBlock ? (
-        <section aria-label="Campus Telemetry and Schedule Clock" className="grid grid-cols-1 gap-4 xl:grid-cols-12">
+        <section
+          aria-label="Campus Telemetry and Schedule Clock"
+          className="grid grid-cols-1 gap-4 xl:grid-cols-12"
+        >
           <div className="xl:col-span-8">
             <Card
               title={chartTitleMap[metricTab]}
-              subtitle={`Current term compared against prior baseline (${chartRange})`}
+              subtitle="Live metrics computed from campus records · Click points or legend items to inspect"
               action={
-                <select
-                  value={chartRange}
-                  onChange={(e) => setChartRange(e.target.value as ChartRange)}
-                  aria-label="Chart range"
-                  className="theme-input h-9 rounded-[var(--radius-sm)] px-3 font-mono text-[12px]"
-                >
-                  <option value="7D">Last 7D</option>
-                  <option value="30D">Last 30D</option>
-                  <option value="90D">Last 90D</option>
-                  <option value="12M">Last 12M</option>
-                </select>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <div
+                    role="group"
+                    aria-label="Chart visual type"
+                    className="inline-flex rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] p-0.5"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setChartVisual('area')}
+                      aria-pressed={chartVisual === 'area'}
+                      className={`inline-flex h-8 items-center gap-1 rounded-[calc(var(--radius-sm)-2px)] px-2.5 text-[12px] font-medium transition-colors ${
+                        chartVisual === 'area'
+                          ? 'bg-[var(--accent)] text-[var(--on-accent)]'
+                          : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+                      }`}
+                    >
+                      <TrendingUp className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Area</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setChartVisual('bar')}
+                      aria-pressed={chartVisual === 'bar'}
+                      className={`inline-flex h-8 items-center gap-1 rounded-[calc(var(--radius-sm)-2px)] px-2.5 text-[12px] font-medium transition-colors ${
+                        chartVisual === 'bar'
+                          ? 'bg-[var(--accent)] text-[var(--on-accent)]'
+                          : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+                      }`}
+                    >
+                      <BarChart3 className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Bars</span>
+                    </button>
+                  </div>
+                </div>
               }
             >
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -835,22 +999,33 @@ export function OverviewView({
                     <button
                       key={tab.key}
                       type="button"
-                      onClick={() => setMetricTab(tab.key)}
+                      onClick={() => {
+                        setMetricTab(tab.key);
+                        setSelectedPointLabel(null);
+                      }}
                       aria-pressed={active}
-                      className={`rounded-[var(--radius-sm)] border p-3 text-left transition-colors ${
+                      className={`min-h-[44px] rounded-[var(--radius-sm)] border p-3 text-left transition-colors ${
                         active
-                          ? 'border-[var(--accent)] bg-[var(--accent)] text-white'
+                          ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]'
                           : 'border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)] hover:border-[var(--accent)]'
                       }`}
                     >
-                      <p className={`m-0 text-[12px] font-medium ${active ? 'text-white/90' : 'text-[var(--text-muted)]'}`}>
+                      <p
+                        className={`m-0 text-[12px] font-medium ${
+                          active ? 'opacity-90' : 'text-[var(--text-muted)]'
+                        }`}
+                      >
                         {tab.label}
                       </p>
                       <p className="m-0 mt-1 font-display text-[18px] font-bold tabular-nums">
                         {tab.value}
                       </p>
-                      <p className={`m-0 mt-1 inline-flex items-center gap-1 font-mono text-[12px] ${active ? 'text-white/90' : 'text-[var(--success)]'}`}>
-                        <TrendingUp className="h-3 w-3" aria-hidden="true" />
+                      <p
+                        className={`m-0 mt-1 inline-flex items-center gap-1 font-mono text-[12px] tabular-nums ${
+                          active ? 'opacity-90' : 'text-[var(--success)]'
+                        }`}
+                      >
+                        <TrendingUp className="h-3 w-3 shrink-0" aria-hidden="true" />
                         <span>{tab.delta}</span>
                       </p>
                     </button>
@@ -858,62 +1033,218 @@ export function OverviewView({
                 })}
               </div>
 
-              <div className="h-[220px] w-full pt-2">
-                <ResponsiveContainer width="100%" height={220}>
-                  <AreaChart data={chartSeries} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
-                    <defs>
-                      <linearGradient id="overviewGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="var(--accent)" stopOpacity={0.3} />
-                        <stop offset="95%" stopColor="var(--accent)" stopOpacity={0.02} />
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false} />
-                    <XAxis
-                      dataKey="date"
-                      stroke="var(--text-muted)"
-                      tick={{ fill: 'var(--text-muted)', fontSize: 12 }}
-                      tickLine={false}
-                      axisLine={false}
-                    />
-                    <YAxis
-                      stroke="var(--text-muted)"
-                      tick={{ fill: 'var(--text-muted)', fontSize: 12 }}
-                      tickLine={false}
-                      axisLine={false}
-                    />
-                    <Tooltip content={<OverviewChartTooltip unit={chartUnit} />} />
-                    <Area
-                      type="monotone"
-                      dataKey="previous"
-                      name="Prior Period"
-                      stroke="var(--text-muted)"
-                      strokeWidth={1.5}
-                      strokeDasharray="4 4"
-                      fill="none"
-                    />
-                    <Area
-                      type="monotone"
-                      dataKey="current"
-                      name={chartTitleMap[metricTab]}
-                      stroke="var(--accent)"
-                      strokeWidth={2.2}
-                      fillOpacity={1}
-                      fill="url(#overviewGrad)"
-                    />
-                  </AreaChart>
-                </ResponsiveContainer>
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                <InteractiveLegend
+                  items={[
+                    { key: 'current', label: chartSeriesLabels.current, color: 'var(--accent)' },
+                    {
+                      key: 'baseline',
+                      label: chartSeriesLabels.baseline,
+                      color: 'var(--success)',
+                    },
+                  ]}
+                  hiddenKeys={hiddenSeries}
+                  onToggle={toggleSeries}
+                />
+                {syncLoading ? (
+                  <span className="font-mono text-[11px] text-[var(--text-muted)]">
+                    Syncing cloud records...
+                  </span>
+                ) : null}
               </div>
+
+              {telemetryData.length === 0 ? (
+                <ChartEmptyState
+                  title="No records available for telemetry"
+                  message="Add campus records in this module to populate the live chart."
+                />
+              ) : (
+                <div className="h-[235px] w-full pt-2">
+                  <ResponsiveContainer width="100%" height={235}>
+                    {chartVisual === 'area' ? (
+                      <AreaChart
+                        data={telemetryData}
+                        margin={{ top: 8, right: 10, left: -14, bottom: 0 }}
+                        onClick={(state) => {
+                          const label = state?.activeLabel;
+                          if (label) {
+                            const match = telemetryData.find((d) => d.label === String(label));
+                            handlePointInspect(match);
+                          }
+                        }}
+                      >
+                        <defs>
+                          <linearGradient id="overviewGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="5%" stopColor="var(--accent)" stopOpacity={0.35} />
+                            <stop offset="95%" stopColor="var(--accent)" stopOpacity={0.02} />
+                          </linearGradient>
+                        </defs>
+                        <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false} />
+                        <XAxis
+                          dataKey="label"
+                          stroke="var(--text-muted)"
+                          tick={{ fill: 'var(--text-muted)', fontSize: 12 }}
+                          tickLine={false}
+                          axisLine={false}
+                        />
+                        <YAxis
+                          stroke="var(--text-muted)"
+                          tick={{ fill: 'var(--text-muted)', fontSize: 12 }}
+                          tickLine={false}
+                          axisLine={false}
+                          tickFormatter={(val: number) => `${val}${chartUnit}`}
+                        />
+                        <Tooltip
+                          content={
+                            <InteractiveChartTooltip
+                              valueFormatter={(val) => `${val}${chartUnit}`}
+                              subtitle={(p) => (typeof p.detail === 'string' ? p.detail : undefined)}
+                              hint="Click point to inspect or filter dashboard"
+                            />
+                          }
+                        />
+                        {!hiddenSeries.has('baseline') ? (
+                          <Area
+                            type="monotone"
+                            dataKey="baseline"
+                            name={chartSeriesLabels.baseline}
+                            stroke="var(--success)"
+                            strokeWidth={1.75}
+                            strokeDasharray="4 4"
+                            fill="none"
+                            isAnimationActive={!prefersReducedMotion}
+                            animationDuration={450}
+                          />
+                        ) : null}
+                        {!hiddenSeries.has('current') ? (
+                          <Area
+                            type="monotone"
+                            dataKey="current"
+                            name={chartSeriesLabels.current}
+                            stroke="var(--accent)"
+                            strokeWidth={2.4}
+                            fillOpacity={1}
+                            fill="url(#overviewGrad)"
+                            activeDot={{
+                              r: 6,
+                              strokeWidth: 2,
+                              stroke: 'var(--surface)',
+                              fill: 'var(--accent)',
+                            }}
+                            isAnimationActive={!prefersReducedMotion}
+                            animationDuration={480}
+                          />
+                        ) : null}
+                      </AreaChart>
+                    ) : (
+                      <BarChart
+                        data={telemetryData}
+                        margin={{ top: 8, right: 10, left: -14, bottom: 0 }}
+                        onClick={(state) => {
+                          const label = state?.activeLabel;
+                          if (label) {
+                            const match = telemetryData.find((d) => d.label === String(label));
+                            handlePointInspect(match);
+                          }
+                        }}
+                      >
+                        <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false} />
+                        <XAxis
+                          dataKey="label"
+                          stroke="var(--text-muted)"
+                          tick={{ fill: 'var(--text-muted)', fontSize: 12 }}
+                          tickLine={false}
+                          axisLine={false}
+                        />
+                        <YAxis
+                          stroke="var(--text-muted)"
+                          tick={{ fill: 'var(--text-muted)', fontSize: 12 }}
+                          tickLine={false}
+                          axisLine={false}
+                          tickFormatter={(val: number) => `${val}${chartUnit}`}
+                        />
+                        <Tooltip
+                          cursor={{ fill: 'var(--accent-soft)' }}
+                          content={
+                            <InteractiveChartTooltip
+                              valueFormatter={(val) => `${val}${chartUnit}`}
+                              subtitle={(p) => (typeof p.detail === 'string' ? p.detail : undefined)}
+                              hint="Click bar to inspect or filter dashboard"
+                            />
+                          }
+                        />
+                        {!hiddenSeries.has('baseline') ? (
+                          <Bar
+                            dataKey="baseline"
+                            name={chartSeriesLabels.baseline}
+                            fill="var(--success)"
+                            fillOpacity={0.45}
+                            radius={[6, 6, 0, 0]}
+                            isAnimationActive={!prefersReducedMotion}
+                            animationDuration={420}
+                          />
+                        ) : null}
+                        {!hiddenSeries.has('current') ? (
+                          <Bar
+                            dataKey="current"
+                            name={chartSeriesLabels.current}
+                            radius={[6, 6, 0, 0]}
+                            cursor="pointer"
+                            isAnimationActive={!prefersReducedMotion}
+                            animationDuration={480}
+                            onClick={(_barData, index) => {
+                              const match = telemetryData[index];
+                              handlePointInspect(match);
+                            }}
+                          >
+                            {telemetryData.map((entry) => (
+                              <Cell
+                                key={entry.label}
+                                fill="var(--accent)"
+                                fillOpacity={
+                                  selectedPointLabel && selectedPointLabel !== entry.label ? 0.45 : 0.95
+                                }
+                              />
+                            ))}
+                          </Bar>
+                        ) : null}
+                      </BarChart>
+                    )}
+                  </ResponsiveContainer>
+                </div>
+              )}
+
+              {selectedPoint ? (
+                <ChartDrilldownBanner
+                  label={selectedPoint.label}
+                  detail={selectedPoint.detail}
+                  onClear={() => setSelectedPointLabel(null)}
+                  action={
+                    <button
+                      type="button"
+                      onClick={() => onNavigate(selectedPoint.targetView)}
+                      className="inline-flex items-center gap-1 rounded-[var(--radius-sm)] bg-[var(--accent)] px-2.5 py-1 text-[11px] font-semibold text-[var(--on-accent)] hover:opacity-95"
+                    >
+                      <span>Open Module</span>
+                      <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                    </button>
+                  }
+                />
+              ) : null}
             </Card>
           </div>
 
           <div className="xl:col-span-4">
             <Card
               title="Campus Activity Clock"
-              subtitle="Check-in density by half-hour"
+              subtitle="Derived from timetable & shuttle departures"
               action={
                 <select
                   value={clockMode}
-                  onChange={(e) => setClockMode(e.target.value as ClockMode)}
+                  onChange={(e) => {
+                    setClockMode(e.target.value as ClockMode);
+                    setPinnedSlot(null);
+                  }}
                   aria-label="Clock day mode"
                   className="theme-input h-9 rounded-[var(--radius-sm)] px-3 text-[12px]"
                 >
@@ -922,15 +1253,46 @@ export function OverviewView({
                 </select>
               }
               footer={
-                <div className="flex w-full items-center justify-center gap-4 text-[12px] text-[var(--text-muted)]">
-                  <span>Night</span>
-                  <span className="text-[var(--accent)]">Daytime</span>
-                  <span className="text-[var(--success)]">Evening</span>
+                <div className="flex w-full flex-col gap-2">
+                  <div className="flex w-full items-center justify-between gap-2 text-[12px] text-[var(--text-muted)]">
+                    <div className="flex items-center gap-3">
+                      <span>Off-peak</span>
+                      <span className="font-medium text-[var(--accent-text)]">School hrs</span>
+                      <span className="font-medium text-[var(--success)]">After-hours</span>
+                    </div>
+                    {pinnedSlot !== null ? (
+                      <button
+                        type="button"
+                        onClick={() => setPinnedSlot(null)}
+                        className="text-[11px] font-semibold text-[var(--accent-text)] hover:underline"
+                      >
+                        Unpin {formatSlotTime(pinnedSlot)}
+                      </button>
+                    ) : null}
+                  </div>
+                  {activeSlotInfo &&
+                  (activeSlotInfo.sessions.length > 0 || activeSlotInfo.routes.length > 0) ? (
+                    <p className="m-0 text-[11px] text-[var(--text)] wrap-anywhere">
+                      {activeSlotInfo.sessions.length > 0
+                        ? `Classes: ${activeSlotInfo.sessions.map((s) => s.subject).join(', ')}`
+                        : null}
+                      {activeSlotInfo.sessions.length > 0 && activeSlotInfo.routes.length > 0
+                        ? ' · '
+                        : null}
+                      {activeSlotInfo.routes.length > 0
+                        ? `Buses: ${activeSlotInfo.routes.map((r) => r.routeName).join(', ')}`
+                        : null}
+                    </p>
+                  ) : (
+                    <p className="m-0 text-[11px] text-[var(--text-muted)]">
+                      Click any spoke to pin a 30-min campus window.
+                    </p>
+                  )}
                 </div>
               }
             >
               <div className="relative mx-auto flex h-56 w-56 items-center justify-center">
-                <svg viewBox="0 0 220 220" className="h-full w-full">
+                <svg viewBox="0 0 220 220" className="h-full w-full" role="img" aria-label="Campus 24-hour activity clock">
                   <circle
                     cx="110"
                     cy="110"
@@ -939,19 +1301,19 @@ export function OverviewView({
                     stroke="var(--border)"
                     strokeWidth="1"
                   />
-                  {clockBars.map((val, idx) => {
-                    const angleDeg = (idx / 48) * 360 - 90;
+                  {clockData.map((slot) => {
+                    const angleDeg = (slot.idx / 48) * 360 - 90;
                     const angleRad = (angleDeg * Math.PI) / 180;
                     const innerR = 54;
-                    const barLen = 10 + (val / 100) * 38;
+                    const barLen = 10 + (slot.density / 100) * 38;
                     const outerR = innerR + barLen;
                     const x1 = 110 + Math.cos(angleRad) * innerR;
                     const y1 = 110 + Math.sin(angleRad) * innerR;
                     const x2 = 110 + Math.cos(angleRad) * outerR;
                     const y2 = 110 + Math.sin(angleRad) * outerR;
-                    const isDaytime = idx >= 14 && idx < 34;
-                    const isEvening = idx >= 34 && idx < 42;
-                    const isActiveSlot = idx === activeClockSlot;
+                    const isDaytime = slot.idx >= 14 && slot.idx < 34;
+                    const isEvening = slot.idx >= 34 && slot.idx < 42;
+                    const isActiveSlot = slot.idx === activeClockSlot;
 
                     const strokeColor = isActiveSlot
                       ? 'var(--accent)'
@@ -963,26 +1325,33 @@ export function OverviewView({
 
                     return (
                       <line
-                        key={idx}
+                        key={slot.idx}
                         x1={x1}
                         y1={y1}
                         x2={x2}
                         y2={y2}
                         stroke={strokeColor}
                         strokeOpacity={isActiveSlot ? 1 : 0.78}
-                        strokeWidth={isActiveSlot ? 4.2 : 3}
+                        strokeWidth={isActiveSlot ? 4.4 : 3}
                         strokeLinecap="round"
-                        onMouseEnter={() => setHoveredSlot(idx)}
+                        onMouseEnter={() => setHoveredSlot(slot.idx)}
                         onMouseLeave={() => setHoveredSlot(null)}
-                        className="cursor-pointer transition-all duration-200"
+                        onClick={() =>
+                          setPinnedSlot((prev) => (prev === slot.idx ? null : slot.idx))
+                        }
+                        className="cursor-pointer transition-all duration-150"
                       />
                     );
                   })}
                 </svg>
 
                 <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-                  <span className="text-[12px] font-semibold uppercase tracking-[0.05em] text-[var(--text-muted)]">
-                    {hoveredSlot !== null ? 'Slot' : 'Peak'}
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[var(--text-muted)]">
+                    {pinnedSlot !== null
+                      ? 'Pinned'
+                      : hoveredSlot !== null
+                        ? 'Slot'
+                        : 'Peak'}
                   </span>
                   <span className="font-display text-[18px] font-bold text-[var(--text)] tabular-nums">
                     {formatSlotTime(activeClockSlot)}
@@ -997,13 +1366,16 @@ export function OverviewView({
         </section>
       ) : null}
 
-      {/* Trio Section: Pulse + Divisions + Academic Standing */}
+      {/* Trio Section: Cohort Readiness Pulse + Divisions + Academic Standing */}
       {showOperationsBlock || dashboardFocus === 'finance' ? (
-        <section aria-label="Live Operations and Divisions" className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-12">
+        <section
+          aria-label="Live Operations and Divisions"
+          className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-12"
+        >
           <div className="xl:col-span-5">
             <Card
-              title="Campus Pulse Live"
-              subtitle="Real-time attendance and facility check-ins"
+              title="Cohort Engagement Pulse"
+              subtitle="Live presence & participation by grade · Click bar to filter roster"
               action={
                 <button
                   type="button"
@@ -1015,21 +1387,89 @@ export function OverviewView({
                 </button>
               }
             >
-              <p className="m-0 font-display text-[24px] font-bold text-[var(--success)] tabular-nums">
-                {pulseBars[pulseBars.length - 1] ?? 92}% active
-              </p>
-              <div className="flex h-24 items-end gap-1 pt-2">
-                {pulseBars.map((val, idx) => (
-                  <div
-                    key={idx}
-                    style={{
-                      height: `${val}%`,
-                      backgroundColor:
-                        idx >= pulseBars.length - 4 ? 'var(--accent)' : 'var(--surface-2)',
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <p className="m-0 font-display text-[24px] font-bold text-[var(--success)] tabular-nums">
+                  {avgEngagement}% avg engagement
+                </p>
+                {gradeFilter !== 'All' ? (
+                  <button
+                    type="button"
+                    onClick={() => setGradeFilter('All')}
+                    className="text-[12px] font-semibold text-[var(--accent-text)] hover:underline"
+                  >
+                    Filter: Grade {gradeFilter} ×
+                  </button>
+                ) : null}
+              </div>
+              <div className="h-[130px] w-full pt-1">
+                <ResponsiveContainer width="100%" height={130}>
+                  <BarChart
+                    data={cohortPulseData}
+                    margin={{ top: 6, right: 4, left: -24, bottom: 0 }}
+                    onClick={(state) => {
+                      const label = state?.activeLabel;
+                      if (label) {
+                        const match = cohortPulseData.find((c) => c.label === String(label));
+                        if (match) {
+                          setGradeFilter((prev) =>
+                            prev === match.grade ? 'All' : match.grade
+                          );
+                        }
+                      }
                     }}
-                    className="flex-1 rounded-t-[4px] transition-[height] duration-300"
-                  />
-                ))}
+                  >
+                    <XAxis
+                      dataKey="label"
+                      stroke="var(--text-muted)"
+                      tick={{ fill: 'var(--text-muted)', fontSize: 11 }}
+                      tickLine={false}
+                      axisLine={false}
+                    />
+                    <YAxis
+                      domain={[0, 100]}
+                      stroke="var(--text-muted)"
+                      tick={{ fill: 'var(--text-muted)', fontSize: 11 }}
+                      tickLine={false}
+                      axisLine={false}
+                    />
+                    <Tooltip
+                      cursor={{ fill: 'var(--accent-soft)' }}
+                      content={
+                        <InteractiveChartTooltip
+                          valueFormatter={(val) => `${val}%`}
+                          subtitle={(p) => `${String(p.count ?? 0)} learners`}
+                          hint="Click bar to filter Top Student Mastery"
+                        />
+                      }
+                    />
+                    <Bar
+                      dataKey="engagement"
+                      name="Engagement"
+                      radius={[5, 5, 0, 0]}
+                      cursor="pointer"
+                      isAnimationActive={!prefersReducedMotion}
+                      animationDuration={450}
+                      onClick={(_barData, index) => {
+                        const match = cohortPulseData[index];
+                        if (match) {
+                          setGradeFilter((prev) => (prev === match.grade ? 'All' : match.grade));
+                        }
+                      }}
+                    >
+                      {cohortPulseData.map((entry) => (
+                        <Cell
+                          key={entry.grade}
+                          fill={
+                            gradeFilter === entry.grade ? 'var(--success)' : 'var(--accent)'
+                          }
+                          fillOpacity={
+                            gradeFilter !== 'All' && gradeFilter !== entry.grade ? 0.35 : 0.92
+                          }
+                        />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
               </div>
             </Card>
           </div>
@@ -1037,36 +1477,51 @@ export function OverviewView({
           <div className="xl:col-span-4">
             <Card
               title="Top Divisions"
-              subtitle="Enrolled course seats by faculty group"
+              subtitle="Live course seats by department · Click to filter roster"
               action={
                 <button
                   type="button"
                   onClick={() => onNavigate('courses')}
-                  className="text-[12px] font-medium text-[var(--accent)] hover:underline"
+                  className="text-[12px] font-medium text-[var(--accent-text)] hover:underline"
                 >
                   All courses
                 </button>
               }
             >
-              <div className="flex flex-col gap-3">
-                {DEPARTMENT_METRICS.map((dept) => {
+              <div className="flex flex-col gap-2">
+                {departmentMetrics.slice(0, 4).map((dept) => {
                   const pct = Math.round((dept.enrolledSeats / maxDeptSeats) * 100);
+                  const active = divisionFilter === dept.department;
                   return (
-                    <div key={dept.department}>
+                    <button
+                      key={dept.department}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() =>
+                        setDivisionFilter((prev) =>
+                          prev === dept.department ? null : dept.department
+                        )
+                      }
+                      className={`rounded-[var(--radius-sm)] border p-2 text-left transition-colors ${
+                        active
+                          ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
+                          : 'border-transparent hover:border-[var(--border)] hover:bg-[var(--surface-2)]'
+                      }`}
+                    >
                       <div className="flex items-center justify-between text-[12px]">
                         <span className="font-medium text-[var(--text)]">{dept.department}</span>
                         <span className="font-mono text-[var(--text-muted)] tabular-nums">
-                          {dept.enrolledSeats} seats
+                          {dept.enrolledSeats} seats · {dept.facultyCount} faculty
                         </span>
                       </div>
                       <div className="mt-1">
                         <AnimatedProgressBar
                           value={pct}
-                          color="var(--accent)"
+                          color={active ? 'var(--success)' : 'var(--accent)'}
                           ariaLabel={`${dept.department} seat share`}
                         />
                       </div>
-                    </div>
+                    </button>
                   );
                 })}
               </div>
@@ -1076,31 +1531,46 @@ export function OverviewView({
           <div className="md:col-span-2 xl:col-span-3">
             <Card
               title="Academic Standing"
-              subtitle="Term learner status"
+              subtitle="Click status to filter roster"
               action={
                 <button
                   type="button"
                   onClick={() => onNavigate('students')}
-                  className="text-[12px] font-medium text-[var(--accent)] hover:underline"
+                  className="text-[12px] font-medium text-[var(--accent-text)] hover:underline"
                 >
                   Roster
                 </button>
               }
             >
-              <div className="flex flex-col gap-3">
-                {[
-                  { label: 'Active', count: stats.activeCount, color: 'var(--success)' },
-                  { label: 'Probation', count: stats.probationCount, color: 'var(--warning)' },
-                  { label: 'Graduated', count: stats.graduatedCount, color: 'var(--accent)' },
-                ].map((item) => {
+              <div className="flex flex-col gap-2">
+                {(
+                  [
+                    { label: 'Active' as StudentStatus, count: stats.activeCount, color: 'var(--success)' },
+                    { label: 'Probation' as StudentStatus, count: stats.probationCount, color: 'var(--warning)' },
+                    { label: 'Graduated' as StudentStatus, count: stats.graduatedCount, color: 'var(--accent)' },
+                  ]
+                ).map((item) => {
                   const pct =
                     stats.totalStudents > 0
                       ? Math.round((item.count / stats.totalStudents) * 100)
                       : 0;
+                  const active = standingFilter === item.label;
                   return (
-                    <div key={item.label}>
+                    <button
+                      key={item.label}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() =>
+                        setStandingFilter((prev) => (prev === item.label ? null : item.label))
+                      }
+                      className={`rounded-[var(--radius-sm)] border p-2 text-left transition-colors ${
+                        active
+                          ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
+                          : 'border-transparent hover:border-[var(--border)] hover:bg-[var(--surface-2)]'
+                      }`}
+                    >
                       <div className="flex items-center justify-between text-[12px]">
-                        <span className="text-[var(--text-muted)]">{item.label}</span>
+                        <span className="font-medium text-[var(--text)]">{item.label}</span>
                         <span className="font-mono font-semibold text-[var(--text)] tabular-nums">
                           {item.count} ({pct}%)
                         </span>
@@ -1112,7 +1582,7 @@ export function OverviewView({
                           ariaLabel={`${item.label} student percentage`}
                         />
                       </div>
-                    </div>
+                    </button>
                   );
                 })}
               </div>
@@ -1125,11 +1595,38 @@ export function OverviewView({
       {showAcademicsBlock ? (
         <section aria-label="Top Student Mastery" className="flex flex-col gap-4">
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
+            <div className="min-w-0">
               <h2 className="m-0 text-[18px] font-semibold text-[var(--text)]">Top Student Mastery</h2>
-              <p className="m-0 text-[14px] text-[var(--text-muted)]">
-                Inspect learner records or print photo ID cards
-              </p>
+              <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[13px] text-[var(--text-muted)]">
+                <span>
+                  Showing {filteredAndSortedRoster.length} of {students.length} learners · Click row or headers to inspect &amp; sort
+                </span>
+                {gradeFilter !== 'All' ? (
+                  <span className="rounded-[var(--radius-sm)] bg-[var(--accent-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--accent-text)]">
+                    Grade {gradeFilter}
+                  </span>
+                ) : null}
+                {divisionFilter ? (
+                  <span className="rounded-[var(--radius-sm)] bg-[var(--accent-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--accent-text)]">
+                    {divisionFilter}
+                  </span>
+                ) : null}
+                {standingFilter ? (
+                  <span className="rounded-[var(--radius-sm)] bg-[var(--accent-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--accent-text)]">
+                    {standingFilter}
+                  </span>
+                ) : null}
+                {hasRosterFilters ? (
+                  <button
+                    type="button"
+                    onClick={resetRosterFilters}
+                    className="inline-flex items-center gap-1 text-[12px] font-semibold text-[var(--accent-text)] hover:underline"
+                  >
+                    <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                    <span>Reset filters</span>
+                  </button>
+                ) : null}
+              </div>
             </div>
 
             <select
@@ -1146,15 +1643,30 @@ export function OverviewView({
           </div>
 
           <Table
-            data={sortedRoster}
+            data={filteredAndSortedRoster}
             columns={rosterColumns}
             getRowKey={(s) => s.id}
+            loading={syncLoading}
             onRowClick={(student) =>
               onSelectStudent ? onSelectStudent(student) : onNavigate('students')
             }
+            emptyTitle="No learners match active filters"
+            emptyMessage="Try clearing your grade, division, or standing filter."
+            emptyAction={
+              hasRosterFilters ? (
+                <button
+                  type="button"
+                  onClick={resetRosterFilters}
+                  className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2 text-[13px] font-medium text-[var(--text)] hover:border-[var(--accent)]"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Reset Roster Filters</span>
+                </button>
+              ) : undefined
+            }
             mobileTitle={(s) => s.name}
             mobileBadge={(s) => (
-              <span className="rounded-[var(--radius-sm)] bg-[var(--surface-2)] px-2 py-0.5 text-[12px] font-semibold text-[var(--accent)]">
+              <span className="rounded-[var(--radius-sm)] bg-[var(--surface-2)] px-2 py-0.5 text-[12px] font-semibold text-[var(--accent-text)]">
                 {s.status}
               </span>
             )}
@@ -1175,14 +1687,14 @@ export function OverviewView({
                   setEditingNotice(null);
                   setFormOpen(true);
                 }}
-                className="inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-sm)] bg-[var(--accent)] px-3 text-[12px] font-semibold text-white hover:opacity-95"
+                className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-sm)] bg-[var(--accent)] px-3 text-[12px] font-semibold text-[var(--on-accent)] hover:opacity-95"
               >
-                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>Add Notice</span>
               </button>
             }
           >
-            <div className="mb-2">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <select
                 value={audienceFilter}
                 onChange={(e) => setAudienceFilter(e.target.value as NoticeAudience)}
@@ -1195,12 +1707,32 @@ export function OverviewView({
                   </option>
                 ))}
               </select>
+              {audienceFilter !== 'All' ? (
+                <button
+                  type="button"
+                  onClick={() => setAudienceFilter('All')}
+                  className="text-[12px] font-medium text-[var(--accent-text)] hover:underline"
+                >
+                  Show all ({notices.length})
+                </button>
+              ) : null}
             </div>
 
             {filteredNotices.length === 0 ? (
               <EmptyState
                 title="No notices for this audience"
                 message="Try selecting All Audiences or publish a new campus bulletin."
+                action={
+                  audienceFilter !== 'All' ? (
+                    <button
+                      type="button"
+                      onClick={() => setAudienceFilter('All')}
+                      className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] px-3 py-1.5 text-[12px] font-medium text-[var(--text)] hover:border-[var(--accent)]"
+                    >
+                      Reset Filter
+                    </button>
+                  ) : undefined
+                }
               />
             ) : (
               <div className="space-y-1.5">
@@ -1250,45 +1782,55 @@ export function OverviewView({
         <div className="xl:col-span-6">
           <Card
             title="Live Timetable"
-            subtitle="Active and upcoming instructional blocks"
+            subtitle="Active and upcoming instructional blocks from master schedule"
             action={
               <button
                 type="button"
                 onClick={() => onNavigate('timetable')}
-                className="inline-flex items-center gap-1 text-[12px] font-medium text-[var(--accent)] hover:underline"
+                className="inline-flex items-center gap-1 text-[12px] font-medium text-[var(--accent-text)] hover:underline"
               >
                 <span>Full Schedule</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             }
           >
-            <div className="space-y-1.5">
-              {LIVE_TIMETABLE.map((session) => (
-                <div
-                  key={session.id}
-                  className="ui-list-item flex flex-col gap-2 px-2.5 py-2.5 sm:flex-row sm:items-center sm:justify-between"
-                >
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <p className="m-0 text-[14px] font-semibold text-[var(--text)] wrap-anywhere">
-                        {session.courseTitle}
+            {timetable.length === 0 ? (
+              <EmptyState
+                icon={CalendarClock}
+                title="No scheduled sessions"
+                message="Add instructional blocks in the Timetable module to inspect them here."
+              />
+            ) : (
+              <div className="space-y-1.5">
+                {timetable.slice(0, 6).map((session) => (
+                  <button
+                    key={session.id}
+                    type="button"
+                    onClick={() => onNavigate('timetable')}
+                    className="ui-list-item flex w-full flex-col gap-2 px-2.5 py-2.5 text-left sm:flex-row sm:items-center sm:justify-between"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="m-0 text-[14px] font-semibold text-[var(--text)] wrap-anywhere">
+                          {session.subject}
+                        </p>
+                        <span className="rounded-[var(--radius-sm)] bg-[var(--surface-2)] px-2 py-0.5 text-[12px] font-medium text-[var(--accent-text)]">
+                          {session.day}
+                        </span>
+                      </div>
+                      <p className="m-0 mt-1 text-[12px] text-[var(--text-muted)] wrap-anywhere">
+                        {session.teacher} · {session.period} ({session.department}) · {session.room}
                       </p>
-                      <span className="rounded-[var(--radius-sm)] bg-[var(--surface-2)] px-2 py-0.5 text-[12px] font-medium text-[var(--accent)]">
-                        {session.status}
-                      </span>
                     </div>
-                    <p className="m-0 mt-1 text-[12px] text-[var(--text-muted)] wrap-anywhere">
-                      {session.instructor} · {session.gradeLabel} · {session.room}
-                    </p>
-                  </div>
 
-                  <div className="flex shrink-0 items-center gap-1.5 font-mono text-[12px] text-[var(--text-muted)] tabular-nums">
-                    <CalendarClock className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>{session.timeRange}</span>
-                  </div>
-                </div>
-              ))}
-            </div>
+                    <div className="flex shrink-0 items-center gap-1.5 font-mono text-[12px] text-[var(--text-muted)] tabular-nums">
+                      <CalendarClock className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{session.time}</span>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
           </Card>
         </div>
       </section>

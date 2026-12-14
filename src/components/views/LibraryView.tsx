@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Library, Plus, Search } from 'lucide-react';
+import { Library, Plus, RotateCcw, Search } from 'lucide-react';
 import { PageLayout } from '../../layouts/PageLayout';
 import type { Book, BookAvailability } from '../../types/school';
 import { Card, CardGrid } from '../Card';
@@ -48,9 +48,9 @@ const EMPTY_FORM: BookFormValues = {
 };
 
 const STATUS_BADGE: Record<BookAvailability, string> = {
-  Available: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 ring-1 ring-emerald-500/30',
-  'Checked Out': 'bg-amber-500/15 text-amber-600 dark:text-amber-300 ring-1 ring-amber-500/30',
-  Reserved: 'bg-blue-500/15 text-blue-600 dark:text-blue-300 ring-1 ring-blue-500/30',
+  Available: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-500/30',
+  'Checked Out': 'bg-amber-500/15 text-amber-700 dark:text-amber-300 ring-1 ring-amber-500/30',
+  Reserved: 'bg-blue-500/15 text-blue-700 dark:text-blue-300 ring-1 ring-blue-500/30',
 };
 
 export function LibraryView({
@@ -70,6 +70,12 @@ export function LibraryView({
     const checkedOut = books.filter((b) => b.status === 'Checked Out').length;
     return { total: books.length, available, checkedOut };
   }, [books]);
+
+  const hasFilters = search.trim().length > 0 || statusFilter !== 'All';
+  const resetFilters = (): void => {
+    setSearch('');
+    setStatusFilter('All');
+  };
 
   const filteredBooks = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -107,18 +113,39 @@ export function LibraryView({
               setEditingBook(null);
               setFormOpen(true);
             }}
-            className="inline-flex h-10 items-center gap-2 rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-white hover:opacity-95"
+            className="inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-[var(--on-accent)] hover:opacity-95"
           >
-            <Plus className="h-4 w-4" aria-hidden="true" />
+            <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Add Book</span>
           </button>
         }
       />
 
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <StatCard label="Catalog Volumes" value={counts.total} icon={Library} tone="accent" />
-        <StatCard label="Available on Shelf" value={counts.available} icon={Library} tone="success" />
-        <StatCard label="Checked Out" value={counts.checkedOut} icon={Library} tone="warning" />
+        <StatCard
+          label="Catalog Volumes"
+          value={counts.total}
+          icon={Library}
+          tone="accent"
+          active={statusFilter === 'All'}
+          onClick={() => setStatusFilter('All')}
+        />
+        <StatCard
+          label="Available on Shelf"
+          value={counts.available}
+          icon={Library}
+          tone="success"
+          active={statusFilter === 'Available'}
+          onClick={() => setStatusFilter((prev) => (prev === 'Available' ? 'All' : 'Available'))}
+        />
+        <StatCard
+          label="Checked Out"
+          value={counts.checkedOut}
+          icon={Library}
+          tone="warning"
+          active={statusFilter === 'Checked Out'}
+          onClick={() => setStatusFilter((prev) => (prev === 'Checked Out' ? 'All' : 'Checked Out'))}
+        />
       </section>
 
       <Card>
@@ -129,7 +156,7 @@ export function LibraryView({
               aria-hidden="true"
             />
             <input
-              type="search"
+              type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search title, author, ISBN, or category..."
@@ -151,6 +178,22 @@ export function LibraryView({
             ))}
           </select>
         </div>
+
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--text-muted)]">
+          <span>
+            Showing {filteredBooks.length} of {books.length} volumes
+          </span>
+          {hasFilters ? (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="inline-flex items-center gap-1 font-medium text-[var(--accent-text)] hover:underline"
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Reset filters</span>
+            </button>
+          ) : null}
+        </div>
       </Card>
 
       {filteredBooks.length === 0 ? (
@@ -158,6 +201,17 @@ export function LibraryView({
           icon={Library}
           title="No catalog volumes found"
           message="Adjust your availability filter or add a new book to the collection."
+          action={
+            hasFilters ? (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2 text-[13px] font-medium text-[var(--text)] hover:border-[var(--accent)]"
+              >
+                Reset Filters
+              </button>
+            ) : undefined
+          }
         />
       ) : (
         <CardGrid>
@@ -191,7 +245,7 @@ export function LibraryView({
               }
             >
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] text-[var(--accent)]">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] text-[var(--accent-text)]">
                   <Library className="h-5 w-5" aria-hidden="true" />
                 </div>
                 <p className="m-0 font-mono text-[12px] text-[var(--text-muted)] tabular-nums wrap-anywhere">

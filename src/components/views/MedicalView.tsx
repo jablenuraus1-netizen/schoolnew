@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { HeartPulse, Plus, Search } from 'lucide-react';
+import { HeartPulse, Plus, RotateCcw, Search } from 'lucide-react';
 import { PageLayout } from '../../layouts/PageLayout';
 import type { MedicalRecord, MedicalSeverity } from '../../types/school';
 import { Card } from '../Card';
@@ -54,9 +54,9 @@ const EMPTY_FORM: MedicalFormValues = {
 };
 
 const SEVERITY_BADGE: Record<MedicalSeverity, string> = {
-  Low: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 ring-1 ring-emerald-500/30',
-  Medium: 'bg-amber-500/15 text-amber-600 dark:text-amber-300 ring-1 ring-amber-500/30',
-  High: 'bg-rose-500/15 text-rose-600 dark:text-rose-300 ring-1 ring-rose-500/30',
+  Low: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-500/30',
+  Medium: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 ring-1 ring-amber-500/30',
+  High: 'bg-rose-500/15 text-rose-700 dark:text-rose-300 ring-1 ring-rose-500/30',
 };
 
 export function MedicalView({
@@ -76,6 +76,12 @@ export function MedicalView({
     const medium = records.filter((r) => r.severity === 'Medium').length;
     return { total: records.length, high, medium };
   }, [records]);
+
+  const hasFilters = search.trim().length > 0 || severityFilter !== 'All';
+  const resetFilters = (): void => {
+    setSearch('');
+    setSeverityFilter('All');
+  };
 
   const filteredRecords = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -105,10 +111,12 @@ export function MedicalView({
       key: 'student',
       header: 'Student & Condition',
       minWidth: '180px',
+      sortable: true,
+      sortValue: (rec) => rec.studentName,
       render: (rec) => (
         <div>
           <p className="m-0 font-semibold text-[var(--text)] wrap-anywhere">{rec.studentName}</p>
-          <p className="m-0 text-[12px] font-medium text-[var(--accent)] wrap-anywhere">
+          <p className="m-0 text-[12px] font-medium text-[var(--accent-text)] wrap-anywhere">
             {rec.condition}
           </p>
         </div>
@@ -138,6 +146,8 @@ export function MedicalView({
       key: 'severity',
       header: 'Severity',
       align: 'right',
+      sortable: true,
+      sortValue: (rec) => rec.severity,
       render: (rec) => (
         <span
           className={`inline-flex items-center rounded-[var(--radius-sm)] px-2 py-0.5 text-[12px] font-medium ${SEVERITY_BADGE[rec.severity]}`}
@@ -176,18 +186,39 @@ export function MedicalView({
               setEditingRecord(null);
               setFormOpen(true);
             }}
-            className="inline-flex h-10 items-center gap-2 rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-white hover:opacity-95"
+            className="inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-[var(--on-accent)] hover:opacity-95"
           >
-            <Plus className="h-4 w-4" aria-hidden="true" />
+            <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Add Medical Record</span>
           </button>
         }
       />
 
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <StatCard label="Active Health Files" value={counts.total} icon={HeartPulse} tone="accent" />
-        <StatCard label="High Priority Alerts" value={counts.high} icon={HeartPulse} tone="danger" />
-        <StatCard label="Medium Priority" value={counts.medium} icon={HeartPulse} tone="warning" />
+        <StatCard
+          label="Active Health Files"
+          value={counts.total}
+          icon={HeartPulse}
+          tone="accent"
+          active={severityFilter === 'All'}
+          onClick={() => setSeverityFilter('All')}
+        />
+        <StatCard
+          label="High Priority Alerts"
+          value={counts.high}
+          icon={HeartPulse}
+          tone="danger"
+          active={severityFilter === 'High'}
+          onClick={() => setSeverityFilter((prev) => (prev === 'High' ? 'All' : 'High'))}
+        />
+        <StatCard
+          label="Medium Priority"
+          value={counts.medium}
+          icon={HeartPulse}
+          tone="warning"
+          active={severityFilter === 'Medium'}
+          onClick={() => setSeverityFilter((prev) => (prev === 'Medium' ? 'All' : 'Medium'))}
+        />
       </section>
 
       <Card>
@@ -198,7 +229,7 @@ export function MedicalView({
               aria-hidden="true"
             />
             <input
-              type="search"
+              type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search student, condition, or medical notes..."
@@ -221,6 +252,22 @@ export function MedicalView({
             ))}
           </select>
         </div>
+
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--text-muted)]">
+          <span>
+            Showing {filteredRecords.length} of {records.length} health records
+          </span>
+          {hasFilters ? (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="inline-flex items-center gap-1 font-medium text-[var(--accent-text)] hover:underline"
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Reset filters</span>
+            </button>
+          ) : null}
+        </div>
       </Card>
 
       <Table
@@ -230,6 +277,17 @@ export function MedicalView({
         emptyIcon={HeartPulse}
         emptyTitle="No medical records found"
         emptyMessage="Adjust the severity filter or add a new student health alert."
+        emptyAction={
+          hasFilters ? (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2 text-[13px] font-medium text-[var(--text)] hover:border-[var(--accent)]"
+            >
+              Reset Filters
+            </button>
+          ) : undefined
+        }
         mobileTitle={(rec) => rec.studentName}
         mobileBadge={(rec) => (
           <span

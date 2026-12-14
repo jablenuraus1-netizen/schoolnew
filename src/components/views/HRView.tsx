@@ -9,6 +9,17 @@ import {
   UserCheck,
   Users,
 } from 'lucide-react';
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
+import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 import { PageLayout } from '../../layouts/PageLayout';
 import {
   getEntityPhoto,
@@ -28,6 +39,11 @@ import { DeleteConfirmModal } from '../DeleteConfirmModal';
 import { EntityAvatar } from '../EntityAvatar';
 import { EntityFormModal } from '../EntityFormModal';
 import type { FieldConfig } from '../EntityFormModal';
+import {
+  ChartDrilldownBanner,
+  InteractiveChartTooltip,
+  InteractiveLegend,
+} from '../InteractiveChart';
 import { PageHeader } from '../PageHeader';
 import { StatCard } from '../StatCard';
 import { Table } from '../Table';
@@ -92,9 +108,9 @@ const EMPTY_FORM: StaffFormValues = {
 };
 
 const CONTRACT_BADGE: Record<ContractType, string> = {
-  'Full-Time': 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 ring-1 ring-emerald-500/30',
-  'Part-Time': 'bg-sky-500/15 text-sky-600 dark:text-sky-300 ring-1 ring-sky-500/30',
-  Visiting: 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 ring-1 ring-indigo-500/30',
+  'Full-Time': 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-500/30',
+  'Part-Time': 'bg-sky-500/15 text-sky-700 dark:text-sky-300 ring-1 ring-sky-500/30',
+  Visiting: 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 ring-1 ring-indigo-500/30',
 };
 
 export function HRView({
@@ -106,9 +122,13 @@ export function HRView({
   onPrintDocument,
   onNavigate,
 }: HRViewProps) {
+  const prefersReducedMotion = usePrefersReducedMotion();
+
   const [search, setSearch] = useState<string>('');
   const [hrTab, setHrTab] = useState<'directory' | 'payroll'>('directory');
   const [contractFilter, setContractFilter] = useState<'All' | ContractType>('All');
+  const [departmentFilter, setDepartmentFilter] = useState<string>('All');
+  const [hiddenSeries, setHiddenSeries] = useState<Set<string>>(() => new Set());
   const [payPeriod, setPayPeriod] = useState<string>('December 2026');
   const [payrollTick, setPayrollTick] = useState<number>(0);
   const [formOpen, setFormOpen] = useState<boolean>(false);
@@ -130,19 +150,77 @@ export function HRView({
     return { gross, net, processedCount };
   }, [staff, payrollTick]);
 
+  const deptPayrollChart = useMemo(() => {
+    void payrollTick;
+    const map = new Map<
+      string,
+      { department: string; baseSalary: number; allowances: number; netTotal: number; headcount: number }
+    >();
+
+    for (const member of staff) {
+      const extra = getPayrollExtra(member.id, member.monthlySalary);
+      const cur = map.get(member.department) ?? {
+        department: member.department,
+        baseSalary: 0,
+        allowances: 0,
+        netTotal: 0,
+        headcount: 0,
+      };
+      cur.baseSalary += member.monthlySalary;
+      cur.allowances += extra.allowance;
+      cur.netTotal += Math.max(0, member.monthlySalary + extra.allowance - extra.deduction);
+      cur.headcount += 1;
+      map.set(member.department, cur);
+    }
+
+    return Array.from(map.values())
+      .map((item) => ({
+        ...item,
+        detail: `${item.headcount} employee${item.headcount === 1 ? '' : 's'} · Net $${item.netTotal.toLocaleString()}`,
+      }))
+      .sort((a, b) => b.netTotal - a.netTotal);
+  }, [staff, payrollTick]);
+
   const filteredStaff = useMemo(() => {
     const q = search.trim().toLowerCase();
     return staff.filter((member) => {
       const matchesContract = contractFilter === 'All' || member.contractType === contractFilter;
+      const matchesDept = departmentFilter === 'All' || member.department === departmentFilter;
       const matchesSearch =
         q.length === 0 ||
         member.name.toLowerCase().includes(q) ||
         member.role.toLowerCase().includes(q) ||
         member.department.toLowerCase().includes(q) ||
         member.salaryTier.toLowerCase().includes(q);
-      return matchesContract && matchesSearch;
+      return matchesContract && matchesDept && matchesSearch;
     });
-  }, [staff, search, contractFilter]);
+  }, [staff, search, contractFilter, departmentFilter]);
+
+  const toggleSeries = (key: string): void => {
+    setHiddenSeries((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else if (next.size < 1) next.add(key);
+      return next;
+    });
+  };
+
+  const resetFilters = (): void => {
+    setSearch('');
+    setContractFilter('All');
+    setDepartmentFilter('All');
+  };
+
+  const hasActiveFilters =
+    search.trim().length > 0 || contractFilter !== 'All' || departmentFilter !== 'All';
+
+  const selectedDept = useMemo(
+    () =>
+      departmentFilter === 'All'
+        ? null
+        : deptPayrollChart.find((d) => d.department === departmentFilter) ?? null,
+    [deptPayrollChart, departmentFilter]
+  );
 
   const initialValues: StaffFormValues = editingStaff
     ? (() => {
@@ -217,6 +295,8 @@ export function HRView({
         key: 'employee',
         header: 'Employee',
         minWidth: '210px',
+        sortable: true,
+        sortValue: (m) => m.name,
         render: (member) => (
           <div className="flex items-center gap-3">
             <EntityAvatar entityId={member.id} name={member.name} size="sm" />
@@ -231,6 +311,8 @@ export function HRView({
         key: 'tier',
         header: 'Department & Tier',
         minWidth: '170px',
+        sortable: true,
+        sortValue: (m) => m.department,
         render: (member) => (
           <div>
             <p className="m-0 text-[14px] font-medium text-[var(--text)]">{member.department}</p>
@@ -246,6 +328,8 @@ export function HRView({
           key: 'base',
           header: 'Base',
           align: 'right',
+          sortable: true,
+          sortValue: (m) => m.monthlySalary,
           render: (member) => (
             <span className="font-mono tabular-nums">${member.monthlySalary.toLocaleString()}</span>
           ),
@@ -269,6 +353,11 @@ export function HRView({
           key: 'net',
           header: 'Net Pay',
           align: 'right',
+          sortable: true,
+          sortValue: (m) => {
+            const pay = getPayrollExtra(m.id, m.monthlySalary);
+            return Math.max(0, m.monthlySalary + pay.allowance - pay.deduction);
+          },
           render: (member) => {
             const pay = getPayrollExtra(member.id, member.monthlySalary);
             const netPay = Math.max(0, member.monthlySalary + pay.allowance - pay.deduction);
@@ -283,16 +372,18 @@ export function HRView({
           key: 'payStatus',
           header: 'Pay Status',
           align: 'right',
+          sortable: true,
+          sortValue: (m) => getPayrollExtra(m.id, m.monthlySalary).payStatus,
           render: (member) => {
             const pay = getPayrollExtra(member.id, member.monthlySalary);
             return (
               <button
                 type="button"
                 onClick={() => handleTogglePayStatus(member)}
-                className={`inline-flex items-center rounded-[var(--radius-sm)] px-2.5 py-0.5 text-[12px] font-medium ${
+                className={`inline-flex min-h-[32px] items-center rounded-[var(--radius-sm)] px-2.5 py-0.5 text-[12px] font-medium ${
                   pay.payStatus === 'Processed'
-                    ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 ring-1 ring-emerald-500/30'
-                    : 'bg-amber-500/15 text-amber-600 dark:text-amber-300 ring-1 ring-amber-500/30'
+                    ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-500/30'
+                    : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 ring-1 ring-amber-500/30'
                 }`}
               >
                 {pay.payStatus}
@@ -307,6 +398,8 @@ export function HRView({
           key: 'salary',
           header: 'Monthly Pay',
           align: 'right',
+          sortable: true,
+          sortValue: (m) => m.monthlySalary,
           render: (member) => (
             <span className="font-mono font-semibold text-[var(--text)] tabular-nums">
               ${member.monthlySalary.toLocaleString()}
@@ -317,6 +410,8 @@ export function HRView({
           key: 'contract',
           header: 'Contract',
           align: 'right',
+          sortable: true,
+          sortValue: (m) => m.contractType,
           render: (member) => (
             <span
               className={`inline-flex items-center rounded-[var(--radius-sm)] px-2 py-0.5 text-[12px] font-medium ${CONTRACT_BADGE[member.contractType]}`}
@@ -389,9 +484,9 @@ export function HRView({
                 <button
                   type="button"
                   onClick={handleProcessAllPayroll}
-                  className="inline-flex h-10 items-center gap-2 rounded-[var(--radius-sm)] bg-[var(--success)] px-4 text-[14px] font-semibold text-white hover:opacity-95"
+                  className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-[var(--radius-sm)] bg-[var(--success)] px-4 text-[14px] font-semibold text-[var(--on-success)] hover:opacity-95"
                 >
-                  <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                  <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>Run Payroll</span>
                 </button>
               </>
@@ -403,9 +498,9 @@ export function HRView({
                 setEditingStaff(null);
                 setFormOpen(true);
               }}
-              className="inline-flex h-10 items-center gap-2 rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-white hover:opacity-95"
+              className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-[var(--on-accent)] hover:opacity-95"
             >
-              <Plus className="h-4 w-4" aria-hidden="true" />
+              <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Add Employee</span>
             </button>
           </>
@@ -413,12 +508,23 @@ export function HRView({
       />
 
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Active Employees" value={`${staff.length} Staff`} icon={Users} tone="accent" />
+        <StatCard
+          label="Active Employees"
+          value={`${staff.length} Staff`}
+          caption="Directory view"
+          icon={Users}
+          tone="accent"
+          active={hrTab === 'directory'}
+          onClick={() => setHrTab('directory')}
+        />
         <StatCard
           label="Net Monthly Disbursement"
           value={`$${payrollSummary.net.toLocaleString()}`}
+          caption="Open payroll mode"
           icon={Banknote}
           tone="success"
+          active={hrTab === 'payroll'}
+          onClick={() => setHrTab('payroll')}
         />
         <StatCard
           label="Payroll Cycle Status"
@@ -435,6 +541,120 @@ export function HRView({
           onClick={() => onNavigate?.('substitutes')}
         />
       </section>
+
+      <Card
+        title="Monthly Payroll by Department"
+        subtitle="Click any department bar to filter the staff roster below"
+        action={
+          <InteractiveLegend
+            items={[
+              { key: 'baseSalary', label: 'Base Salary', color: 'var(--accent)' },
+              { key: 'allowances', label: 'Allowances', color: 'var(--success)' },
+            ]}
+            hiddenKeys={hiddenSeries}
+            onToggle={toggleSeries}
+          />
+        }
+      >
+        <div className="h-[210px] w-full">
+          <ResponsiveContainer width="100%" height={210}>
+            <BarChart
+              data={deptPayrollChart}
+              margin={{ top: 10, right: 12, left: 0, bottom: 0 }}
+              onClick={(state) => {
+                const match = deptPayrollChart.find(
+                  (d) => d.department === String(state?.activeLabel ?? '')
+                );
+                if (match) {
+                  setDepartmentFilter((prev) =>
+                    prev === match.department ? 'All' : match.department
+                  );
+                }
+              }}
+            >
+              <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false} />
+              <XAxis
+                dataKey="department"
+                stroke="var(--text-muted)"
+                tick={{ fill: 'var(--text-muted)', fontSize: 12 }}
+                tickLine={false}
+                axisLine={false}
+              />
+              <YAxis
+                stroke="var(--text-muted)"
+                tick={{ fill: 'var(--text-muted)', fontSize: 12 }}
+                tickLine={false}
+                axisLine={false}
+                tickFormatter={(v: number) => `$${(v / 1000).toFixed(0)}K`}
+              />
+              <Tooltip
+                cursor={{ fill: 'var(--accent-soft)' }}
+                content={
+                  <InteractiveChartTooltip
+                    valueFormatter={(val) => `$${Number(val).toLocaleString()}`}
+                    subtitle={(p) => (typeof p.detail === 'string' ? p.detail : undefined)}
+                    hint="Click department to filter staff roster"
+                  />
+                }
+              />
+              {!hiddenSeries.has('baseSalary') ? (
+                <Bar
+                  dataKey="baseSalary"
+                  stackId="pay"
+                  name="Base Salary"
+                  radius={hiddenSeries.has('allowances') ? [6, 6, 0, 0] : [0, 0, 0, 0]}
+                  cursor="pointer"
+                  isAnimationActive={!prefersReducedMotion}
+                  animationDuration={440}
+                >
+                  {deptPayrollChart.map((entry) => (
+                    <Cell
+                      key={entry.department}
+                      fill="var(--accent)"
+                      fillOpacity={
+                        departmentFilter !== 'All' && departmentFilter !== entry.department
+                          ? 0.35
+                          : 0.95
+                      }
+                    />
+                  ))}
+                </Bar>
+              ) : null}
+              {!hiddenSeries.has('allowances') ? (
+                <Bar
+                  dataKey="allowances"
+                  stackId="pay"
+                  name="Allowances"
+                  radius={[6, 6, 0, 0]}
+                  cursor="pointer"
+                  isAnimationActive={!prefersReducedMotion}
+                  animationDuration={480}
+                >
+                  {deptPayrollChart.map((entry) => (
+                    <Cell
+                      key={entry.department}
+                      fill="var(--success)"
+                      fillOpacity={
+                        departmentFilter !== 'All' && departmentFilter !== entry.department
+                          ? 0.35
+                          : 0.9
+                      }
+                    />
+                  ))}
+                </Bar>
+              ) : null}
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+
+        {selectedDept ? (
+          <ChartDrilldownBanner
+            label={selectedDept.department}
+            detail={selectedDept.detail}
+            onClear={() => setDepartmentFilter('All')}
+          />
+        ) : null}
+      </Card>
 
       <Card>
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
@@ -479,6 +699,21 @@ export function HRView({
             </select>
           </div>
         </div>
+
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--text-muted)]">
+          <span className="tabular-nums">
+            Showing {filteredStaff.length} of {staff.length} employees
+          </span>
+          {hasActiveFilters ? (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="font-medium text-[var(--accent-text)] hover:underline"
+            >
+              Reset filters
+            </button>
+          ) : null}
+        </div>
       </Card>
 
       <Table
@@ -486,7 +721,18 @@ export function HRView({
         columns={columns}
         getRowKey={(m) => m.id}
         emptyTitle="No matching employees"
-        emptyMessage="Adjust your contract filter or enroll a new staff member."
+        emptyMessage="Adjust your contract filter, department filter, or enroll a new staff member."
+        emptyAction={
+          hasActiveFilters ? (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2 text-[14px] font-medium text-[var(--text)] hover:border-[var(--accent)]"
+            >
+              Clear Filters
+            </button>
+          ) : undefined
+        }
         mobileTitle={(m) => m.name}
         mobileBadge={(m) => (
           <span

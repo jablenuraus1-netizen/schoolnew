@@ -66,9 +66,10 @@
 .theme-spotlight-dark {
   background: linear-gradient(
     145deg,
-    var(--surface-2),
-    color-mix(in srgb, var(--accent) 45%, var(--surface) 55%)
+    #0b1622,
+    color-mix(in srgb, var(--accent) 34%, #0f1c2b 66%)
   );
+  border: 1px solid rgba(255, 255, 255, 0.12);
   color: #ffffff;
 }
 

@@ -1,5 +1,16 @@
 import { useMemo, useState } from 'react';
 import { GraduationCap, Search, UserCheck, UserPlus, Users } from 'lucide-react';
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
+import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 import { PageLayout } from '../../layouts/PageLayout';
 import type { GradeBand, PrintDocumentPayload, Student, StudentStatus } from '../../types/school';
 import {
@@ -13,6 +24,11 @@ import { DeleteConfirmModal } from '../DeleteConfirmModal';
 import { EntityAvatar } from '../EntityAvatar';
 import { EntityFormModal } from '../EntityFormModal';
 import type { FieldConfig } from '../EntityFormModal';
+import {
+  ChartDrilldownBanner,
+  InteractiveChartTooltip,
+  InteractiveLegend,
+} from '../InteractiveChart';
 import { PageHeader } from '../PageHeader';
 import { StatCard } from '../StatCard';
 import { Table } from '../Table';
@@ -62,9 +78,9 @@ const STATUS_OPTIONS: StatusFilter[] = ['All', 'Active', 'Probation', 'Graduated
 const GRADE_OPTIONS: GradeBand[] = [6, 7, 8, 9, 10, 11, 12];
 
 const STATUS_BADGE: Record<StudentStatus, string> = {
-  Active: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 ring-1 ring-emerald-500/30',
-  Probation: 'bg-rose-500/15 text-rose-600 dark:text-rose-300 ring-1 ring-rose-500/30',
-  Graduated: 'bg-sky-500/15 text-sky-600 dark:text-sky-300 ring-1 ring-sky-500/30',
+  Active: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-500/30',
+  Probation: 'bg-rose-500/15 text-rose-700 dark:text-rose-300 ring-1 ring-rose-500/30',
+  Graduated: 'bg-sky-500/15 text-sky-700 dark:text-sky-300 ring-1 ring-sky-500/30',
 };
 
 function toGradeBand(num: number): GradeBand {
@@ -82,9 +98,12 @@ export function StudentsView({
   onDeleteStudent,
   onPrintDocument,
 }: StudentsViewProps) {
+  const prefersReducedMotion = usePrefersReducedMotion();
+
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [gradeFilter, setGradeFilter] = useState<GradeFilter>('All');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('All');
+  const [hiddenSeries, setHiddenSeries] = useState<Set<string>>(() => new Set());
   const [editingStudent, setEditingStudent] = useState<Student | null>(null);
   const [deletingStudent, setDeletingStudent] = useState<Student | null>(null);
 
@@ -113,6 +132,36 @@ export function StudentsView({
     return { total: students.length, active, probation, avgGpa };
   }, [students]);
 
+  const cohortBreakdown = useMemo(() => {
+    return GRADE_OPTIONS.map((grade) => {
+      const group = students.filter((s) => s.grade === grade);
+      const meanGpa =
+        group.length > 0
+          ? Number((group.reduce((sum, s) => sum + s.gpa, 0) / group.length).toFixed(2))
+          : 0;
+      const avgAttendance =
+        group.length > 0
+          ? Math.round(group.reduce((sum, s) => sum + s.attendanceRate, 0) / group.length)
+          : 0;
+      return {
+        gradeNum: grade,
+        grade: `Gr ${grade}`,
+        enrolled: group.length,
+        meanGpa,
+        detail: `${group.length} learner${group.length === 1 ? '' : 's'} · ${meanGpa.toFixed(2)} GPA · ${avgAttendance}% attendance`,
+      };
+    });
+  }, [students]);
+
+  const toggleSeries = (key: string): void => {
+    setHiddenSeries((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else if (next.size < 1) next.add(key);
+      return next;
+    });
+  };
+
   const handleResetFilters = (): void => {
     setSearchQuery('');
     setGradeFilter('All');
@@ -126,6 +175,14 @@ export function StudentsView({
     }
     setGradeFilter(toGradeBand(Number(rawValue)));
   };
+
+  const selectedCohort = useMemo(
+    () =>
+      gradeFilter === 'All'
+        ? null
+        : cohortBreakdown.find((c) => c.gradeNum === gradeFilter) ?? null,
+    [cohortBreakdown, gradeFilter]
+  );
 
   const editInitialValues: StudentEditForm = editingStudent
     ? {
@@ -154,6 +211,8 @@ export function StudentsView({
       key: 'student',
       header: 'Student',
       minWidth: '220px',
+      sortable: true,
+      sortValue: (s) => s.name,
       render: (student) => (
         <div className="flex items-center gap-3">
           <EntityAvatar entityId={student.id} name={student.name} size="sm" />
@@ -170,6 +229,8 @@ export function StudentsView({
       key: 'placement',
       header: 'Placement',
       minWidth: '140px',
+      sortable: true,
+      sortValue: (s) => s.grade,
       render: (student) => (
         <div>
           <p className="m-0 font-medium text-[var(--text)] tabular-nums">Grade {student.grade}</p>
@@ -181,6 +242,8 @@ export function StudentsView({
       key: 'guardian',
       header: 'Guardian',
       minWidth: '190px',
+      sortable: true,
+      sortValue: (s) => s.guardianName,
       render: (student) => (
         <div className="flex items-center gap-2">
           <EntityAvatar
@@ -202,10 +265,12 @@ export function StudentsView({
       key: 'performance',
       header: 'GPA / Attendance',
       align: 'right',
+      sortable: true,
+      sortValue: (s) => s.gpa,
       render: (student) => (
         <div className="tabular-nums">
           <p className="m-0 font-mono font-semibold text-[var(--text)]">{student.gpa.toFixed(2)} GPA</p>
-          <p className="m-0 font-mono text-[12px] text-[var(--accent)]">
+          <p className="m-0 font-mono text-[12px] text-[var(--accent-text)]">
             {student.attendanceRate}% present
           </p>
         </div>
@@ -215,6 +280,8 @@ export function StudentsView({
       key: 'status',
       header: 'Status',
       align: 'right',
+      sortable: true,
+      sortValue: (s) => s.status,
       render: (student) => (
         <span
           className={`inline-flex items-center rounded-[var(--radius-sm)] px-2 py-0.5 text-[12px] font-medium ${STATUS_BADGE[student.status]}`}
@@ -268,19 +335,162 @@ export function StudentsView({
           <button
             type="button"
             onClick={onOpenAddModal}
-            className="inline-flex h-10 items-center gap-2 rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-white hover:opacity-95"
+            className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-[var(--on-accent)] hover:opacity-95"
           >
-            <UserPlus className="h-4 w-4" aria-hidden="true" />
+            <UserPlus className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Add Student</span>
           </button>
         }
       />
 
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <StatCard label="Total Enrolled" value={stats.total} icon={Users} tone="accent" />
-        <StatCard label="Active Standing" value={stats.active} caption={`${stats.probation} probation`} icon={UserCheck} tone="success" />
-        <StatCard label="Campus Mean GPA" value={stats.avgGpa.toFixed(2)} icon={GraduationCap} tone="accent" />
+        <StatCard
+          label="Total Enrolled"
+          value={stats.total}
+          caption="Show all students"
+          icon={Users}
+          tone="accent"
+          active={statusFilter === 'All' && gradeFilter === 'All'}
+          onClick={handleResetFilters}
+        />
+        <StatCard
+          label="Active Standing"
+          value={stats.active}
+          caption={`${stats.probation} probation · Filter active`}
+          icon={UserCheck}
+          tone="success"
+          active={statusFilter === 'Active'}
+          onClick={() => setStatusFilter((prev) => (prev === 'Active' ? 'All' : 'Active'))}
+        />
+        <StatCard
+          label="Campus Mean GPA"
+          value={stats.avgGpa.toFixed(2)}
+          caption="Filter probation"
+          icon={GraduationCap}
+          tone={stats.probation > 0 ? 'warning' : 'accent'}
+          active={statusFilter === 'Probation'}
+          onClick={() => setStatusFilter((prev) => (prev === 'Probation' ? 'All' : 'Probation'))}
+        />
       </section>
+
+      <Card
+        title="Enrollment & Mean GPA by Grade"
+        subtitle="Click any grade cohort bar to filter the directory table below"
+        action={
+          <InteractiveLegend
+            items={[
+              { key: 'enrolled', label: 'Enrolled Count', color: 'var(--accent)' },
+              { key: 'meanGpa', label: 'Mean GPA', color: 'var(--success)' },
+            ]}
+            hiddenKeys={hiddenSeries}
+            onToggle={toggleSeries}
+          />
+        }
+      >
+        <div className="h-[210px] w-full">
+          <ResponsiveContainer width="100%" height={210}>
+            <BarChart
+              data={cohortBreakdown}
+              margin={{ top: 10, right: 12, left: -16, bottom: 0 }}
+              onClick={(state) => {
+                const match = cohortBreakdown.find((c) => c.grade === String(state?.activeLabel ?? ''));
+                if (match) {
+                  setGradeFilter((prev) => (prev === match.gradeNum ? 'All' : match.gradeNum));
+                }
+              }}
+            >
+              <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false} />
+              <XAxis
+                dataKey="grade"
+                stroke="var(--text-muted)"
+                tick={{ fill: 'var(--text-muted)', fontSize: 12 }}
+                tickLine={false}
+                axisLine={false}
+              />
+              <YAxis
+                yAxisId="left"
+                allowDecimals={false}
+                stroke="var(--text-muted)"
+                tick={{ fill: 'var(--text-muted)', fontSize: 12 }}
+                tickLine={false}
+                axisLine={false}
+              />
+              <YAxis
+                yAxisId="right"
+                orientation="right"
+                domain={[0, 4.2]}
+                hide={hiddenSeries.has('meanGpa')}
+                stroke="var(--text-muted)"
+                tick={{ fill: 'var(--text-muted)', fontSize: 11 }}
+                tickLine={false}
+                axisLine={false}
+              />
+              <Tooltip
+                cursor={{ fill: 'var(--accent-soft)' }}
+                content={
+                  <InteractiveChartTooltip
+                    valueFormatter={(val, item) =>
+                      item.dataKey === 'meanGpa' ? `${Number(val).toFixed(2)} GPA` : `${val} students`
+                    }
+                    subtitle={(p) => (typeof p.detail === 'string' ? p.detail : undefined)}
+                    hint="Click bar to filter Student Directory by grade"
+                  />
+                }
+              />
+              {!hiddenSeries.has('enrolled') ? (
+                <Bar
+                  yAxisId="left"
+                  dataKey="enrolled"
+                  name="Enrolled"
+                  radius={[5, 5, 0, 0]}
+                  cursor="pointer"
+                  isAnimationActive={!prefersReducedMotion}
+                  animationDuration={440}
+                >
+                  {cohortBreakdown.map((entry) => (
+                    <Cell
+                      key={entry.grade}
+                      fill="var(--accent)"
+                      fillOpacity={
+                        gradeFilter !== 'All' && gradeFilter !== entry.gradeNum ? 0.35 : 0.95
+                      }
+                    />
+                  ))}
+                </Bar>
+              ) : null}
+              {!hiddenSeries.has('meanGpa') ? (
+                <Bar
+                  yAxisId="right"
+                  dataKey="meanGpa"
+                  name="Mean GPA"
+                  radius={[5, 5, 0, 0]}
+                  cursor="pointer"
+                  isAnimationActive={!prefersReducedMotion}
+                  animationDuration={480}
+                >
+                  {cohortBreakdown.map((entry) => (
+                    <Cell
+                      key={entry.grade}
+                      fill="var(--success)"
+                      fillOpacity={
+                        gradeFilter !== 'All' && gradeFilter !== entry.gradeNum ? 0.35 : 0.85
+                      }
+                    />
+                  ))}
+                </Bar>
+              ) : null}
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+
+        {selectedCohort ? (
+          <ChartDrilldownBanner
+            label={`Grade ${selectedCohort.gradeNum}`}
+            detail={selectedCohort.detail}
+            onClear={() => setGradeFilter('All')}
+          />
+        ) : null}
+      </Card>
 
       <Card>
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
@@ -337,7 +547,7 @@ export function StudentsView({
             <button
               type="button"
               onClick={handleResetFilters}
-              className="font-medium text-[var(--accent)] hover:underline"
+              className="font-medium text-[var(--accent-text)] hover:underline"
             >
               Reset filters
             </button>

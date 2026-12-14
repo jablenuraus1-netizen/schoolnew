@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Clock, MapPin, Plus, Search, Trophy, Users } from 'lucide-react';
+import { Clock, MapPin, Plus, RotateCcw, Search, Trophy, Users } from 'lucide-react';
 import { PageLayout } from '../../layouts/PageLayout';
 import type { Club } from '../../types/school';
 import { Card, CardGrid } from '../Card';
@@ -91,16 +91,22 @@ export function ClubsView({
               setEditingClub(null);
               setFormOpen(true);
             }}
-            className="inline-flex h-10 items-center gap-2 rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-white hover:opacity-95"
+            className="inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-[var(--on-accent)] hover:opacity-95"
           >
-            <Plus className="h-4 w-4" aria-hidden="true" />
+            <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Add Club</span>
           </button>
         }
       />
 
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <StatCard label="Active Organizations" value={metrics.totalClubs} icon={Trophy} tone="accent" />
+        <StatCard
+          label="Active Organizations"
+          value={metrics.totalClubs}
+          icon={Trophy}
+          tone="accent"
+          onClick={() => setSearch('')}
+        />
         <StatCard label="Total Members Enrolled" value={metrics.totalMembers} icon={Users} tone="success" />
       </section>
 
@@ -111,13 +117,29 @@ export function ClubsView({
             aria-hidden="true"
           />
           <input
-            type="search"
+            type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search club name, advisor, or meeting day..."
             aria-label="Search clubs"
             className="theme-input h-10 w-full rounded-[var(--radius-sm)] pl-10 pr-4 text-[14px]"
           />
+        </div>
+
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--text-muted)]">
+          <span>
+            Showing {filteredClubs.length} of {clubs.length} organizations
+          </span>
+          {search.trim().length > 0 ? (
+            <button
+              type="button"
+              onClick={() => setSearch('')}
+              className="inline-flex items-center gap-1 font-medium text-[var(--accent-text)] hover:underline"
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Reset search</span>
+            </button>
+          ) : null}
         </div>
       </Card>
 
@@ -126,6 +148,17 @@ export function ClubsView({
           icon={Trophy}
           title="No clubs found"
           message="Adjust the search term or add a new student organization."
+          action={
+            search.trim().length > 0 ? (
+              <button
+                type="button"
+                onClick={() => setSearch('')}
+                className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2 text-[13px] font-medium text-[var(--text)] hover:border-[var(--accent)]"
+              >
+                Reset Search
+              </button>
+            ) : undefined
+          }
         />
       ) : (
         <CardGrid>
@@ -135,7 +168,7 @@ export function ClubsView({
               title={club.name}
               subtitle={`Advisor: ${club.advisor}`}
               action={
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] px-2 py-0.5 font-mono text-[12px] font-semibold text-[var(--accent)] tabular-nums">
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] px-2 py-0.5 font-mono text-[12px] font-semibold text-[var(--accent-text)] tabular-nums">
                   <Users className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>{club.memberCount}</span>
                 </span>

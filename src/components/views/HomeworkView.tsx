@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Plus, Search } from 'lucide-react';
+import { BookOpenCheck, CheckCircle2, ClipboardList, Plus, RotateCcw, Search } from 'lucide-react';
 import { PageLayout } from '../../layouts/PageLayout';
 import type { HomeworkStatus, HomeworkTask } from '../../types/school';
 import { Card } from '../Card';
@@ -7,6 +7,7 @@ import { DeleteConfirmModal } from '../DeleteConfirmModal';
 import { EntityFormModal } from '../EntityFormModal';
 import type { FieldConfig } from '../EntityFormModal';
 import { PageHeader } from '../PageHeader';
+import { StatCard } from '../StatCard';
 import { Table } from '../Table';
 import type { TableColumn } from '../Table';
 import { TableRowActions } from '../TableActionButtons';
@@ -61,8 +62,8 @@ const EMPTY_FORM: HomeworkFormValues = {
 const STATUS_FILTERS: Array<'All' | HomeworkStatus> = ['All', 'Open', 'Graded', 'Closed'];
 
 const STATUS_BADGE: Record<HomeworkStatus, string> = {
-  Open: 'bg-sky-500/15 text-sky-600 dark:text-sky-300 ring-1 ring-sky-500/30',
-  Graded: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 ring-1 ring-emerald-500/30',
+  Open: 'bg-sky-500/15 text-sky-700 dark:text-sky-300 ring-1 ring-sky-500/30',
+  Graded: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-500/30',
   Closed: 'bg-slate-500/15 text-[var(--text-muted)] ring-1 ring-slate-400/30',
 };
 
@@ -77,6 +78,21 @@ export function HomeworkView({
   const [formOpen, setFormOpen] = useState<boolean>(false);
   const [editingTask, setEditingTask] = useState<HomeworkTask | null>(null);
   const [deletingTask, setDeletingTask] = useState<HomeworkTask | null>(null);
+
+  const counts = useMemo(
+    () => ({
+      total: tasks.length,
+      open: tasks.filter((t) => t.status === 'Open').length,
+      graded: tasks.filter((t) => t.status === 'Graded').length,
+    }),
+    [tasks]
+  );
+
+  const hasFilters = search.trim().length > 0 || statusFilter !== 'All';
+  const resetFilters = (): void => {
+    setSearch('');
+    setStatusFilter('All');
+  };
 
   const filteredTasks = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -110,6 +126,8 @@ export function HomeworkView({
       header: 'Assignment',
       minWidth: '220px',
       wrap: true,
+      sortable: true,
+      sortValue: (task) => task.title,
       render: (task) => (
         <div>
           <p className="m-0 font-semibold text-[var(--text)] wrap-anywhere">{task.title}</p>
@@ -121,9 +139,11 @@ export function HomeworkView({
       key: 'subject',
       header: 'Subject & Grade',
       minWidth: '150px',
+      sortable: true,
+      sortValue: (task) => task.subject,
       render: (task) => (
         <div>
-          <p className="m-0 font-mono text-[12px] font-semibold text-[var(--accent)]">{task.subject}</p>
+          <p className="m-0 font-mono text-[12px] font-semibold text-[var(--accent-text)]">{task.subject}</p>
           <p className="m-0 text-[12px] text-[var(--text-muted)]">{task.gradeLevel}</p>
         </div>
       ),
@@ -131,11 +151,15 @@ export function HomeworkView({
     {
       key: 'assignedBy',
       header: 'Assigned By',
+      sortable: true,
+      sortValue: (task) => task.assignedBy,
       render: (task) => <span className="text-[var(--text-muted)] wrap-anywhere">{task.assignedBy}</span>,
     },
     {
       key: 'dueDate',
       header: 'Due Date',
+      sortable: true,
+      sortValue: (task) => task.dueDate,
       render: (task) => (
         <span className="font-mono text-[12px] text-[var(--text-muted)] tabular-nums">
           {task.dueDate}
@@ -146,6 +170,8 @@ export function HomeworkView({
       key: 'status',
       header: 'Status',
       align: 'right',
+      sortable: true,
+      sortValue: (task) => task.status,
       render: (task) => (
         <span
           className={`inline-flex items-center rounded-[var(--radius-sm)] px-2 py-0.5 text-[12px] font-medium ${STATUS_BADGE[task.status]}`}
@@ -184,13 +210,40 @@ export function HomeworkView({
               setEditingTask(null);
               setFormOpen(true);
             }}
-            className="inline-flex h-10 items-center gap-2 rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-white hover:opacity-95"
+            className="inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-[var(--on-accent)] hover:opacity-95"
           >
-            <Plus className="h-4 w-4" aria-hidden="true" />
+            <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Post Assignment</span>
           </button>
         }
       />
+
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <StatCard
+          label="Total Tasks"
+          value={counts.total}
+          icon={ClipboardList}
+          tone="accent"
+          active={statusFilter === 'All'}
+          onClick={() => setStatusFilter('All')}
+        />
+        <StatCard
+          label="Open Deliverables"
+          value={counts.open}
+          icon={BookOpenCheck}
+          tone="warning"
+          active={statusFilter === 'Open'}
+          onClick={() => setStatusFilter((prev) => (prev === 'Open' ? 'All' : 'Open'))}
+        />
+        <StatCard
+          label="Graded"
+          value={counts.graded}
+          icon={CheckCircle2}
+          tone="success"
+          active={statusFilter === 'Graded'}
+          onClick={() => setStatusFilter((prev) => (prev === 'Graded' ? 'All' : 'Graded'))}
+        />
+      </section>
 
       <Card>
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
@@ -200,7 +253,7 @@ export function HomeworkView({
               aria-hidden="true"
             />
             <input
-              type="search"
+              type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search assignment, subject, grade, or faculty..."
@@ -223,6 +276,22 @@ export function HomeworkView({
             ))}
           </select>
         </div>
+
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--text-muted)]">
+          <span>
+            Showing {filteredTasks.length} of {tasks.length} assignments
+          </span>
+          {hasFilters ? (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="inline-flex items-center gap-1 font-medium text-[var(--accent-text)] hover:underline"
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Reset filters</span>
+            </button>
+          ) : null}
+        </div>
       </Card>
 
       <Table
@@ -231,6 +300,17 @@ export function HomeworkView({
         getRowKey={(task) => task.id}
         emptyTitle="No homework tasks found"
         emptyMessage="Adjust filters or publish a new daily assignment for students."
+        emptyAction={
+          hasFilters ? (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2 text-[13px] font-medium text-[var(--text)] hover:border-[var(--accent)]"
+            >
+              Reset Filters
+            </button>
+          ) : undefined
+        }
         mobileTitle={(task) => task.title}
         mobileBadge={(task) => (
           <span

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Coffee, Plus, Search } from 'lucide-react';
+import { Coffee, Plus, RotateCcw, Search, Utensils } from 'lucide-react';
 import { PageLayout } from '../../layouts/PageLayout';
 import type { MealMenu, MealPeriod } from '../../types/school';
 import { Card, CardGrid } from '../Card';
@@ -8,6 +8,7 @@ import { EmptyState } from '../EmptyState';
 import { EntityFormModal } from '../EntityFormModal';
 import type { FieldConfig } from '../EntityFormModal';
 import { PageHeader } from '../PageHeader';
+import { StatCard } from '../StatCard';
 import { TableRowActions } from '../TableActionButtons';
 
 export interface CafeteriaViewProps {
@@ -67,8 +68,8 @@ const EMPTY_FORM: MealFormValues = {
 };
 
 const MEAL_BADGE: Record<MealPeriod, string> = {
-  Breakfast: 'bg-amber-500/15 text-amber-600 dark:text-amber-300 ring-1 ring-amber-500/30',
-  Lunch: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 ring-1 ring-emerald-500/30',
+  Breakfast: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 ring-1 ring-amber-500/30',
+  Lunch: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-500/30',
 };
 
 export function CafeteriaView({
@@ -82,6 +83,21 @@ export function CafeteriaView({
   const [formOpen, setFormOpen] = useState<boolean>(false);
   const [editingMenu, setEditingMenu] = useState<MealMenu | null>(null);
   const [deletingMenu, setDeletingMenu] = useState<MealMenu | null>(null);
+
+  const counts = useMemo(
+    () => ({
+      total: menus.length,
+      breakfast: menus.filter((m) => m.meal === 'Breakfast').length,
+      lunch: menus.filter((m) => m.meal === 'Lunch').length,
+    }),
+    [menus]
+  );
+
+  const hasFilters = search.trim().length > 0 || mealFilter !== 'All';
+  const resetFilters = (): void => {
+    setSearch('');
+    setMealFilter('All');
+  };
 
   const filteredMenus = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -118,13 +134,40 @@ export function CafeteriaView({
               setEditingMenu(null);
               setFormOpen(true);
             }}
-            className="inline-flex h-10 items-center gap-2 rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-white hover:opacity-95"
+            className="inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-[var(--on-accent)] hover:opacity-95"
           >
-            <Plus className="h-4 w-4" aria-hidden="true" />
+            <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Add Menu</span>
           </button>
         }
       />
+
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <StatCard
+          label="Weekly Menu Items"
+          value={counts.total}
+          icon={Utensils}
+          tone="accent"
+          active={mealFilter === 'All'}
+          onClick={() => setMealFilter('All')}
+        />
+        <StatCard
+          label="Breakfast Menus"
+          value={counts.breakfast}
+          icon={Coffee}
+          tone="warning"
+          active={mealFilter === 'Breakfast'}
+          onClick={() => setMealFilter((prev) => (prev === 'Breakfast' ? 'All' : 'Breakfast'))}
+        />
+        <StatCard
+          label="Lunch Menus"
+          value={counts.lunch}
+          icon={Utensils}
+          tone="success"
+          active={mealFilter === 'Lunch'}
+          onClick={() => setMealFilter((prev) => (prev === 'Lunch' ? 'All' : 'Lunch'))}
+        />
+      </section>
 
       <Card>
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
@@ -134,7 +177,7 @@ export function CafeteriaView({
               aria-hidden="true"
             />
             <input
-              type="search"
+              type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search day, main dish, or allergen..."
@@ -156,6 +199,22 @@ export function CafeteriaView({
             ))}
           </select>
         </div>
+
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--text-muted)]">
+          <span>
+            Showing {filteredMenus.length} of {menus.length} menu entries
+          </span>
+          {hasFilters ? (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="inline-flex items-center gap-1 font-medium text-[var(--accent-text)] hover:underline"
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Reset filters</span>
+            </button>
+          ) : null}
+        </div>
       </Card>
 
       {filteredMenus.length === 0 ? (
@@ -163,6 +222,17 @@ export function CafeteriaView({
           icon={Coffee}
           title="No meal menus found"
           message="Adjust the meal filter or add a new dining hall menu entry."
+          action={
+            hasFilters ? (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2 text-[13px] font-medium text-[var(--text)] hover:border-[var(--accent)]"
+              >
+                Reset Filters
+              </button>
+            ) : undefined
+          }
         />
       ) : (
         <CardGrid>

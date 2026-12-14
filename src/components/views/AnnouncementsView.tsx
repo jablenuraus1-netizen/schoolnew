@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Megaphone, Plus, Search } from 'lucide-react';
+import { AlertTriangle, Megaphone, Plus, RotateCcw, Search, Users } from 'lucide-react';
 import { PageLayout } from '../../layouts/PageLayout';
 import type {
   Announcement,
@@ -12,6 +12,7 @@ import { EmptyState } from '../EmptyState';
 import { EntityFormModal } from '../EntityFormModal';
 import type { FieldConfig } from '../EntityFormModal';
 import { PageHeader } from '../PageHeader';
+import { StatCard } from '../StatCard';
 import { TableRowActions } from '../TableActionButtons';
 
 export interface AnnouncementsViewProps {
@@ -58,8 +59,8 @@ const EMPTY_FORM: AnnouncementFormValues = {
 };
 
 const PRIORITY_BADGE: Record<AnnouncementPriority, string> = {
-  Normal: 'bg-blue-500/15 text-blue-600 dark:text-blue-300 ring-1 ring-blue-500/30',
-  Urgent: 'bg-rose-500/15 text-rose-600 dark:text-rose-300 ring-1 ring-rose-500/30',
+  Normal: 'bg-blue-500/15 text-blue-700 dark:text-blue-300 ring-1 ring-blue-500/30',
+  Urgent: 'bg-rose-500/15 text-rose-700 dark:text-rose-300 ring-1 ring-rose-500/30',
 };
 
 export function AnnouncementsView({
@@ -73,6 +74,21 @@ export function AnnouncementsView({
   const [formOpen, setFormOpen] = useState<boolean>(false);
   const [editingAnnouncement, setEditingAnnouncement] = useState<Announcement | null>(null);
   const [deletingAnnouncement, setDeletingAnnouncement] = useState<Announcement | null>(null);
+
+  const counts = useMemo(
+    () => ({
+      total: announcements.length,
+      urgent: announcements.filter((a) => a.priority === 'Urgent').length,
+      students: announcements.filter((a) => a.audience === 'Students').length,
+    }),
+    [announcements]
+  );
+
+  const hasFilters = search.trim().length > 0 || audienceFilter !== 'All';
+  const resetFilters = (): void => {
+    setSearch('');
+    setAudienceFilter('All');
+  };
 
   const filteredAnnouncements = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -108,13 +124,39 @@ export function AnnouncementsView({
               setEditingAnnouncement(null);
               setFormOpen(true);
             }}
-            className="inline-flex h-10 items-center gap-2 rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-white hover:opacity-95"
+            className="inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-[var(--on-accent)] hover:opacity-95"
           >
-            <Plus className="h-4 w-4" aria-hidden="true" />
+            <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>New Broadcast</span>
           </button>
         }
       />
+
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <StatCard
+          label="Active Broadcasts"
+          value={counts.total}
+          icon={Megaphone}
+          tone="accent"
+          active={audienceFilter === 'All'}
+          onClick={() => setAudienceFilter('All')}
+        />
+        <StatCard
+          label="Urgent Alerts"
+          value={counts.urgent}
+          icon={AlertTriangle}
+          tone="danger"
+        />
+        <StatCard
+          label="Student Bulletins"
+          value={counts.students}
+          caption="Click to filter Students"
+          icon={Users}
+          tone="success"
+          active={audienceFilter === 'Students'}
+          onClick={() => setAudienceFilter((prev) => (prev === 'Students' ? 'All' : 'Students'))}
+        />
+      </section>
 
       <Card>
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
@@ -124,7 +166,7 @@ export function AnnouncementsView({
               aria-hidden="true"
             />
             <input
-              type="search"
+              type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search broadcast title or message..."
@@ -146,6 +188,22 @@ export function AnnouncementsView({
             ))}
           </select>
         </div>
+
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--text-muted)]">
+          <span>
+            Showing {filteredAnnouncements.length} of {announcements.length} broadcasts
+          </span>
+          {hasFilters ? (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="inline-flex items-center gap-1 font-medium text-[var(--accent-text)] hover:underline"
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Reset filters</span>
+            </button>
+          ) : null}
+        </div>
       </Card>
 
       {filteredAnnouncements.length === 0 ? (
@@ -153,6 +211,17 @@ export function AnnouncementsView({
           icon={Megaphone}
           title="No announcements found"
           message="Adjust the audience filter or publish a new campus broadcast."
+          action={
+            hasFilters ? (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2 text-[13px] font-medium text-[var(--text)] hover:border-[var(--accent)]"
+              >
+                Reset Filters
+              </button>
+            ) : undefined
+          }
         />
       ) : (
         <CardGrid>

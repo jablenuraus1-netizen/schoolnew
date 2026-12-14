@@ -12,14 +12,7 @@ import firebaseConfig from '../../firebase-applet-config.json';
 
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 
-const firestoreDatabaseId =
-  'firestoreDatabaseId' in firebaseConfig
-    ? (firebaseConfig as { firestoreDatabaseId?: string }).firestoreDatabaseId
-    : undefined;
-
-export const db = firestoreDatabaseId
-  ? getFirestore(app, firestoreDatabaseId)
-  : getFirestore(app);
+export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
 
 export const DRIVE_SCOPES = [

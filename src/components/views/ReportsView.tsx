@@ -1,5 +1,16 @@
 import { useMemo, useState } from 'react';
 import { Award, FileCheck, GraduationCap, Plus, Search } from 'lucide-react';
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
+import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 import { PageLayout } from '../../layouts/PageLayout';
 import type { PrintDocumentPayload, ReportCard, ReportStatus, Student } from '../../types/school';
 import { Card } from '../Card';
@@ -7,6 +18,7 @@ import { DeleteConfirmModal } from '../DeleteConfirmModal';
 import { EntityAvatar } from '../EntityAvatar';
 import { EntityFormModal } from '../EntityFormModal';
 import type { FieldConfig } from '../EntityFormModal';
+import { ChartDrilldownBanner, InteractiveChartTooltip } from '../InteractiveChart';
 import { PageHeader } from '../PageHeader';
 import { StatCard } from '../StatCard';
 import { Table } from '../Table';
@@ -31,6 +43,8 @@ type ReportFormValues = {
   status: ReportStatus;
   remarks: string;
 };
+
+type GpaTier = 'All' | 'Honors (3.80+)' | 'Merit (3.50-3.79)' | 'Standard (<3.50)';
 
 const REPORT_FIELDS: Array<FieldConfig<ReportFormValues>> = [
   { key: 'studentName', label: 'Student Name', type: 'text', placeholder: 'e.g. Maya Patel' },
@@ -65,9 +79,15 @@ const EMPTY_FORM: ReportFormValues = {
 const STATUS_FILTERS: Array<'All' | ReportStatus> = ['All', 'Published', 'Draft'];
 
 const STATUS_BADGE: Record<ReportStatus, string> = {
-  Published: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 ring-1 ring-emerald-500/30',
-  Draft: 'bg-amber-500/15 text-amber-600 dark:text-amber-300 ring-1 ring-amber-500/30',
+  Published: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-500/30',
+  Draft: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 ring-1 ring-amber-500/30',
 };
+
+function getGpaTier(gpa: number): Exclude<GpaTier, 'All'> {
+  if (gpa >= 3.8) return 'Honors (3.80+)';
+  if (gpa >= 3.5) return 'Merit (3.50-3.79)';
+  return 'Standard (<3.50)';
+}
 
 export function ReportsView({
   reports,
@@ -77,8 +97,11 @@ export function ReportsView({
   onDeleteReport,
   onPrintDocument,
 }: ReportsViewProps) {
+  const prefersReducedMotion = usePrefersReducedMotion();
+
   const [search, setSearch] = useState<string>('');
   const [statusFilter, setStatusFilter] = useState<'All' | ReportStatus>('All');
+  const [tierFilter, setTierFilter] = useState<GpaTier>('All');
   const [formOpen, setFormOpen] = useState<boolean>(false);
   const [editingReport, setEditingReport] = useState<ReportCard | null>(null);
   const [deletingReport, setDeletingReport] = useState<ReportCard | null>(null);
@@ -99,18 +122,55 @@ export function ReportsView({
     return { count, avgGpa, publishedCount, honorCount };
   }, [reports]);
 
+  const tierChartData = useMemo(() => {
+    const tiers: Array<{ tier: Exclude<GpaTier, 'All'>; color: string }> = [
+      { tier: 'Honors (3.80+)', color: 'var(--success)' },
+      { tier: 'Merit (3.50-3.79)', color: 'var(--accent)' },
+      { tier: 'Standard (<3.50)', color: 'var(--warning)' },
+    ];
+    return tiers.map(({ tier, color }) => {
+      const group = reports.filter((r) => getGpaTier(r.gpa) === tier);
+      const meanScore =
+        group.length > 0
+          ? Math.round(group.reduce((s, r) => s + r.averageScore, 0) / group.length)
+          : 0;
+      return {
+        tier,
+        color,
+        count: group.length,
+        meanScore,
+        detail: `${group.length} transcript${group.length === 1 ? '' : 's'} · ${meanScore}% avg score`,
+      };
+    });
+  }, [reports]);
+
   const filteredReports = useMemo(() => {
     const q = search.trim().toLowerCase();
     return reports.filter((rep) => {
       const matchesStatus = statusFilter === 'All' || rep.status === statusFilter;
+      const matchesTier = tierFilter === 'All' || getGpaTier(rep.gpa) === tierFilter;
       const matchesSearch =
         q.length === 0 ||
         rep.studentName.toLowerCase().includes(q) ||
         rep.term.toLowerCase().includes(q) ||
         rep.rank.toLowerCase().includes(q);
-      return matchesStatus && matchesSearch;
+      return matchesStatus && matchesTier && matchesSearch;
     });
-  }, [reports, search, statusFilter]);
+  }, [reports, search, statusFilter, tierFilter]);
+
+  const resetFilters = (): void => {
+    setSearch('');
+    setStatusFilter('All');
+    setTierFilter('All');
+  };
+
+  const hasActiveFilters =
+    search.trim().length > 0 || statusFilter !== 'All' || tierFilter !== 'All';
+
+  const selectedTier = useMemo(
+    () => (tierFilter === 'All' ? null : tierChartData.find((t) => t.tier === tierFilter) ?? null),
+    [tierChartData, tierFilter]
+  );
 
   const initialValues: ReportFormValues = editingReport
     ? {
@@ -130,6 +190,8 @@ export function ReportsView({
       header: 'Student & Remarks',
       minWidth: '240px',
       wrap: true,
+      sortable: true,
+      sortValue: (r) => r.studentName,
       render: (rep) => {
         const matchedStudent = studentByName.get(rep.studentName.toLowerCase());
         return (
@@ -151,15 +213,19 @@ export function ReportsView({
     {
       key: 'term',
       header: 'Term',
+      sortable: true,
+      sortValue: (r) => r.term,
       render: (rep) => <span className="text-[var(--text-muted)]">{rep.term}</span>,
     },
     {
       key: 'gpa',
       header: 'GPA / Avg',
       align: 'right',
+      sortable: true,
+      sortValue: (r) => r.gpa,
       render: (rep) => (
         <div className="tabular-nums">
-          <p className="m-0 font-mono font-semibold text-[var(--accent)]">{rep.gpa.toFixed(2)} GPA</p>
+          <p className="m-0 font-mono font-semibold text-[var(--accent-text)]">{rep.gpa.toFixed(2)} GPA</p>
           <p className="m-0 font-mono text-[12px] text-[var(--text-muted)]">{rep.averageScore}% avg</p>
         </div>
       ),
@@ -167,6 +233,8 @@ export function ReportsView({
     {
       key: 'rank',
       header: 'Standing',
+      sortable: true,
+      sortValue: (r) => r.rank,
       render: (rep) => (
         <span className="text-[12px] font-semibold text-[var(--success)]">{rep.rank}</span>
       ),
@@ -175,6 +243,8 @@ export function ReportsView({
       key: 'status',
       header: 'Status',
       align: 'right',
+      sortable: true,
+      sortValue: (r) => r.status,
       render: (rep) => (
         <span
           className={`inline-flex items-center rounded-[var(--radius-sm)] px-2 py-0.5 text-[12px] font-medium ${STATUS_BADGE[rep.status]}`}
@@ -228,19 +298,115 @@ export function ReportsView({
               setEditingReport(null);
               setFormOpen(true);
             }}
-            className="inline-flex h-10 items-center gap-2 rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-white hover:opacity-95"
+            className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-[var(--on-accent)] hover:opacity-95"
           >
-            <Plus className="h-4 w-4" aria-hidden="true" />
+            <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Add Report Card</span>
           </button>
         }
       />
 
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <StatCard label="Mean Term GPA" value={summary.avgGpa.toFixed(2)} icon={GraduationCap} tone="accent" />
-        <StatCard label="Honor Roll (>= 3.50)" value={summary.honorCount} icon={Award} tone="success" />
-        <StatCard label="Published Transcripts" value={`${summary.publishedCount}/${summary.count}`} icon={FileCheck} tone="accent" />
+        <StatCard
+          label="Mean Term GPA"
+          value={summary.avgGpa.toFixed(2)}
+          caption="Show all transcripts"
+          icon={GraduationCap}
+          tone="accent"
+          active={!hasActiveFilters}
+          onClick={resetFilters}
+        />
+        <StatCard
+          label="Honor Roll (>= 3.50)"
+          value={summary.honorCount}
+          caption="Filter 3.80+ Honors"
+          icon={Award}
+          tone="success"
+          active={tierFilter === 'Honors (3.80+)'}
+          onClick={() =>
+            setTierFilter((p) => (p === 'Honors (3.80+)' ? 'All' : 'Honors (3.80+)'))
+          }
+        />
+        <StatCard
+          label="Published Transcripts"
+          value={`${summary.publishedCount}/${summary.count}`}
+          caption="Filter Published"
+          icon={FileCheck}
+          tone="accent"
+          active={statusFilter === 'Published'}
+          onClick={() => setStatusFilter((p) => (p === 'Published' ? 'All' : 'Published'))}
+        />
       </section>
+
+      <Card
+        title="Academic Standing Tiers"
+        subtitle="Click any GPA tier bar to filter report cards below"
+      >
+        <div className="h-[195px] w-full">
+          <ResponsiveContainer width="100%" height={195}>
+            <BarChart
+              data={tierChartData}
+              margin={{ top: 10, right: 12, left: -16, bottom: 0 }}
+              onClick={(state) => {
+                const match = tierChartData.find((t) => t.tier === String(state?.activeLabel ?? ''));
+                if (match) {
+                  setTierFilter((prev) => (prev === match.tier ? 'All' : match.tier));
+                }
+              }}
+            >
+              <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false} />
+              <XAxis
+                dataKey="tier"
+                stroke="var(--text-muted)"
+                tick={{ fill: 'var(--text-muted)', fontSize: 12 }}
+                tickLine={false}
+                axisLine={false}
+              />
+              <YAxis
+                allowDecimals={false}
+                stroke="var(--text-muted)"
+                tick={{ fill: 'var(--text-muted)', fontSize: 12 }}
+                tickLine={false}
+                axisLine={false}
+              />
+              <Tooltip
+                cursor={{ fill: 'var(--accent-soft)' }}
+                content={
+                  <InteractiveChartTooltip
+                    valueFormatter={(val) => `${val} scholar${Number(val) === 1 ? '' : 's'}`}
+                    subtitle={(p) => (typeof p.detail === 'string' ? p.detail : undefined)}
+                    hint="Click tier bar to filter transcripts"
+                  />
+                }
+              />
+              <Bar
+                dataKey="count"
+                name="Scholars"
+                radius={[6, 6, 0, 0]}
+                cursor="pointer"
+                isAnimationActive={!prefersReducedMotion}
+                animationDuration={440}
+              >
+                {tierChartData.map((entry) => (
+                  <Cell
+                    key={entry.tier}
+                    fill={entry.color}
+                    fillOpacity={tierFilter !== 'All' && tierFilter !== entry.tier ? 0.35 : 0.92}
+                  />
+                ))}
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+
+        {selectedTier ? (
+          <ChartDrilldownBanner
+            label={selectedTier.tier}
+            detail={selectedTier.detail}
+            onClear={() => setTierFilter('All')}
+          />
+        ) : null}
+      </Card>
 
       <Card>
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
@@ -273,6 +439,21 @@ export function ReportsView({
             ))}
           </select>
         </div>
+
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--text-muted)]">
+          <span className="tabular-nums">
+            Showing {filteredReports.length} of {reports.length} transcripts
+          </span>
+          {hasActiveFilters ? (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="font-medium text-[var(--accent-text)] hover:underline"
+            >
+              Reset filters
+            </button>
+          ) : null}
+        </div>
       </Card>
 
       <Table
@@ -281,6 +462,17 @@ export function ReportsView({
         getRowKey={(rep) => rep.id}
         emptyTitle="No transcripts found"
         emptyMessage="Adjust your filter or generate a new student report card."
+        emptyAction={
+          hasActiveFilters ? (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2 text-[14px] font-medium text-[var(--text)] hover:border-[var(--accent)]"
+            >
+              Clear Filters
+            </button>
+          ) : undefined
+        }
         mobileTitle={(rep) => rep.studentName}
         mobileBadge={(rep) => (
           <span

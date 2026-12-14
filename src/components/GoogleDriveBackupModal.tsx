@@ -24,6 +24,7 @@ import {
   DriveUnauthorizedError,
   buildCampusBackupSnapshot,
   createDriveBackup,
+  createDriveModuleExport,
   deleteDriveBackup,
   downloadDriveBackup,
   listDriveBackups,
@@ -126,6 +127,39 @@ function GoogleSignInMaterialButton({
   );
 }
 
+type SaveTarget = 'full' | keyof CampusBackupCollections;
+
+const MODULE_EXPORT_OPTIONS: ReadonlyArray<{
+  key: keyof CampusBackupCollections;
+  label: string;
+}> = [
+  { key: 'students', label: 'Students Directory' },
+  { key: 'faculty', label: 'Faculty & Teaching Load' },
+  { key: 'staff', label: 'Staff HR & Payroll' },
+  { key: 'substitutes', label: 'Substitute Teachers' },
+  { key: 'invoices', label: 'Finance & Fee Invoices' },
+  { key: 'routes', label: 'Transport Bus Routes' },
+  { key: 'timetable', label: 'Timetable Schedule' },
+  { key: 'exams', label: 'Exams & Assessments' },
+  { key: 'reports', label: 'Report Cards & Transcripts' },
+  { key: 'homework', label: 'Homework & Assignments' },
+  { key: 'courses', label: 'Courses & Curriculum' },
+  { key: 'assignments', label: 'Subject Assignments' },
+  { key: 'admissions', label: 'Admissions Applications' },
+  { key: 'leaveRequests', label: 'Staff Leave Requests' },
+  { key: 'parents', label: 'Parent & Guardian Directory' },
+  { key: 'books', label: 'Library Catalog' },
+  { key: 'dormRooms', label: 'Hostel & Dorm Rooms' },
+  { key: 'menus', label: 'Cafeteria Menus' },
+  { key: 'inventory', label: 'Inventory & Assets' },
+  { key: 'medicalRecords', label: 'Health & Medical Records' },
+  { key: 'clubs', label: 'Clubs & Activities' },
+  { key: 'incidents', label: 'Behavior & Discipline' },
+  { key: 'events', label: 'Events & Calendar' },
+  { key: 'notices', label: 'Campus Notices' },
+  { key: 'announcements', label: 'Campus Announcements' },
+];
+
 export function GoogleDriveBackupModal({
   open,
   userEmail,
@@ -139,6 +173,9 @@ export function GoogleDriveBackupModal({
   const [driveToken, setDriveToken] = useState<string | null>(() => getDriveAccessToken());
   const [backups, setBackups] = useState<DriveBackupFile[]>([]);
   const [backupLabel, setBackupLabel] = useState<string>('');
+  const [saveTarget, setSaveTarget] = useState<SaveTarget>('full');
+  const [exportFormat, setExportFormat] = useState<'csv' | 'json'>('csv');
+  const [lastSavedFile, setLastSavedFile] = useState<DriveBackupFile | null>(null);
   const [isAuthenticating, setIsAuthenticating] = useState<boolean>(false);
   const [isLoadingList, setIsLoadingList] = useState<boolean>(false);
   const [isBackingUp, setIsBackingUp] = useState<boolean>(false);
@@ -259,18 +296,34 @@ export function GoogleDriveBackupModal({
     setIsBackingUp(true);
     setErrorMessage(null);
     try {
-      const snapshot = buildCampusBackupSnapshot(
-        schoolProfile,
-        collections,
-        userEmail ?? userName ?? 'Campus Administrator',
-        backupLabel
-      );
-      const created = await createDriveBackup(driveToken, snapshot, backupLabel);
+      let created: DriveBackupFile;
+      if (saveTarget === 'full') {
+        const snapshot = buildCampusBackupSnapshot(
+          schoolProfile,
+          collections,
+          userEmail ?? userName ?? 'Campus Administrator',
+          backupLabel
+        );
+        created = await createDriveBackup(driveToken, snapshot, backupLabel);
+      } else {
+        const option = MODULE_EXPORT_OPTIONS.find((opt) => opt.key === saveTarget);
+        const rows = collections[saveTarget] as unknown as Array<Record<string, unknown>>;
+        created = await createDriveModuleExport(
+          driveToken,
+          saveTarget,
+          option?.label ?? String(saveTarget),
+          rows,
+          exportFormat,
+          schoolProfile.schoolCode,
+          backupLabel
+        );
+      }
       setBackups((prev) => [created, ...prev]);
+      setLastSavedFile(created);
       setBackupLabel('');
       onNotify(
-        'Backup Saved to Drive',
-        `${created.name} (${formatFileSize(created.size)}) uploaded.`,
+        'Saved to Google Drive',
+        `${created.name} (${formatFileSize(created.size)}) saved to Drive.`,
         'success'
       );
     } catch (err) {
@@ -278,7 +331,7 @@ export function GoogleDriveBackupModal({
         clearDriveAccessToken();
         setErrorMessage(err.message);
       } else {
-        setErrorMessage(err instanceof Error ? err.message : 'Backup upload failed.');
+        setErrorMessage(err instanceof Error ? err.message : 'Save to Google Drive failed.');
       }
     } finally {
       setIsBackingUp(false);
@@ -379,10 +432,10 @@ export function GoogleDriveBackupModal({
                 id="drive-backup-title"
                 className="m-0 font-display text-[18px] font-semibold text-[var(--text)] wrap-anywhere"
               >
-                Google Drive Data Backup
+                Save Data to Google Drive
               </h2>
               <p className="m-0 mt-0.5 text-[12px] text-[var(--text-muted)] wrap-anywhere">
-                Save, manage, and restore full 27-module snapshots in your &ldquo;Oakridge Academy Backups&rdquo; Drive folder
+                Save full 27-module snapshots or individual module CSV/JSON files to your &ldquo;Oakridge Academy Backups&rdquo; Drive folder
               </p>
             </div>
           </div>
@@ -498,6 +551,52 @@ export function GoogleDriveBackupModal({
                 </button>
               </div>
 
+              <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-12">
+                <div className={saveTarget === 'full' ? 'sm:col-span-12' : 'sm:col-span-8'}>
+                  <label
+                    htmlFor="drive-save-target"
+                    className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.05em] text-[var(--text-muted)]"
+                  >
+                    Data to Save
+                  </label>
+                  <select
+                    id="drive-save-target"
+                    value={saveTarget}
+                    onChange={(e) => setSaveTarget(e.target.value as SaveTarget)}
+                    className="theme-input h-10 w-full rounded-[var(--radius-sm)] px-3 text-[13px] font-medium"
+                  >
+                    <option value="full">
+                      Full Campus Backup (All 27 Modules + Photos + School Profile)
+                    </option>
+                    {MODULE_EXPORT_OPTIONS.map((opt) => (
+                      <option key={opt.key} value={opt.key}>
+                        {opt.label} ({collections[opt.key].length} records)
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {saveTarget !== 'full' ? (
+                  <div className="sm:col-span-4">
+                    <label
+                      htmlFor="drive-export-format"
+                      className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.05em] text-[var(--text-muted)]"
+                    >
+                      File Format
+                    </label>
+                    <select
+                      id="drive-export-format"
+                      value={exportFormat}
+                      onChange={(e) => setExportFormat(e.target.value as 'csv' | 'json')}
+                      className="theme-input h-10 w-full rounded-[var(--radius-sm)] px-3 text-[13px] font-medium"
+                    >
+                      <option value="csv">CSV (Google Sheets ready)</option>
+                      <option value="json">JSON (Structured data)</option>
+                    </select>
+                  </div>
+                ) : null}
+              </div>
+
               <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center">
                 <input
                   type="text"
@@ -512,14 +611,20 @@ export function GoogleDriveBackupModal({
                     type="button"
                     onClick={() => void handleCreateBackup()}
                     disabled={isBackingUp}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 py-2 text-[13px] font-semibold text-white hover:opacity-95 disabled:opacity-60"
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 py-2 text-[13px] font-semibold text-[var(--on-accent)] hover:opacity-95 disabled:opacity-60"
                   >
                     {isBackingUp ? (
                       <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                     ) : (
                       <CloudUpload className="h-4 w-4" aria-hidden="true" />
                     )}
-                    <span>{isBackingUp ? 'Backing Up...' : 'Back Up Now'}</span>
+                    <span>
+                      {isBackingUp
+                        ? 'Saving...'
+                        : saveTarget === 'full'
+                          ? 'Save Backup to Drive'
+                          : `Save ${exportFormat.toUpperCase()} to Drive`}
+                    </span>
                   </button>
                   <button
                     type="button"
@@ -532,13 +637,32 @@ export function GoogleDriveBackupModal({
                   </button>
                 </div>
               </div>
+
+              {lastSavedFile ? (
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-sm)] border border-emerald-500/35 bg-emerald-500/10 px-3 py-2 text-[12px]">
+                  <span className="min-w-0 truncate font-medium text-emerald-700 dark:text-emerald-300">
+                    Saved: {lastSavedFile.name} ({formatFileSize(lastSavedFile.size)})
+                  </span>
+                  {lastSavedFile.webViewLink ? (
+                    <a
+                      href={lastSavedFile.webViewLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex shrink-0 items-center gap-1 font-semibold text-emerald-700 underline hover:opacity-80 dark:text-emerald-300"
+                    >
+                      <span>Open in Drive</span>
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                  ) : null}
+                </div>
+              ) : null}
             </div>
 
             {/* Saved Backups List */}
             <div>
               <div className="mb-2.5 flex items-center justify-between gap-2">
                 <h3 className="m-0 text-[14px] font-semibold text-[var(--text)]">
-                  Saved Google Drive Backups ({backups.length})
+                  Saved Google Drive Files ({backups.length})
                 </h3>
                 <span className="text-[12px] text-[var(--text-muted)]">
                   Folder: Oakridge Academy Backups
@@ -548,56 +672,71 @@ export function GoogleDriveBackupModal({
               {isLoadingList ? (
                 <div className="flex items-center justify-center gap-2 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface-2)] p-8 text-[13px] text-[var(--text-muted)]">
                   <Loader2 className="h-4 w-4 animate-spin text-[var(--accent)]" aria-hidden="true" />
-                  <span>Loading backup snapshots from Google Drive...</span>
+                  <span>Loading saved files from Google Drive...</span>
                 </div>
               ) : backups.length === 0 ? (
                 <div className="ui-empty-state rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface-2)] p-6 text-center">
                   <p className="m-0 text-[14px] font-medium text-[var(--text)]">
-                    No Google Drive backups yet
+                    No Google Drive files yet
                   </p>
                   <p className="m-0 mt-1 text-[12px] text-[var(--text-muted)]">
-                    Click &ldquo;Back Up Now&rdquo; above to create your first snapshot in Google Drive.
+                    Click &ldquo;Save Backup to Drive&rdquo; above to save your first file to Google Drive.
                   </p>
                 </div>
               ) : (
                 <div className="space-y-2">
                   {backups.map((file) => {
                     const isBusy = busyActionId === file.id;
+                    const isSnapshot =
+                      file.exportKind !== 'module' && file.mimeType !== 'text/csv';
                     return (
                       <div
                         key={file.id}
                         className="ui-list-item flex flex-col gap-3 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] p-3.5 sm:flex-row sm:items-center sm:justify-between"
                       >
                         <div className="min-w-0 flex-1">
-                          <p className="m-0 truncate font-mono text-[13px] font-semibold text-[var(--text)]">
-                            {file.name}
-                          </p>
+                          <div className="flex items-center gap-2">
+                            <p className="m-0 truncate font-mono text-[13px] font-semibold text-[var(--text)]">
+                              {file.name}
+                            </p>
+                            <span className="shrink-0 rounded bg-[var(--surface)] px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-[var(--text-muted)]">
+                              {file.mimeType === 'text/csv'
+                                ? 'CSV'
+                                : isSnapshot
+                                  ? 'Full Backup'
+                                  : 'Module JSON'}
+                            </span>
+                          </div>
                           <p className="m-0 mt-0.5 text-[12px] text-[var(--text-muted)] tabular-nums">
                             {formatModifiedDate(file.modifiedTime)} · {formatFileSize(file.size)}
                           </p>
                         </div>
 
                         <div className="flex shrink-0 flex-wrap items-center gap-1.5">
-                          <button
-                            type="button"
-                            disabled={isBusy}
-                            onClick={() => setPendingAction({ kind: 'restore', file })}
-                            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[var(--radius-sm)] border border-emerald-500/35 bg-emerald-500/12 px-3 py-1.5 text-[12px] font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/22 disabled:opacity-50"
-                          >
-                            <HardDriveDownload className="h-3.5 w-3.5" aria-hidden="true" />
-                            <span>Restore</span>
-                          </button>
+                          {isSnapshot ? (
+                            <>
+                              <button
+                                type="button"
+                                disabled={isBusy}
+                                onClick={() => setPendingAction({ kind: 'restore', file })}
+                                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[var(--radius-sm)] border border-emerald-500/35 bg-emerald-500/12 px-3 py-1.5 text-[12px] font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/22 disabled:opacity-50"
+                              >
+                                <HardDriveDownload className="h-3.5 w-3.5" aria-hidden="true" />
+                                <span>Restore</span>
+                              </button>
 
-                          <button
-                            type="button"
-                            disabled={isBusy}
-                            onClick={() => setPendingAction({ kind: 'overwrite', file })}
-                            title="Overwrite this backup file with current workspace data"
-                            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 text-[12px] font-medium text-[var(--text)] hover:border-[var(--accent)] disabled:opacity-50"
-                          >
-                            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                            <span>Update</span>
-                          </button>
+                              <button
+                                type="button"
+                                disabled={isBusy}
+                                onClick={() => setPendingAction({ kind: 'overwrite', file })}
+                                title="Overwrite this backup file with current workspace data"
+                                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 text-[12px] font-medium text-[var(--text)] hover:border-[var(--accent)] disabled:opacity-50"
+                              >
+                                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                                <span>Update</span>
+                              </button>
+                            </>
+                          ) : null}
 
                           {file.webViewLink ? (
                             <a
@@ -617,7 +756,7 @@ export function GoogleDriveBackupModal({
                             disabled={isBusy}
                             onClick={() => setPendingAction({ kind: 'delete', file })}
                             aria-label={`Delete ${file.name}`}
-                            title="Delete backup from Google Drive"
+                            title="Delete file from Google Drive"
                             className="inline-flex h-[38px] w-[38px] items-center justify-center rounded-[var(--radius-sm)] border border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300 hover:bg-rose-500/20 disabled:opacity-50"
                           >
                             <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -689,10 +828,10 @@ export function GoogleDriveBackupModal({
                   type="button"
                   disabled={busyActionId !== null}
                   onClick={() => void executeConfirmedAction()}
-                  className={`inline-flex min-h-[42px] items-center gap-2 rounded-[var(--radius-sm)] px-4 py-2 text-[13px] font-semibold text-white disabled:opacity-60 ${
+                  className={`inline-flex min-h-[42px] items-center gap-2 rounded-[var(--radius-sm)] px-4 py-2 text-[13px] font-semibold disabled:opacity-60 ${
                     pendingAction.kind === 'delete'
-                      ? 'bg-rose-600 hover:bg-rose-500'
-                      : 'bg-[var(--accent)] hover:opacity-95'
+                      ? 'bg-rose-600 text-white hover:bg-rose-500'
+                      : 'bg-[var(--accent)] text-[var(--on-accent)] hover:opacity-95'
                   }`}
                 >
                   {busyActionId ? (

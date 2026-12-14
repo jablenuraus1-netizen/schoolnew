@@ -12,6 +12,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ClipboardList,
+  Cloud,
   Coffee,
   CreditCard,
   Clock,
@@ -109,6 +110,8 @@ export interface SidebarProps {
   onOpenSchoolSettings?: () => void;
   onOpenThemes: () => void;
   onOpenAddStudent: () => void;
+  onOpenDriveBackup?: () => void;
+  driveConnected?: boolean;
   userName?: string | null;
   userRoleLabel?: string;
   isSignedIn?: boolean;
@@ -136,6 +139,8 @@ export function Sidebar({
   onOpenSchoolSettings,
   onOpenThemes,
   onOpenAddStudent,
+  onOpenDriveBackup,
+  driveConnected = false,
   userName,
   userRoleLabel = 'Dean of Academics',
   isSignedIn = false,
@@ -479,7 +484,7 @@ export function Sidebar({
               type="button"
               onClick={onCloseMobile}
               aria-label="Close navigation drawer"
-              className="flex h-9 w-9 items-center justify-center rounded-xl text-[var(--theme-text-subtle)] transition-colors hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none"
+              className="flex h-10 w-10 items-center justify-center rounded-xl text-[var(--theme-text-subtle)] transition-colors hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none"
             >
               <X className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -510,7 +515,7 @@ export function Sidebar({
           )}
         </div>
 
-        <nav aria-label="Primary Navigation" className="relative z-10 px-2 py-3">
+        <nav aria-label="Primary Navigation" className="relative z-10 min-h-0 flex-1 overflow-y-auto px-2 py-3">
           {isCompact ? (
             <div className="flex flex-col items-center gap-2">
               {/* Workspace Overview Button */}
@@ -538,7 +543,7 @@ export function Sidebar({
               <div className="my-0.5 h-px w-6 bg-[var(--theme-border)]" aria-hidden="true" />
 
               {/* 4 Section Hub Icons with Floating Glass Flyout Popover */}
-              {GROUPED_SECTIONS.map((section) => {
+              {GROUPED_SECTIONS.map((section, sectionIdx) => {
                 const SectionIcon = section.icon;
                 const items = navItems.filter((item) => item.section === section.id);
                 const containsActive = items.some((item) => item.key === activeView);
@@ -599,11 +604,15 @@ export function Sidebar({
                     </button>
 
                     {isFlyoutOpen ? (
-                      <div className="absolute left-full top-0 z-50 pl-2.5">
+                      <div
+                        className={`absolute left-full z-50 pl-2.5 ${
+                          sectionIdx >= 2 ? 'bottom-0 top-auto' : 'top-0'
+                        }`}
+                      >
                         <div
                           role="menu"
                           aria-label={`${section.label} modules`}
-                          className="theme-floating-rail w-60 rounded-2xl p-2.5 shadow-2xl"
+                          className="theme-floating-rail max-h-[calc(100vh-2rem)] w-60 overflow-y-auto rounded-2xl p-2.5 shadow-2xl"
                         >
                           <div className="mb-2 flex items-center justify-between border-b border-[var(--theme-border)] px-2 pb-1.5">
                             <span className="font-display text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-muted)]">
@@ -642,9 +651,10 @@ export function Sidebar({
                                     <span
                                       className={`shrink-0 rounded-md px-1.5 py-0.5 font-mono text-xs tabular-nums ${
                                         isActive
-                                          ? 'bg-white/20 text-white'
+                                          ? 'bg-black/15 dark:bg-white/20'
                                           : 'bg-[var(--theme-surface-alt)] text-[var(--theme-text-subtle)]'
                                       }`}
+                                      style={isActive ? { color: activeTheme.onPrimary } : undefined}
                                     >
                                       {item.badge}
                                     </span>
@@ -871,6 +881,40 @@ export function Sidebar({
           {!isCompact ? <span>Enroll Student</span> : null}
         </button>
 
+        {onOpenDriveBackup ? (
+          <button
+            type="button"
+            onClick={() => {
+              onOpenDriveBackup();
+              onCloseMobile();
+            }}
+            title={driveConnected ? 'Google Drive Connected · Save or Restore' : 'Save Data to Google Drive'}
+            aria-label="Save Data to Google Drive"
+            className={`mb-1.5 flex w-full items-center gap-2 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface-alt)] px-2.5 py-1.5 text-xs transition-all duration-200 hover:border-[var(--theme-border-strong)] hover:bg-[var(--theme-surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none ${
+              isCompact ? 'justify-center px-2 py-2' : 'justify-between'
+            }`}
+          >
+            <span className="flex min-w-0 items-center gap-2">
+              <Cloud
+                className={`h-4 w-4 shrink-0 ${
+                  driveConnected ? 'text-emerald-500' : 'text-[var(--theme-primary-text)]'
+                }`}
+                aria-hidden="true"
+              />
+              {!isCompact ? (
+                <span className="truncate font-medium text-[var(--theme-text)]">
+                  Save to Drive
+                </span>
+              ) : null}
+            </span>
+            {!isCompact && driveConnected ? (
+              <span className="shrink-0 rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-300">
+                Synced
+              </span>
+            ) : null}
+          </button>
+        ) : null}
+
         <button
           type="button"
           onClick={() => {
@@ -960,7 +1004,7 @@ export function Sidebar({
       <aside
         ref={desktopAsideRef}
         aria-label="Desktop Navigation"
-        className={`theme-floating-rail m-2.5 mr-0 hidden shrink-0 flex-col rounded-2xl transition-[width,transform,box-shadow] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] lg:sticky lg:top-2.5 lg:z-30 lg:flex lg:self-start lg:min-h-[calc(100vh-3.25rem)] motion-reduce:transition-none ${
+        className={`theme-floating-rail m-2.5 mr-0 hidden shrink-0 flex-col rounded-2xl transition-[width,transform,box-shadow] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] lg:sticky lg:top-2.5 lg:z-30 lg:flex lg:max-h-[calc(100vh-1.5rem)] lg:min-h-[calc(100vh-3.25rem)] lg:self-start motion-reduce:transition-none ${
           collapsed ? 'w-[72px]' : 'w-[258px]'
         }`}
       >

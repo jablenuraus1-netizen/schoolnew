@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Banknote, CalendarCheck, Plus, Search, UserCheck } from 'lucide-react';
+import { Banknote, CalendarCheck, Plus, RotateCcw, Search, UserCheck } from 'lucide-react';
 import { PageLayout } from '../../layouts/PageLayout';
 import {
   getEntityPhoto,
@@ -101,9 +101,9 @@ const EMPTY_FORM: SubFormValues = {
 };
 
 const STATUS_BADGE: Record<SubstituteStatus, string> = {
-  Available: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 ring-1 ring-emerald-500/30',
-  Assigned: 'bg-sky-500/15 text-sky-600 dark:text-sky-300 ring-1 ring-sky-500/30',
-  'On Leave': 'bg-amber-500/15 text-amber-600 dark:text-amber-300 ring-1 ring-amber-500/30',
+  Available: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-500/30',
+  Assigned: 'bg-sky-500/15 text-sky-700 dark:text-sky-300 ring-1 ring-sky-500/30',
+  'On Leave': 'bg-amber-500/15 text-amber-700 dark:text-amber-300 ring-1 ring-amber-500/30',
 };
 
 export function SubstitutesView({
@@ -128,6 +128,12 @@ export function SubstitutesView({
         : 0;
     return { availableCount, assignedCount, avgRate };
   }, [substitutes]);
+
+  const hasFilters = search.trim().length > 0 || statusFilter !== 'All';
+  const resetFilters = (): void => {
+    setSearch('');
+    setStatusFilter('All');
+  };
 
   const filteredSubs = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -181,6 +187,8 @@ export function SubstitutesView({
       key: 'educator',
       header: 'Substitute Educator',
       minWidth: '220px',
+      sortable: true,
+      sortValue: (sub) => sub.name,
       render: (sub) => (
         <div className="flex items-center gap-3">
           <EntityAvatar entityId={sub.id} name={sub.name} size="sm" tone="secondary" />
@@ -210,6 +218,8 @@ export function SubstitutesView({
     {
       key: 'coverage',
       header: 'Coverage & Room',
+      sortable: true,
+      sortValue: (sub) => sub.coveringFor,
       render: (sub) => (
         <div>
           <p className="m-0 text-[14px] font-medium text-[var(--text)]">{sub.coveringFor}</p>
@@ -221,6 +231,8 @@ export function SubstitutesView({
       key: 'rate',
       header: 'Daily Rate',
       align: 'right',
+      sortable: true,
+      sortValue: (sub) => sub.dailyRate,
       render: (sub) => (
         <span className="font-mono font-semibold text-[var(--text)] tabular-nums">
           ${sub.dailyRate}/day
@@ -231,6 +243,8 @@ export function SubstitutesView({
       key: 'status',
       header: 'Status',
       align: 'right',
+      sortable: true,
+      sortValue: (sub) => sub.status,
       render: (sub) => (
         <span
           className={`inline-flex items-center rounded-[var(--radius-sm)] px-2 py-0.5 text-[12px] font-medium ${STATUS_BADGE[sub.status]}`}
@@ -271,18 +285,39 @@ export function SubstitutesView({
               setEditingSub(null);
               setFormOpen(true);
             }}
-            className="inline-flex h-10 items-center gap-2 rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-white hover:opacity-95"
+            className="inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-[var(--on-accent)] hover:opacity-95"
           >
-            <Plus className="h-4 w-4" aria-hidden="true" />
+            <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Add Substitute</span>
           </button>
         }
       />
 
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <StatCard label="Ready for Dispatch" value={metrics.availableCount} icon={UserCheck} tone="success" />
-        <StatCard label="Active Assignments" value={metrics.assignedCount} icon={CalendarCheck} tone="accent" />
-        <StatCard label="Mean Daily Stipend" value={`$${metrics.avgRate}/day`} icon={Banknote} tone="accent" />
+        <StatCard
+          label="Ready for Dispatch"
+          value={metrics.availableCount}
+          icon={UserCheck}
+          tone="success"
+          active={statusFilter === 'Available'}
+          onClick={() => setStatusFilter((prev) => (prev === 'Available' ? 'All' : 'Available'))}
+        />
+        <StatCard
+          label="Active Assignments"
+          value={metrics.assignedCount}
+          icon={CalendarCheck}
+          tone="accent"
+          active={statusFilter === 'Assigned'}
+          onClick={() => setStatusFilter((prev) => (prev === 'Assigned' ? 'All' : 'Assigned'))}
+        />
+        <StatCard
+          label="Mean Daily Stipend"
+          value={`$${metrics.avgRate}/day`}
+          icon={Banknote}
+          tone="accent"
+          active={statusFilter === 'All'}
+          onClick={() => setStatusFilter('All')}
+        />
       </section>
 
       <Card>
@@ -293,7 +328,7 @@ export function SubstitutesView({
               aria-hidden="true"
             />
             <input
-              type="search"
+              type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search substitute, subject, credential, or room..."
@@ -315,6 +350,22 @@ export function SubstitutesView({
             <option value="On Leave">On Leave</option>
           </select>
         </div>
+
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--text-muted)]">
+          <span>
+            Showing {filteredSubs.length} of {substitutes.length} substitutes
+          </span>
+          {hasFilters ? (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="inline-flex items-center gap-1 font-medium text-[var(--accent-text)] hover:underline"
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Reset filters</span>
+            </button>
+          ) : null}
+        </div>
       </Card>
 
       <Table
@@ -323,6 +374,17 @@ export function SubstitutesView({
         getRowKey={(sub) => sub.id}
         emptyTitle="No substitute teachers match filter"
         emptyMessage="Change the availability dropdown or add an on-call educator."
+        emptyAction={
+          hasFilters ? (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2 text-[13px] font-medium text-[var(--text)] hover:border-[var(--accent)]"
+            >
+              Reset Filters
+            </button>
+          ) : undefined
+        }
         mobileTitle={(sub) => sub.name}
         mobileBadge={(sub) => (
           <span

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Plus, Search } from 'lucide-react';
+import { CalendarClock, Plus, RotateCcw, Search, Users } from 'lucide-react';
 import { PageLayout } from '../../layouts/PageLayout';
 import type { Department, TimetableSession } from '../../types/school';
 import { Card } from '../Card';
@@ -7,6 +7,7 @@ import { DeleteConfirmModal } from '../DeleteConfirmModal';
 import { EntityFormModal } from '../EntityFormModal';
 import type { FieldConfig } from '../EntityFormModal';
 import { PageHeader } from '../PageHeader';
+import { StatCard } from '../StatCard';
 import { Table } from '../Table';
 import type { TableColumn } from '../Table';
 import { TableRowActions } from '../TableActionButtons';
@@ -61,10 +62,10 @@ const EMPTY_FORM: TimetableFormValues = {
 const DAYS = ['All', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
 
 const DEPT_BADGE: Record<Department, string> = {
-  STEM: 'bg-sky-500/15 text-sky-600 dark:text-sky-300 ring-1 ring-sky-500/30',
-  Humanities: 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 ring-1 ring-indigo-500/30',
-  Arts: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 ring-1 ring-emerald-500/30',
-  Athletics: 'bg-amber-500/15 text-amber-600 dark:text-amber-300 ring-1 ring-amber-500/30',
+  STEM: 'bg-sky-500/15 text-sky-700 dark:text-sky-300 ring-1 ring-sky-500/30',
+  Humanities: 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 ring-1 ring-indigo-500/30',
+  Arts: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-500/30',
+  Athletics: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 ring-1 ring-amber-500/30',
 };
 
 export function TimetableView({
@@ -78,6 +79,18 @@ export function TimetableView({
   const [formOpen, setFormOpen] = useState<boolean>(false);
   const [editingSession, setEditingSession] = useState<TimetableSession | null>(null);
   const [deletingSession, setDeletingSession] = useState<TimetableSession | null>(null);
+
+  const metrics = useMemo(() => {
+    const uniqueTeachers = new Set(sessions.map((s) => s.teacher)).size;
+    const mondayCount = sessions.filter((s) => s.day === 'Monday').length;
+    return { total: sessions.length, uniqueTeachers, mondayCount };
+  }, [sessions]);
+
+  const hasFilters = search.trim().length > 0 || dayFilter !== 'All';
+  const resetFilters = (): void => {
+    setSearch('');
+    setDayFilter('All');
+  };
 
   const filteredSessions = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -110,12 +123,14 @@ export function TimetableView({
       key: 'period',
       header: 'Period & Time',
       minWidth: '170px',
+      sortable: true,
+      sortValue: (session) => `${session.day} ${session.period}`,
       render: (session) => (
         <div>
           <p className="m-0 font-semibold text-[var(--text)]">
             {session.day} · {session.period}
           </p>
-          <p className="m-0 font-mono text-[12px] text-[var(--accent)] tabular-nums">
+          <p className="m-0 font-mono text-[12px] text-[var(--accent-text)] tabular-nums">
             {session.time}
           </p>
         </div>
@@ -125,22 +140,30 @@ export function TimetableView({
       key: 'subject',
       header: 'Subject',
       minWidth: '160px',
+      sortable: true,
+      sortValue: (session) => session.subject,
       render: (session) => <span className="font-semibold text-[var(--text)] wrap-anywhere">{session.subject}</span>,
     },
     {
       key: 'teacher',
       header: 'Teacher',
+      sortable: true,
+      sortValue: (session) => session.teacher,
       render: (session) => <span className="text-[var(--text-muted)] wrap-anywhere">{session.teacher}</span>,
     },
     {
       key: 'room',
       header: 'Room',
+      sortable: true,
+      sortValue: (session) => session.room,
       render: (session) => <span className="text-[var(--text-muted)]">{session.room}</span>,
     },
     {
       key: 'department',
       header: 'Department',
       align: 'right',
+      sortable: true,
+      sortValue: (session) => session.department,
       render: (session) => (
         <span
           className={`inline-flex items-center rounded-[var(--radius-sm)] px-2 py-0.5 text-[12px] font-medium ${DEPT_BADGE[session.department]}`}
@@ -179,13 +202,39 @@ export function TimetableView({
               setEditingSession(null);
               setFormOpen(true);
             }}
-            className="inline-flex h-10 items-center gap-2 rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-white hover:opacity-95"
+            className="inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-[var(--on-accent)] hover:opacity-95"
           >
-            <Plus className="h-4 w-4" aria-hidden="true" />
+            <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Add Period</span>
           </button>
         }
       />
+
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <StatCard
+          label="Scheduled Blocks"
+          value={metrics.total}
+          icon={CalendarClock}
+          tone="accent"
+          active={dayFilter === 'All'}
+          onClick={() => setDayFilter('All')}
+        />
+        <StatCard
+          label="Active Instructors"
+          value={metrics.uniqueTeachers}
+          icon={Users}
+          tone="success"
+        />
+        <StatCard
+          label="Monday Blocks"
+          value={metrics.mondayCount}
+          caption="Click to filter Monday"
+          icon={CalendarClock}
+          tone="accent"
+          active={dayFilter === 'Monday'}
+          onClick={() => setDayFilter((prev) => (prev === 'Monday' ? 'All' : 'Monday'))}
+        />
+      </section>
 
       <Card>
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
@@ -195,7 +244,7 @@ export function TimetableView({
               aria-hidden="true"
             />
             <input
-              type="search"
+              type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search subject, teacher, period, or room..."
@@ -218,6 +267,22 @@ export function TimetableView({
             ))}
           </select>
         </div>
+
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--text-muted)]">
+          <span>
+            Showing {filteredSessions.length} of {sessions.length} periods
+          </span>
+          {hasFilters ? (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="inline-flex items-center gap-1 font-medium text-[var(--accent-text)] hover:underline"
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Reset filters</span>
+            </button>
+          ) : null}
+        </div>
       </Card>
 
       <Table
@@ -226,6 +291,17 @@ export function TimetableView({
         getRowKey={(s) => s.id}
         emptyTitle="No timetable blocks found"
         emptyMessage="Adjust your weekday filter or schedule a new instructional block."
+        emptyAction={
+          hasFilters ? (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2 text-[13px] font-medium text-[var(--text)] hover:border-[var(--accent)]"
+            >
+              Reset Filters
+            </button>
+          ) : undefined
+        }
         mobileTitle={(s) => s.subject}
         mobileBadge={(s) => (
           <span

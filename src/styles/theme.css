@@ -53,8 +53,8 @@
 :is(
     .card,
     .ui-card,
-    [class*="card"]:not(.ui-modal-panel):not(.ui-page-shell):not(.ui-empty-state):not(.ui-no-lift):not(.ui-list-item),
-    [class*="Card"]:not(.ui-modal-panel):not(.ui-page-shell):not(.ui-empty-state):not(.ui-no-lift):not(.ui-list-item),
+    [class*="card"]:not(.ui-modal-panel):not(.ui-page-shell):not(.ui-empty-state):not(.ui-no-lift):not(.ui-list-item):not(.recharts-wrapper),
+    [class*="Card"]:not(.ui-modal-panel):not(.ui-page-shell):not(.ui-empty-state):not(.ui-no-lift):not(.ui-list-item):not(.recharts-wrapper),
     article:not(.ui-empty-state):not(.ui-no-lift):not(.ui-list-item),
     .theme-glass-panel:not(.ui-modal-panel):not(.ui-no-lift),
     .theme-surface-card:not(.ui-modal-panel):not(.ui-no-lift),

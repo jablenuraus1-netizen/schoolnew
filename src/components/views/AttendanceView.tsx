@@ -1,14 +1,28 @@
 import { useMemo, useState } from 'react';
-import { Activity, Minus, Plus, RotateCcw, Search, UserCheck, UserX } from 'lucide-react';
+import {
+  Activity,
+  BarChart3,
+  Minus,
+  Plus,
+  RotateCcw,
+  Search,
+  TrendingUp,
+  UserCheck,
+  UserX,
+} from 'lucide-react';
 import {
   Area,
   AreaChart,
+  Bar,
+  BarChart,
   CartesianGrid,
+  Cell,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from 'recharts';
+import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 import { PageLayout } from '../../layouts/PageLayout';
 import type { GradeBand, Student } from '../../types/school';
 import { Card } from '../Card';
@@ -16,6 +30,11 @@ import { DeleteConfirmModal } from '../DeleteConfirmModal';
 import { EntityAvatar } from '../EntityAvatar';
 import { EntityFormModal } from '../EntityFormModal';
 import type { FieldConfig } from '../EntityFormModal';
+import {
+  ChartDrilldownBanner,
+  InteractiveChartTooltip,
+  InteractiveLegend,
+} from '../InteractiveChart';
 import { PageHeader } from '../PageHeader';
 import { StatCard } from '../StatCard';
 import { Table } from '../Table';
@@ -86,32 +105,11 @@ const ADD_FIELDS: Array<FieldConfig<NewAttendanceStudentForm>> = [
 ];
 
 interface CohortPoint {
+  gradeNum: GradeBand;
   grade: string;
   presentRate: number;
   participation: number;
-}
-
-function CohortTooltip({
-  active,
-  payload,
-  label,
-}: {
-  active?: boolean;
-  payload?: Array<{ name?: string | number; value?: number | string }>;
-  label?: string | number;
-}) {
-  if (!active || !payload || payload.length === 0) return null;
-  return (
-    <div className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-[12px] shadow-[var(--shadow)]">
-      <p className="m-0 mb-1 font-semibold text-[var(--text)]">{String(label)}</p>
-      {payload.map((entry, idx) => (
-        <div key={`${String(entry.name)}-${idx}`} className="flex items-center justify-between gap-4">
-          <span className="text-[var(--text-muted)]">{String(entry.name)}</span>
-          <span className="font-mono font-semibold text-[var(--text)] tabular-nums">{entry.value}%</span>
-        </div>
-      ))}
-    </div>
-  );
+  detail: string;
 }
 
 const GRADES: GradeBand[] = [6, 7, 8, 9, 10, 11, 12];
@@ -132,8 +130,13 @@ export function AttendanceView({
   onRemoveAttendanceEntry,
   onResetSampleData,
 }: AttendanceViewProps) {
+  const prefersReducedMotion = usePrefersReducedMotion();
+
   const [search, setSearch] = useState<string>('');
   const [presenceFilter, setPresenceFilter] = useState<'All' | 'Present' | 'Absent'>('All');
+  const [gradeFilter, setGradeFilter] = useState<'All' | GradeBand>('All');
+  const [chartType, setChartType] = useState<'area' | 'bar'>('area');
+  const [hiddenSeries, setHiddenSeries] = useState<Set<string>>(() => new Set());
   const [addOpen, setAddOpen] = useState<boolean>(false);
   const [editingStudent, setEditingStudent] = useState<Student | null>(null);
   const [deletingStudent, setDeletingStudent] = useState<Student | null>(null);
@@ -160,29 +163,67 @@ export function AttendanceView({
       const matchesPresence =
         presenceFilter === 'All' ||
         (presenceFilter === 'Present' ? student.presentToday : !student.presentToday);
+      const matchesGrade = gradeFilter === 'All' || student.grade === gradeFilter;
       const matchesSearch =
         q.length === 0 ||
         student.name.toLowerCase().includes(q) ||
         student.homeroom.toLowerCase().includes(q);
-      return matchesPresence && matchesSearch;
+      return matchesPresence && matchesGrade && matchesSearch;
     });
-  }, [students, search, presenceFilter]);
+  }, [students, search, presenceFilter, gradeFilter]);
 
   const cohortChartData: CohortPoint[] = useMemo(() => {
     return GRADES.map((grade) => {
       const group = students.filter((s) => s.grade === grade);
       if (group.length === 0) {
-        return { grade: `Gr ${grade}`, presentRate: 0, participation: 0 };
+        return {
+          gradeNum: grade,
+          grade: `Gr ${grade}`,
+          presentRate: 0,
+          participation: 0,
+          detail: 'No students enrolled',
+        };
       }
-      const presentRate = Math.round(
-        (group.filter((s) => s.presentToday).length / group.length) * 100
-      );
+      const presentCount = group.filter((s) => s.presentToday).length;
+      const presentRate = Math.round((presentCount / group.length) * 100);
       const participation = Math.round(
         group.reduce((sum, s) => sum + s.participationScore, 0) / group.length
       );
-      return { grade: `Gr ${grade}`, presentRate, participation };
+      return {
+        gradeNum: grade,
+        grade: `Gr ${grade}`,
+        presentRate,
+        participation,
+        detail: `${presentCount}/${group.length} checked in today`,
+      };
     });
   }, [students]);
+
+  const toggleSeries = (key: string): void => {
+    setHiddenSeries((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else if (next.size < 1) next.add(key);
+      return next;
+    });
+  };
+
+  const resetFilters = (): void => {
+    setSearch('');
+    setPresenceFilter('All');
+    setGradeFilter('All');
+  };
+
+  const hasActiveFilters =
+    search.trim().length > 0 || presenceFilter !== 'All' || gradeFilter !== 'All';
+
+  const selectedCohort = useMemo(
+    () =>
+      gradeFilter === 'All'
+        ? null
+        : cohortChartData.find((c) => c.gradeNum === gradeFilter) ?? null,
+    [cohortChartData, gradeFilter]
+  );
 
   const editInitialValues: AttendanceEditForm = editingStudent
     ? {
@@ -203,6 +244,8 @@ export function AttendanceView({
       key: 'student',
       header: 'Student',
       minWidth: '200px',
+      sortable: true,
+      sortValue: (s) => s.name,
       render: (student) => (
         <div className="flex items-center gap-3">
           <EntityAvatar entityId={student.id} name={student.name} size="sm" />
@@ -218,6 +261,8 @@ export function AttendanceView({
     {
       key: 'placement',
       header: 'Placement',
+      sortable: true,
+      sortValue: (s) => s.grade,
       render: (student) => (
         <span className="font-mono text-[12px] text-[var(--text-muted)] tabular-nums">
           Grade {student.grade} · {student.homeroom}
@@ -227,15 +272,17 @@ export function AttendanceView({
     {
       key: 'checkin',
       header: 'Check-In',
+      sortable: true,
+      sortValue: (s) => (s.presentToday ? 1 : 0),
       render: (student) => (
         <button
           type="button"
           onClick={() => onTogglePresent(student.id)}
           aria-pressed={student.presentToday}
-          className={`rounded-[var(--radius-sm)] px-3 py-1 text-[12px] font-semibold transition-colors ${
+          className={`min-h-[34px] rounded-[var(--radius-sm)] px-3 py-1 text-[12px] font-semibold transition-colors ${
             student.presentToday
-              ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 ring-1 ring-emerald-500/30 hover:bg-emerald-500/25'
-              : 'bg-rose-500/15 text-rose-600 dark:text-rose-300 ring-1 ring-rose-500/30 hover:bg-rose-500/25'
+              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-500/30 hover:bg-emerald-500/25'
+              : 'bg-rose-500/15 text-rose-700 dark:text-rose-300 ring-1 ring-rose-500/30 hover:bg-rose-500/25'
           }`}
         >
           {student.presentToday ? 'Present' : 'Absent'}
@@ -246,6 +293,9 @@ export function AttendanceView({
       key: 'participation',
       header: 'Participation',
       minWidth: '240px',
+      mobileFullWidth: true,
+      sortable: true,
+      sortValue: (s) => s.participationScore,
       render: (student) => (
         <div className="flex items-center gap-2">
           <button
@@ -254,7 +304,7 @@ export function AttendanceView({
             onClick={() =>
               onUpdateParticipation(student.id, Math.max(0, student.participationScore - 5))
             }
-            className="flex h-8 w-8 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text-muted)] hover:text-[var(--text)]"
+            className="flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text-muted)] hover:text-[var(--text)] sm:h-[36px] sm:w-[36px]"
           >
             <Minus className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
@@ -265,7 +315,7 @@ export function AttendanceView({
             value={student.participationScore}
             aria-label={`Participation slider for ${student.name}`}
             onChange={(e) => onUpdateParticipation(student.id, Number(e.target.value))}
-            className="h-2 w-24 cursor-pointer accent-[var(--accent)]"
+            className="h-2 min-w-[76px] flex-1 cursor-pointer accent-[var(--accent)]"
           />
           <button
             type="button"
@@ -273,11 +323,11 @@ export function AttendanceView({
             onClick={() =>
               onUpdateParticipation(student.id, Math.min(100, student.participationScore + 5))
             }
-            className="flex h-8 w-8 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text-muted)] hover:text-[var(--text)]"
+            className="flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text-muted)] hover:text-[var(--text)] sm:h-[36px] sm:w-[36px]"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
-          <span className="w-12 text-right font-mono text-[12px] font-semibold text-[var(--accent)] tabular-nums">
+          <span className="w-12 shrink-0 text-right font-mono text-[12px] font-semibold text-[var(--accent-text)] tabular-nums">
             {student.participationScore}%
           </span>
         </div>
@@ -308,17 +358,17 @@ export function AttendanceView({
             <button
               type="button"
               onClick={onResetSampleData}
-              className="inline-flex h-10 items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] px-3 text-[14px] font-medium text-[var(--text)] hover:bg-[var(--surface-2)]"
+              className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] px-3 text-[14px] font-medium text-[var(--text)] hover:bg-[var(--surface-2)]"
             >
-              <RotateCcw className="h-4 w-4" aria-hidden="true" />
+              <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Reset Roll Call</span>
             </button>
             <button
               type="button"
               onClick={() => setAddOpen(true)}
-              className="inline-flex h-10 items-center gap-2 rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-white hover:opacity-95"
+              className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-[var(--on-accent)] hover:opacity-95"
             >
-              <Plus className="h-4 w-4" aria-hidden="true" />
+              <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Add Entry</span>
             </button>
           </>
@@ -329,8 +379,13 @@ export function AttendanceView({
         <StatCard
           label="Present Today"
           value={`${summary.presentCount}/${summary.total}`}
+          caption="Filter present"
           icon={UserCheck}
           tone="success"
+          active={presenceFilter === 'Present'}
+          onClick={() =>
+            setPresenceFilter((prev) => (prev === 'Present' ? 'All' : 'Present'))
+          }
         />
         <StatCard
           label="Live Presence Rate"
@@ -347,64 +402,235 @@ export function AttendanceView({
         <StatCard
           label="Absent Follow-Up"
           value={summary.absentCount}
+          caption="Filter absent"
           icon={UserX}
           tone={summary.absentCount > 0 ? 'warning' : 'success'}
+          active={presenceFilter === 'Absent'}
+          onClick={() =>
+            setPresenceFilter((prev) => (prev === 'Absent' ? 'All' : 'Absent'))
+          }
         />
       </section>
 
       <Card
         title="Grade Cohort Live Snapshot"
-        subtitle="Live presence compared against participation score across grades 6–12"
+        subtitle="Live presence vs participation across grades 6–12 · Click any grade to filter roll call"
+        action={
+          <div
+            role="group"
+            aria-label="Attendance chart type"
+            className="inline-flex rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] p-0.5"
+          >
+            <button
+              type="button"
+              onClick={() => setChartType('area')}
+              aria-pressed={chartType === 'area'}
+              className={`inline-flex h-8 items-center gap-1 rounded-[calc(var(--radius-sm)-2px)] px-2.5 text-[12px] font-medium transition-colors ${
+                chartType === 'area'
+                  ? 'bg-[var(--accent)] text-[var(--on-accent)]'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+              }`}
+            >
+              <TrendingUp className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Area</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setChartType('bar')}
+              aria-pressed={chartType === 'bar'}
+              className={`inline-flex h-8 items-center gap-1 rounded-[calc(var(--radius-sm)-2px)] px-2.5 text-[12px] font-medium transition-colors ${
+                chartType === 'bar'
+                  ? 'bg-[var(--accent)] text-[var(--on-accent)]'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+              }`}
+            >
+              <BarChart3 className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Bars</span>
+            </button>
+          </div>
+        }
       >
-        <div className="h-[220px] w-full">
-          <ResponsiveContainer width="100%" height={220}>
-            <AreaChart data={cohortChartData} margin={{ top: 10, right: 12, left: -16, bottom: 0 }}>
-              <defs>
-                <linearGradient id="attPresenceGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="var(--accent)" stopOpacity={0.35} />
-                  <stop offset="95%" stopColor="var(--accent)" stopOpacity={0.02} />
-                </linearGradient>
-                <linearGradient id="attPartGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="var(--success)" stopOpacity={0.3} />
-                  <stop offset="95%" stopColor="var(--success)" stopOpacity={0.02} />
-                </linearGradient>
-              </defs>
-              <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false} />
-              <XAxis
-                dataKey="grade"
-                stroke="var(--text-muted)"
-                tick={{ fill: 'var(--text-muted)', fontSize: 12 }}
-                tickLine={false}
-                axisLine={false}
-              />
-              <YAxis
-                domain={[0, 100]}
-                stroke="var(--text-muted)"
-                tick={{ fill: 'var(--text-muted)', fontSize: 12 }}
-                tickLine={false}
-                axisLine={false}
-                tickFormatter={(val: number) => `${val}%`}
-              />
-              <Tooltip content={<CohortTooltip />} />
-              <Area
-                type="monotone"
-                dataKey="presentRate"
-                name="Present Today"
-                stroke="var(--accent)"
-                strokeWidth={2}
-                fill="url(#attPresenceGrad)"
-              />
-              <Area
-                type="monotone"
-                dataKey="participation"
-                name="Participation"
-                stroke="var(--success)"
-                strokeWidth={2}
-                fill="url(#attPartGrad)"
-              />
-            </AreaChart>
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <InteractiveLegend
+            items={[
+              { key: 'presentRate', label: 'Present Today %', color: 'var(--accent)' },
+              { key: 'participation', label: 'Participation %', color: 'var(--success)' },
+            ]}
+            hiddenKeys={hiddenSeries}
+            onToggle={toggleSeries}
+          />
+        </div>
+
+        <div className="h-[230px] w-full">
+          <ResponsiveContainer width="100%" height={230}>
+            {chartType === 'area' ? (
+              <AreaChart
+                data={cohortChartData}
+                margin={{ top: 10, right: 12, left: -16, bottom: 0 }}
+                onClick={(state) => {
+                  const lbl = state?.activeLabel;
+                  const match = cohortChartData.find((c) => c.grade === String(lbl ?? ''));
+                  if (match) {
+                    setGradeFilter((prev) =>
+                      prev === match.gradeNum ? 'All' : match.gradeNum
+                    );
+                  }
+                }}
+              >
+                <defs>
+                  <linearGradient id="attPresenceGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="var(--accent)" stopOpacity={0.35} />
+                    <stop offset="95%" stopColor="var(--accent)" stopOpacity={0.02} />
+                  </linearGradient>
+                  <linearGradient id="attPartGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="var(--success)" stopOpacity={0.3} />
+                    <stop offset="95%" stopColor="var(--success)" stopOpacity={0.02} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false} />
+                <XAxis
+                  dataKey="grade"
+                  stroke="var(--text-muted)"
+                  tick={{ fill: 'var(--text-muted)', fontSize: 12 }}
+                  tickLine={false}
+                  axisLine={false}
+                />
+                <YAxis
+                  domain={[0, 100]}
+                  stroke="var(--text-muted)"
+                  tick={{ fill: 'var(--text-muted)', fontSize: 12 }}
+                  tickLine={false}
+                  axisLine={false}
+                  tickFormatter={(val: number) => `${val}%`}
+                />
+                <Tooltip
+                  content={
+                    <InteractiveChartTooltip
+                      valueFormatter={(val) => `${val}%`}
+                      subtitle={(p) => (typeof p.detail === 'string' ? p.detail : undefined)}
+                      hint="Click point to filter roster by grade"
+                    />
+                  }
+                />
+                {!hiddenSeries.has('presentRate') ? (
+                  <Area
+                    type="monotone"
+                    dataKey="presentRate"
+                    name="Present Today"
+                    stroke="var(--accent)"
+                    strokeWidth={2.2}
+                    fill="url(#attPresenceGrad)"
+                    activeDot={{ r: 6, strokeWidth: 2, stroke: 'var(--surface)' }}
+                    isAnimationActive={!prefersReducedMotion}
+                    animationDuration={450}
+                  />
+                ) : null}
+                {!hiddenSeries.has('participation') ? (
+                  <Area
+                    type="monotone"
+                    dataKey="participation"
+                    name="Participation"
+                    stroke="var(--success)"
+                    strokeWidth={2.2}
+                    fill="url(#attPartGrad)"
+                    activeDot={{ r: 6, strokeWidth: 2, stroke: 'var(--surface)' }}
+                    isAnimationActive={!prefersReducedMotion}
+                    animationDuration={480}
+                  />
+                ) : null}
+              </AreaChart>
+            ) : (
+              <BarChart
+                data={cohortChartData}
+                margin={{ top: 10, right: 12, left: -16, bottom: 0 }}
+                onClick={(state) => {
+                  const lbl = state?.activeLabel;
+                  const match = cohortChartData.find((c) => c.grade === String(lbl ?? ''));
+                  if (match) {
+                    setGradeFilter((prev) =>
+                      prev === match.gradeNum ? 'All' : match.gradeNum
+                    );
+                  }
+                }}
+              >
+                <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false} />
+                <XAxis
+                  dataKey="grade"
+                  stroke="var(--text-muted)"
+                  tick={{ fill: 'var(--text-muted)', fontSize: 12 }}
+                  tickLine={false}
+                  axisLine={false}
+                />
+                <YAxis
+                  domain={[0, 100]}
+                  stroke="var(--text-muted)"
+                  tick={{ fill: 'var(--text-muted)', fontSize: 12 }}
+                  tickLine={false}
+                  axisLine={false}
+                  tickFormatter={(val: number) => `${val}%`}
+                />
+                <Tooltip
+                  cursor={{ fill: 'var(--accent-soft)' }}
+                  content={
+                    <InteractiveChartTooltip
+                      valueFormatter={(val) => `${val}%`}
+                      subtitle={(p) => (typeof p.detail === 'string' ? p.detail : undefined)}
+                      hint="Click bar to filter roster by grade"
+                    />
+                  }
+                />
+                {!hiddenSeries.has('presentRate') ? (
+                  <Bar
+                    dataKey="presentRate"
+                    name="Present Today"
+                    radius={[5, 5, 0, 0]}
+                    cursor="pointer"
+                    isAnimationActive={!prefersReducedMotion}
+                    animationDuration={440}
+                  >
+                    {cohortChartData.map((entry) => (
+                      <Cell
+                        key={entry.grade}
+                        fill="var(--accent)"
+                        fillOpacity={
+                          gradeFilter !== 'All' && gradeFilter !== entry.gradeNum ? 0.38 : 0.95
+                        }
+                      />
+                    ))}
+                  </Bar>
+                ) : null}
+                {!hiddenSeries.has('participation') ? (
+                  <Bar
+                    dataKey="participation"
+                    name="Participation"
+                    radius={[5, 5, 0, 0]}
+                    cursor="pointer"
+                    isAnimationActive={!prefersReducedMotion}
+                    animationDuration={480}
+                  >
+                    {cohortChartData.map((entry) => (
+                      <Cell
+                        key={entry.grade}
+                        fill="var(--success)"
+                        fillOpacity={
+                          gradeFilter !== 'All' && gradeFilter !== entry.gradeNum ? 0.38 : 0.85
+                        }
+                      />
+                    ))}
+                  </Bar>
+                ) : null}
+              </BarChart>
+            )}
           </ResponsiveContainer>
         </div>
+
+        {selectedCohort ? (
+          <ChartDrilldownBanner
+            label={`Grade ${selectedCohort.gradeNum}`}
+            detail={`${selectedCohort.detail} · ${selectedCohort.presentRate}% present · ${selectedCohort.participation}% participation`}
+            onClear={() => setGradeFilter('All')}
+          />
+        ) : null}
       </Card>
 
       <Card>
@@ -424,18 +650,51 @@ export function AttendanceView({
             />
           </div>
 
-          <select
-            aria-label="Filter attendance by status"
-            value={presenceFilter}
-            onChange={(e) => setPresenceFilter(e.target.value as 'All' | 'Present' | 'Absent')}
-            className="theme-input h-10 rounded-[var(--radius-sm)] px-3 text-[14px]"
-          >
-            {(['All', 'Present', 'Absent'] as const).map((status) => (
-              <option key={status} value={status}>
-                {status === 'All' ? 'All Students' : status}
-              </option>
-            ))}
-          </select>
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              aria-label="Filter attendance by grade"
+              value={gradeFilter === 'All' ? 'All' : String(gradeFilter)}
+              onChange={(e) =>
+                setGradeFilter(e.target.value === 'All' ? 'All' : toGradeBand(Number(e.target.value)))
+              }
+              className="theme-input h-10 rounded-[var(--radius-sm)] px-3 text-[14px]"
+            >
+              <option value="All">All Grades</option>
+              {GRADES.map((g) => (
+                <option key={g} value={String(g)}>
+                  Grade {g}
+                </option>
+              ))}
+            </select>
+
+            <select
+              aria-label="Filter attendance by status"
+              value={presenceFilter}
+              onChange={(e) => setPresenceFilter(e.target.value as 'All' | 'Present' | 'Absent')}
+              className="theme-input h-10 rounded-[var(--radius-sm)] px-3 text-[14px]"
+            >
+              {(['All', 'Present', 'Absent'] as const).map((status) => (
+                <option key={status} value={status}>
+                  {status === 'All' ? 'All Students' : status}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--text-muted)]">
+          <span className="tabular-nums">
+            Showing {filteredStudents.length} of {students.length} roll-call entries
+          </span>
+          {hasActiveFilters ? (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="font-medium text-[var(--accent-text)] hover:underline"
+            >
+              Reset filters
+            </button>
+          ) : null}
         </div>
       </Card>
 
@@ -444,16 +703,27 @@ export function AttendanceView({
         columns={columns}
         getRowKey={(s) => s.id}
         emptyTitle="No matching students"
-        emptyMessage="Adjust the search term or check-in status filter."
+        emptyMessage="Adjust the search term, grade filter, or check-in status filter."
+        emptyAction={
+          hasActiveFilters ? (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2 text-[14px] font-medium text-[var(--text)] hover:border-[var(--accent)]"
+            >
+              Clear Filters
+            </button>
+          ) : undefined
+        }
         mobileTitle={(s) => s.name}
         mobileBadge={(s) => (
           <button
             type="button"
             onClick={() => onTogglePresent(s.id)}
-            className={`rounded-[var(--radius-sm)] px-2.5 py-0.5 text-[12px] font-semibold ${
+            className={`min-h-[32px] rounded-[var(--radius-sm)] px-2.5 py-0.5 text-[12px] font-semibold ${
               s.presentToday
-                ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300'
-                : 'bg-rose-500/15 text-rose-600 dark:text-rose-300'
+                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                : 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
             }`}
           >
             {s.presentToday ? 'Present' : 'Absent'}

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AlertTriangle, RotateCcw } from 'lucide-react';
 import type { User } from 'firebase/auth';
 import { onAuthStateChanged } from 'firebase/auth';
 import { AddStudentModal } from './components/AddStudentModal';
@@ -149,6 +150,8 @@ export default function App() {
   // Auth & Firestore sync state
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState<boolean>(false);
+  const [syncLoading, setSyncLoading] = useState<boolean>(false);
+  const [syncError, setSyncError] = useState<string | null>(null);
   const syncedModulesRef = useRef<Set<string>>(new Set());
 
   // 27-Module Campus State
@@ -207,69 +210,80 @@ export default function App() {
     });
   }, []);
 
+  const hydrateFromFirestore = useCallback(async (currentUser: User) => {
+    setSyncLoading(true);
+    setSyncError(null);
+    try {
+      await ensureUserWorkspace(currentUser);
+      const synced = await fetchSyncedModules(currentUser.uid);
+      syncedModulesRef.current = synced;
+
+      const loaders: Array<Promise<void>> = [];
+      const loadIfSynced = <T extends { id: string }>(
+        key: ErpCollectionName,
+        setter: (rows: T[]) => void
+      ) => {
+        if (synced.has(key)) {
+          loaders.push(
+            fetchModuleDocs<T>(currentUser.uid, key).then((rows) => {
+              if (rows.length > 0) setter(rows);
+            })
+          );
+        }
+      };
+
+      loadIfSynced<Student>('students', setStudents);
+      loadIfSynced<FacultyMember>('faculty', setFaculty);
+      loadIfSynced<SubjectAssignment>('assignments', setAssignments);
+      loadIfSynced<NoticeItem>('notices', setNotices);
+      loadIfSynced<Course>('courses', setCourses);
+      loadIfSynced<Exam>('exams', setExams);
+      loadIfSynced<TimetableSession>('timetable', setTimetable);
+      loadIfSynced<HomeworkTask>('homework', setHomework);
+      loadIfSynced<ReportCard>('reports', setReports);
+      loadIfSynced<Invoice>('invoices', setInvoices);
+      loadIfSynced<StaffMember>('staff', setStaff);
+      loadIfSynced<SubstituteTeacher>('substitutes', setSubstitutes);
+      loadIfSynced<AdmissionApplication>('admissions', setAdmissions);
+      loadIfSynced<LeaveRequest>('leaveRequests', setLeaveRequests);
+      loadIfSynced<Book>('books', setBooks);
+      loadIfSynced<BusRoute>('routes', setRoutes);
+      loadIfSynced<DormRoom>('dormRooms', setDormRooms);
+      loadIfSynced<MealMenu>('menus', setMenus);
+      loadIfSynced<InventoryItem>('inventory', setInventory);
+      loadIfSynced<MedicalRecord>('medicalRecords', setMedicalRecords);
+      loadIfSynced<Club>('clubs', setClubs);
+      loadIfSynced<IncidentRecord>('incidents', setIncidents);
+      loadIfSynced<SchoolEvent>('events', setEvents);
+      loadIfSynced<Announcement>('announcements', setAnnouncements);
+      loadIfSynced<ParentProfile>('parents', setParents);
+
+      await Promise.all(loaders);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Unable to synchronize cloud campus records.';
+      setSyncError(msg);
+      console.warn('Firestore hydration skipped:', err);
+    } finally {
+      setSyncLoading(false);
+    }
+  }, []);
+
   // Hydrate Firestore collections when signed in
   useEffect(() => {
-    const unsub = onAuthStateChanged(auth, async (currentUser) => {
+    const unsub = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
       setAuthReady(true);
       if (!currentUser) {
         clearDriveAccessToken();
         syncedModulesRef.current.clear();
+        setSyncError(null);
+        setSyncLoading(false);
         return;
       }
-
-      try {
-        await ensureUserWorkspace(currentUser);
-        const synced = await fetchSyncedModules(currentUser.uid);
-        syncedModulesRef.current = synced;
-
-        const loaders: Array<Promise<void>> = [];
-        const loadIfSynced = <T extends { id: string }>(
-          key: ErpCollectionName,
-          setter: (rows: T[]) => void
-        ) => {
-          if (synced.has(key)) {
-            loaders.push(
-              fetchModuleDocs<T>(currentUser.uid, key).then((rows) => {
-                if (rows.length > 0) setter(rows);
-              })
-            );
-          }
-        };
-
-        loadIfSynced<Student>('students', setStudents);
-        loadIfSynced<FacultyMember>('faculty', setFaculty);
-        loadIfSynced<SubjectAssignment>('assignments', setAssignments);
-        loadIfSynced<NoticeItem>('notices', setNotices);
-        loadIfSynced<Course>('courses', setCourses);
-        loadIfSynced<Exam>('exams', setExams);
-        loadIfSynced<TimetableSession>('timetable', setTimetable);
-        loadIfSynced<HomeworkTask>('homework', setHomework);
-        loadIfSynced<ReportCard>('reports', setReports);
-        loadIfSynced<Invoice>('invoices', setInvoices);
-        loadIfSynced<StaffMember>('staff', setStaff);
-        loadIfSynced<SubstituteTeacher>('substitutes', setSubstitutes);
-        loadIfSynced<AdmissionApplication>('admissions', setAdmissions);
-        loadIfSynced<LeaveRequest>('leaveRequests', setLeaveRequests);
-        loadIfSynced<Book>('books', setBooks);
-        loadIfSynced<BusRoute>('routes', setRoutes);
-        loadIfSynced<DormRoom>('dormRooms', setDormRooms);
-        loadIfSynced<MealMenu>('menus', setMenus);
-        loadIfSynced<InventoryItem>('inventory', setInventory);
-        loadIfSynced<MedicalRecord>('medicalRecords', setMedicalRecords);
-        loadIfSynced<Club>('clubs', setClubs);
-        loadIfSynced<IncidentRecord>('incidents', setIncidents);
-        loadIfSynced<SchoolEvent>('events', setEvents);
-        loadIfSynced<Announcement>('announcements', setAnnouncements);
-        loadIfSynced<ParentProfile>('parents', setParents);
-
-        await Promise.all(loaders);
-      } catch (err) {
-        console.warn('Firestore hydration skipped:', err);
-      }
+      void hydrateFromFirestore(currentUser);
     });
     return () => unsub();
-  }, []);
+  }, [hydrateFromFirestore]);
 
   const handleSignIn = async () => {
     try {
@@ -635,6 +649,8 @@ export default function App() {
           onOpenSchoolSettings={() => setSchoolSettingsOpen(true)}
           onOpenThemes={() => setThemeModalOpen(true)}
           onOpenAddStudent={() => setAddStudentOpen(true)}
+          onOpenDriveBackup={() => setDriveBackupOpen(true)}
+          driveConnected={driveConnected}
           userName={user?.displayName ?? null}
           isSignedIn={Boolean(user)}
           onOpenSettings={() => setThemeModalOpen(true)}
@@ -663,6 +679,27 @@ export default function App() {
           />
 
           <main className="flex-1 min-w-0">
+            {syncError && user ? (
+              <div
+                role="alert"
+                className="mx-4 mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-sm)] border border-amber-500/35 bg-amber-500/12 px-4 py-2.5 text-[12px] text-[var(--text)] sm:mx-6 md:mx-8"
+              >
+                <span className="flex min-w-0 items-center gap-2 wrap-anywhere">
+                  <AlertTriangle className="h-4 w-4 shrink-0 text-amber-500" aria-hidden="true" />
+                  <span>Cloud sync paused: {syncError}. Local records remain active.</span>
+                </span>
+                <button
+                  type="button"
+                  disabled={syncLoading}
+                  onClick={() => void hydrateFromFirestore(user)}
+                  className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] px-3 text-[12px] font-semibold text-[var(--text)] hover:border-[var(--accent)] disabled:opacity-50"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{syncLoading ? 'Retrying...' : 'Retry Sync'}</span>
+                </button>
+              </div>
+            ) : null}
+
             {activeView === 'overview' && (
               <OverviewView
                 students={students}
@@ -672,6 +709,12 @@ export default function App() {
                 staff={staff}
                 substitutes={substitutes}
                 routes={routes}
+                courses={courses}
+                admissions={admissions}
+                timetable={timetable}
+                exams={exams}
+                homework={homework}
+                syncLoading={syncLoading}
                 schoolProfile={schoolProfile}
                 userName={user?.displayName ?? null}
                 onAddNotice={noticeCrud.add}

@@ -87,6 +87,8 @@ export interface DriveBackupFile {
   size: number;
   modifiedTime: string;
   webViewLink?: string;
+  mimeType?: string;
+  exportKind?: 'snapshot' | 'module';
 }
 
 export class DriveUnauthorizedError extends Error {
@@ -238,9 +240,11 @@ async function findOrCreateBackupFolder(accessToken: string): Promise<string> {
 
 export async function listDriveBackups(accessToken: string): Promise<DriveBackupFile[]> {
   const query = encodeURIComponent(
-    "mimeType='application/json' and trashed=false and (appProperties has { key='oakridgeBackup' and value='true' } or name contains 'oakridge-backup')"
+    "(mimeType='application/json' or mimeType='text/csv') and trashed=false and (appProperties has { key='oakridgeBackup' and value='true' } or name contains 'oakridge-backup')"
   );
-  const fields = encodeURIComponent('files(id,name,size,modifiedTime,webViewLink)');
+  const fields = encodeURIComponent(
+    'files(id,name,size,modifiedTime,webViewLink,mimeType,appProperties)'
+  );
   const res = await driveFetch(
     `${DRIVE_API_BASE}/files?q=${query}&orderBy=modifiedTime desc&fields=${fields}&pageSize=30`,
     accessToken
@@ -252,6 +256,8 @@ export async function listDriveBackups(accessToken: string): Promise<DriveBackup
       size?: string;
       modifiedTime?: string;
       webViewLink?: string;
+      mimeType?: string;
+      appProperties?: Record<string, string>;
     }>;
   };
 
@@ -261,7 +267,139 @@ export async function listDriveBackups(accessToken: string): Promise<DriveBackup
     size: Number(file.size ?? 0),
     modifiedTime: file.modifiedTime ?? '',
     webViewLink: safeDriveUrl(file.webViewLink),
+    mimeType: file.mimeType,
+    exportKind:
+      file.appProperties?.['exportKind'] === 'module' || file.mimeType === 'text/csv'
+        ? 'module'
+        : 'snapshot',
   }));
+}
+
+function escapeCsvCell(value: unknown): string {
+  const raw =
+    value === null || value === undefined
+      ? ''
+      : typeof value === 'object'
+        ? JSON.stringify(value)
+        : String(value);
+  const escaped = raw.replace(/"/g, '""');
+  return /[",\r\n]/.test(escaped) ? `"${escaped}"` : escaped;
+}
+
+function rowsToCsv(rows: Array<Record<string, unknown>>): string {
+  if (rows.length === 0) {
+    return 'id\r\n';
+  }
+  const headers = Array.from(
+    rows.reduce((set, row) => {
+      for (const key of Object.keys(row)) {
+        set.add(key);
+      }
+      return set;
+    }, new Set<string>())
+  );
+  const lines = [headers.map(escapeCsvCell).join(',')];
+  for (const row of rows) {
+    lines.push(headers.map((h) => escapeCsvCell(row[h])).join(','));
+  }
+  return lines.join('\r\n');
+}
+
+export async function createDriveModuleExport(
+  accessToken: string,
+  moduleKey: keyof CampusBackupCollections,
+  moduleLabel: string,
+  rows: Array<Record<string, unknown>>,
+  format: 'json' | 'csv',
+  schoolCode: string,
+  customName?: string
+): Promise<DriveBackupFile> {
+  const folderId = await findOrCreateBackupFolder(accessToken);
+  const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+  const cleanLabel = customName
+    ?.trim()
+    .replace(/[^a-zA-Z0-9_-]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 32);
+  const slug = String(moduleKey).toLowerCase();
+  const ext = format === 'csv' ? 'csv' : 'json';
+  const mimeType = format === 'csv' ? 'text/csv' : 'application/json';
+  const fileName = cleanLabel
+    ? `oakridge-${slug}-${cleanLabel}-${stamp}.${ext}`
+    : `oakridge-${slug}-${stamp}.${ext}`;
+
+  const content =
+    format === 'csv'
+      ? rowsToCsv(rows)
+      : JSON.stringify(
+          {
+            appName: 'Oakridge Academy Operations',
+            module: moduleLabel,
+            moduleKey,
+            exportedAt: new Date().toISOString(),
+            recordCount: rows.length,
+            records: rows,
+          },
+          null,
+          2
+        );
+
+  const metadata = {
+    name: fileName,
+    mimeType,
+    parents: [folderId],
+    description: `Oakridge Academy ${moduleLabel} export (${rows.length} records)`,
+    appProperties: {
+      oakridgeBackup: 'true',
+      exportKind: 'module',
+      moduleKey: String(moduleKey),
+      schoolCode: schoolCode.slice(0, 40),
+    },
+  };
+
+  const boundary = `oakridge_export_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+  const body =
+    `--${boundary}\r\n` +
+    'Content-Type: application/json; charset=UTF-8\r\n\r\n' +
+    `${JSON.stringify(metadata)}\r\n` +
+    `--${boundary}\r\n` +
+    `Content-Type: ${mimeType}; charset=UTF-8\r\n\r\n` +
+    `${content}\r\n` +
+    `--${boundary}--`;
+
+  const fields = encodeURIComponent(
+    'id,name,size,modifiedTime,webViewLink,mimeType,appProperties'
+  );
+  const res = await driveFetch(
+    `${DRIVE_UPLOAD_BASE}/files?uploadType=multipart&fields=${fields}`,
+    accessToken,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': `multipart/related; boundary=${boundary}`,
+      },
+      body,
+    }
+  );
+
+  const created = (await res.json()) as {
+    id: string;
+    name: string;
+    size?: string;
+    modifiedTime?: string;
+    webViewLink?: string;
+    mimeType?: string;
+  };
+
+  return {
+    id: created.id,
+    name: created.name,
+    size: Number(created.size ?? content.length),
+    modifiedTime: created.modifiedTime ?? new Date().toISOString(),
+    webViewLink: safeDriveUrl(created.webViewLink),
+    mimeType: created.mimeType ?? mimeType,
+    exportKind: 'module',
+  };
 }
 
 export async function createDriveBackup(

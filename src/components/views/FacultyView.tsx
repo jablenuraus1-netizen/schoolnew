@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { BookOpenCheck, Mail, MapPin, Plus, Users } from 'lucide-react';
+import { BookOpenCheck, Mail, MapPin, Plus, RotateCcw, Search, Users } from 'lucide-react';
 import { PageLayout } from '../../layouts/PageLayout';
 import type { Department, FacultyMember, PrintDocumentPayload } from '../../types/school';
 import { getEntityPhoto, removeEntityPhoto, saveEntityPhoto } from '../../lib/mediaStorage';
@@ -79,10 +79,10 @@ const DEPARTMENT_FILTERS: DepartmentFilter[] = [
 ];
 
 const DEPARTMENT_ACCENTS: Record<Department, string> = {
-  STEM: 'bg-sky-500/15 text-sky-600 dark:text-sky-300 ring-1 ring-sky-500/30',
-  Humanities: 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 ring-1 ring-indigo-500/30',
-  Arts: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 ring-1 ring-emerald-500/30',
-  Athletics: 'bg-amber-500/15 text-amber-600 dark:text-amber-300 ring-1 ring-amber-500/30',
+  STEM: 'bg-sky-500/15 text-sky-700 dark:text-sky-300 ring-1 ring-sky-500/30',
+  Humanities: 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 ring-1 ring-indigo-500/30',
+  Arts: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-500/30',
+  Athletics: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 ring-1 ring-amber-500/30',
 };
 
 export function FacultyView({
@@ -92,15 +92,32 @@ export function FacultyView({
   onDeleteFaculty,
   onPrintDocument,
 }: FacultyViewProps) {
+  const [search, setSearch] = useState<string>('');
   const [departmentFilter, setDepartmentFilter] = useState<DepartmentFilter>('All');
   const [formOpen, setFormOpen] = useState<boolean>(false);
   const [editingMember, setEditingMember] = useState<FacultyMember | null>(null);
   const [deletingMember, setDeletingMember] = useState<FacultyMember | null>(null);
 
   const filteredFaculty = useMemo(() => {
-    if (departmentFilter === 'All') return faculty;
-    return faculty.filter((member) => member.department === departmentFilter);
-  }, [faculty, departmentFilter]);
+    const q = search.trim().toLowerCase();
+    return faculty.filter((member) => {
+      const matchesDept = departmentFilter === 'All' || member.department === departmentFilter;
+      const matchesSearch =
+        q.length === 0 ||
+        member.name.toLowerCase().includes(q) ||
+        member.role.toLowerCase().includes(q) ||
+        member.room.toLowerCase().includes(q) ||
+        member.email.toLowerCase().includes(q) ||
+        member.subjects.some((subj) => subj.toLowerCase().includes(q));
+      return matchesDept && matchesSearch;
+    });
+  }, [faculty, search, departmentFilter]);
+
+  const hasFilters = search.trim().length > 0 || departmentFilter !== 'All';
+  const resetFilters = (): void => {
+    setSearch('');
+    setDepartmentFilter('All');
+  };
 
   const totalWeeklyPeriods = useMemo(
     () => faculty.reduce((sum, f) => sum + f.weeklyPeriods, 0),
@@ -127,53 +144,105 @@ export function FacultyView({
         title="Department Faculty"
         subtitle="Manage weekly teaching periods, homeroom advisory load, portraits, and ID badges"
         actions={
-          <>
-            <select
-              id="faculty-dept-filter"
-              aria-label="Filter faculty by department"
-              value={departmentFilter}
-              onChange={(e) => setDepartmentFilter(e.target.value as DepartmentFilter)}
-              className="theme-input h-10 rounded-[var(--radius-sm)] px-3 text-[14px]"
-            >
-              {DEPARTMENT_FILTERS.map((dept) => (
-                <option key={dept} value={dept}>
-                  {dept === 'All' ? 'All Departments' : dept}
-                </option>
-              ))}
-            </select>
-
-            <button
-              type="button"
-              onClick={() => {
-                setEditingMember(null);
-                setFormOpen(true);
-              }}
-              className="inline-flex h-10 items-center gap-2 rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-white hover:opacity-95"
-            >
-              <Plus className="h-4 w-4" aria-hidden="true" />
-              <span>Add Faculty</span>
-            </button>
-          </>
+          <button
+            type="button"
+            onClick={() => {
+              setEditingMember(null);
+              setFormOpen(true);
+            }}
+            className="inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-[var(--on-accent)] hover:opacity-95"
+          >
+            <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>Add Faculty</span>
+          </button>
         }
       />
 
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <StatCard label="Active Instructors" value={faculty.length} icon={Users} tone="accent" />
-        <StatCard label="Weekly Teaching Load" value={`${totalWeeklyPeriods} periods`} icon={BookOpenCheck} tone="success" />
-        <StatCard label="Filtered View" value={filteredFaculty.length} caption={departmentFilter} tone="accent" />
+        <StatCard
+          label="Active Instructors"
+          value={faculty.length}
+          icon={Users}
+          tone="accent"
+          active={departmentFilter === 'All'}
+          onClick={() => setDepartmentFilter('All')}
+        />
+        <StatCard
+          label="Weekly Teaching Load"
+          value={`${totalWeeklyPeriods} periods`}
+          icon={BookOpenCheck}
+          tone="success"
+        />
+        <StatCard
+          label="STEM Faculty"
+          value={faculty.filter((f) => f.department === 'STEM').length}
+          caption="Click to filter STEM"
+          tone="accent"
+          active={departmentFilter === 'STEM'}
+          onClick={() => setDepartmentFilter((prev) => (prev === 'STEM' ? 'All' : 'STEM'))}
+        />
       </section>
+
+      <Card>
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="relative flex-1">
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
+              aria-hidden="true"
+            />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search name, role, subject, room, or email..."
+              aria-label="Search faculty"
+              className="theme-input h-10 w-full rounded-[var(--radius-sm)] pl-10 pr-4 text-[14px]"
+            />
+          </div>
+
+          <select
+            id="faculty-dept-filter"
+            aria-label="Filter faculty by department"
+            value={departmentFilter}
+            onChange={(e) => setDepartmentFilter(e.target.value as DepartmentFilter)}
+            className="theme-input h-10 rounded-[var(--radius-sm)] px-3 text-[14px]"
+          >
+            {DEPARTMENT_FILTERS.map((dept) => (
+              <option key={dept} value={dept}>
+                {dept === 'All' ? 'All Departments' : dept}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--text-muted)]">
+          <span>
+            Showing {filteredFaculty.length} of {faculty.length} faculty members
+          </span>
+          {hasFilters ? (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="inline-flex items-center gap-1 font-medium text-[var(--accent-text)] hover:underline"
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Reset filters</span>
+            </button>
+          ) : null}
+        </div>
+      </Card>
 
       {filteredFaculty.length === 0 ? (
         <EmptyState
           title="No faculty members found"
-          message="Adjust the department filter or enroll a new faculty instructor."
+          message="Adjust your search or department filter, or enroll a new faculty instructor."
           action={
             <button
               type="button"
-              onClick={() => setDepartmentFilter('All')}
-              className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2 text-[14px] font-medium text-[var(--text)]"
+              onClick={resetFilters}
+              className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2 text-[14px] font-medium text-[var(--text)] hover:border-[var(--accent)]"
             >
-              Show All Departments
+              Reset Filters
             </button>
           }
         />
@@ -191,7 +260,7 @@ export function FacultyView({
                   <div className="flex w-full items-center justify-between gap-2">
                     <a
                       href={`mailto:${member.email}`}
-                      className="inline-flex min-w-0 flex-1 items-center gap-1.5 text-[12px] text-[var(--accent)] hover:underline wrap-anywhere"
+                      className="inline-flex min-w-0 flex-1 items-center gap-1.5 text-[12px] text-[var(--accent-text)] hover:underline wrap-anywhere"
                     >
                       <Mail className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       <span className="truncate">{member.email}</span>

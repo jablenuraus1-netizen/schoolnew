@@ -43,7 +43,7 @@ export function LovelyActionButton({
       title={title ?? ariaLabel}
       aria-label={ariaLabel}
       className={`inline-flex items-center justify-center gap-1.5 rounded-lg border text-xs font-medium transition-all duration-150 active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none ${
-        label ? 'h-8 px-2.5' : 'h-8 w-8'
+        label ? 'h-[40px] px-3 sm:h-[36px] sm:px-2.5' : 'h-[40px] w-[40px] sm:h-[36px] sm:w-[36px]'
       } ${TONE_MAP[tone]}`}
     >
       <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />

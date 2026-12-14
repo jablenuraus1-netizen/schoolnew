@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Home, Plus, Search, Users } from 'lucide-react';
+import { Home, Plus, RotateCcw, Search, Users } from 'lucide-react';
 import { PageLayout } from '../../layouts/PageLayout';
 import type { DormRoom } from '../../types/school';
 import { Card, CardGrid } from '../Card';
@@ -70,6 +70,12 @@ export function HostelView({
     };
   }, [dormRooms]);
 
+  const hasFilters = search.trim().length > 0 || buildingFilter !== 'All';
+  const resetFilters = (): void => {
+    setSearch('');
+    setBuildingFilter('All');
+  };
+
   const filteredRooms = useMemo(() => {
     const q = search.trim().toLowerCase();
     return dormRooms.filter((room) => {
@@ -105,16 +111,23 @@ export function HostelView({
               setEditingRoom(null);
               setFormOpen(true);
             }}
-            className="inline-flex h-10 items-center gap-2 rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-white hover:opacity-95"
+            className="inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-[var(--on-accent)] hover:opacity-95"
           >
-            <Plus className="h-4 w-4" aria-hidden="true" />
+            <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Add Room</span>
           </button>
         }
       />
 
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <StatCard label="Dormitory Rooms" value={metrics.rooms} icon={Home} tone="accent" />
+        <StatCard
+          label="Dormitory Rooms"
+          value={metrics.rooms}
+          icon={Home}
+          tone="accent"
+          active={buildingFilter === 'All'}
+          onClick={() => setBuildingFilter('All')}
+        />
         <StatCard label="Assigned Boarders" value={metrics.occupied} icon={Users} tone="success" />
         <StatCard label="Available Beds" value={metrics.openBeds} icon={Home} tone="warning" />
       </section>
@@ -127,7 +140,7 @@ export function HostelView({
               aria-hidden="true"
             />
             <input
-              type="search"
+              type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search room number, building, or warden..."
@@ -149,6 +162,22 @@ export function HostelView({
             ))}
           </select>
         </div>
+
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--text-muted)]">
+          <span>
+            Showing {filteredRooms.length} of {dormRooms.length} rooms
+          </span>
+          {hasFilters ? (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="inline-flex items-center gap-1 font-medium text-[var(--accent-text)] hover:underline"
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Reset filters</span>
+            </button>
+          ) : null}
+        </div>
       </Card>
 
       {filteredRooms.length === 0 ? (
@@ -156,6 +185,17 @@ export function HostelView({
           icon={Home}
           title="No dorm rooms found"
           message="Adjust the building filter or register a new residence hall room."
+          action={
+            hasFilters ? (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2 text-[13px] font-medium text-[var(--text)] hover:border-[var(--accent)]"
+              >
+                Reset Filters
+              </button>
+            ) : undefined
+          }
         />
       ) : (
         <CardGrid>
@@ -172,8 +212,8 @@ export function HostelView({
                   <span
                     className={`inline-flex shrink-0 items-center rounded-[var(--radius-sm)] px-2 py-0.5 text-[12px] font-medium ${
                       isFull
-                        ? 'bg-amber-500/15 text-amber-600 dark:text-amber-300 ring-1 ring-amber-500/30'
-                        : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 ring-1 ring-emerald-500/30'
+                        ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 ring-1 ring-amber-500/30'
+                        : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-500/30'
                     }`}
                   >
                     {isFull ? 'Full' : 'Available'}

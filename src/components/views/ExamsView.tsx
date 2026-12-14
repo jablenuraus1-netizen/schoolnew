@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Calendar, CheckCircle2, ClipboardList, Plus, Search } from 'lucide-react';
+import { Calendar, CheckCircle2, ClipboardList, Plus, RotateCcw, Search } from 'lucide-react';
 import { PageLayout } from '../../layouts/PageLayout';
 import type { Exam, ExamStatus } from '../../types/school';
 import { Card } from '../Card';
@@ -52,9 +52,9 @@ const EMPTY_FORM: ExamFormValues = {
 };
 
 const STATUS_BADGE: Record<ExamStatus, string> = {
-  Scheduled: 'bg-sky-500/15 text-sky-600 dark:text-sky-300 ring-1 ring-sky-500/30',
-  Grading: 'bg-amber-500/15 text-amber-600 dark:text-amber-300 ring-1 ring-amber-500/30',
-  Published: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 ring-1 ring-emerald-500/30',
+  Scheduled: 'bg-sky-500/15 text-sky-700 dark:text-sky-300 ring-1 ring-sky-500/30',
+  Grading: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 ring-1 ring-amber-500/30',
+  Published: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-500/30',
 };
 
 export function ExamsView({
@@ -82,6 +82,12 @@ export function ExamsView({
     });
   }, [exams, search, statusFilter]);
 
+  const hasFilters = search.trim().length > 0 || statusFilter !== 'All';
+  const resetFilters = (): void => {
+    setSearch('');
+    setStatusFilter('All');
+  };
+
   const counts = useMemo(
     () => ({
       total: exams.length,
@@ -107,6 +113,8 @@ export function ExamsView({
       key: 'name',
       header: 'Exam & Subject',
       minWidth: '200px',
+      sortable: true,
+      sortValue: (exam) => exam.name,
       render: (exam) => (
         <div>
           <p className="m-0 font-semibold text-[var(--text)] wrap-anywhere">{exam.name}</p>
@@ -117,6 +125,8 @@ export function ExamsView({
     {
       key: 'date',
       header: 'Date',
+      sortable: true,
+      sortValue: (exam) => exam.date,
       render: (exam) => (
         <span className="font-mono text-[12px] text-[var(--text-muted)] tabular-nums">
           {exam.date}
@@ -126,14 +136,18 @@ export function ExamsView({
     {
       key: 'room',
       header: 'Room',
+      sortable: true,
+      sortValue: (exam) => exam.room,
       render: (exam) => <span className="text-[var(--text-muted)] wrap-anywhere">{exam.room}</span>,
     },
     {
       key: 'maxScore',
       header: 'Max Score',
       align: 'right',
+      sortable: true,
+      sortValue: (exam) => exam.maxScore,
       render: (exam) => (
-        <span className="font-mono font-semibold text-[var(--accent)] tabular-nums">
+        <span className="font-mono font-semibold text-[var(--accent-text)] tabular-nums">
           {exam.maxScore} pts
         </span>
       ),
@@ -142,6 +156,8 @@ export function ExamsView({
       key: 'status',
       header: 'Status',
       align: 'right',
+      sortable: true,
+      sortValue: (exam) => exam.status,
       render: (exam) => (
         <span
           className={`inline-flex items-center rounded-[var(--radius-sm)] px-2 py-0.5 text-[12px] font-medium ${STATUS_BADGE[exam.status]}`}
@@ -180,18 +196,39 @@ export function ExamsView({
               setEditingExam(null);
               setFormOpen(true);
             }}
-            className="inline-flex h-10 items-center gap-2 rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-white hover:opacity-95"
+            className="inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-[var(--on-accent)] hover:opacity-95"
           >
-            <Plus className="h-4 w-4" aria-hidden="true" />
+            <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Add Exam</span>
           </button>
         }
       />
 
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <StatCard label="Total Assessments" value={counts.total} icon={ClipboardList} tone="accent" />
-        <StatCard label="Scheduled" value={counts.scheduled} icon={Calendar} tone="warning" />
-        <StatCard label="Published Results" value={counts.published} icon={CheckCircle2} tone="success" />
+        <StatCard
+          label="Total Assessments"
+          value={counts.total}
+          icon={ClipboardList}
+          tone="accent"
+          active={statusFilter === 'All'}
+          onClick={() => setStatusFilter('All')}
+        />
+        <StatCard
+          label="Scheduled"
+          value={counts.scheduled}
+          icon={Calendar}
+          tone="warning"
+          active={statusFilter === 'Scheduled'}
+          onClick={() => setStatusFilter((prev) => (prev === 'Scheduled' ? 'All' : 'Scheduled'))}
+        />
+        <StatCard
+          label="Published Results"
+          value={counts.published}
+          icon={CheckCircle2}
+          tone="success"
+          active={statusFilter === 'Published'}
+          onClick={() => setStatusFilter((prev) => (prev === 'Published' ? 'All' : 'Published'))}
+        />
       </section>
 
       <Card>
@@ -202,7 +239,7 @@ export function ExamsView({
               aria-hidden="true"
             />
             <input
-              type="search"
+              type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search exam name, subject, or room..."
@@ -225,6 +262,22 @@ export function ExamsView({
             ))}
           </select>
         </div>
+
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--text-muted)]">
+          <span>
+            Showing {filteredExams.length} of {exams.length} assessments
+          </span>
+          {hasFilters ? (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="inline-flex items-center gap-1 font-medium text-[var(--accent-text)] hover:underline"
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Reset filters</span>
+            </button>
+          ) : null}
+        </div>
       </Card>
 
       <Table
@@ -233,6 +286,17 @@ export function ExamsView({
         getRowKey={(exam) => exam.id}
         emptyTitle="No matching exams"
         emptyMessage="Adjust your filter or schedule a new assessment."
+        emptyAction={
+          hasFilters ? (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2 text-[13px] font-medium text-[var(--text)] hover:border-[var(--accent)]"
+            >
+              Reset Filters
+            </button>
+          ) : undefined
+        }
         mobileTitle={(exam) => exam.name}
         mobileBadge={(exam) => (
           <span

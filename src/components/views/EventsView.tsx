@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Calendar, MapPin, Plus, Search } from 'lucide-react';
+import { Calendar, GraduationCap, MapPin, Plus, RotateCcw, Search, Trophy } from 'lucide-react';
 import { PageLayout } from '../../layouts/PageLayout';
 import type { SchoolEvent, SchoolEventType } from '../../types/school';
 import { Card, CardGrid } from '../Card';
@@ -8,6 +8,7 @@ import { EmptyState } from '../EmptyState';
 import { EntityFormModal } from '../EntityFormModal';
 import type { FieldConfig } from '../EntityFormModal';
 import { PageHeader } from '../PageHeader';
+import { StatCard } from '../StatCard';
 import { TableRowActions } from '../TableActionButtons';
 
 export interface EventsViewProps {
@@ -52,9 +53,9 @@ const EMPTY_FORM: EventFormValues = {
 };
 
 const TYPE_BADGE: Record<SchoolEventType, string> = {
-  Academic: 'bg-blue-500/15 text-blue-600 dark:text-blue-300 ring-1 ring-blue-500/30',
-  Sports: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 ring-1 ring-emerald-500/30',
-  Holiday: 'bg-amber-500/15 text-amber-600 dark:text-amber-300 ring-1 ring-amber-500/30',
+  Academic: 'bg-blue-500/15 text-blue-700 dark:text-blue-300 ring-1 ring-blue-500/30',
+  Sports: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-500/30',
+  Holiday: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 ring-1 ring-amber-500/30',
 };
 
 export function EventsView({
@@ -68,6 +69,21 @@ export function EventsView({
   const [formOpen, setFormOpen] = useState<boolean>(false);
   const [editingEvent, setEditingEvent] = useState<SchoolEvent | null>(null);
   const [deletingEvent, setDeletingEvent] = useState<SchoolEvent | null>(null);
+
+  const counts = useMemo(
+    () => ({
+      total: events.length,
+      academic: events.filter((e) => e.type === 'Academic').length,
+      sports: events.filter((e) => e.type === 'Sports').length,
+    }),
+    [events]
+  );
+
+  const hasFilters = search.trim().length > 0 || typeFilter !== 'All';
+  const resetFilters = (): void => {
+    setSearch('');
+    setTypeFilter('All');
+  };
 
   const filteredEvents = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -104,13 +120,40 @@ export function EventsView({
               setEditingEvent(null);
               setFormOpen(true);
             }}
-            className="inline-flex h-10 items-center gap-2 rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-white hover:opacity-95"
+            className="inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-[var(--on-accent)] hover:opacity-95"
           >
-            <Plus className="h-4 w-4" aria-hidden="true" />
+            <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Add Event</span>
           </button>
         }
       />
+
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <StatCard
+          label="Total Events"
+          value={counts.total}
+          icon={Calendar}
+          tone="accent"
+          active={typeFilter === 'All'}
+          onClick={() => setTypeFilter('All')}
+        />
+        <StatCard
+          label="Academic Events"
+          value={counts.academic}
+          icon={GraduationCap}
+          tone="accent"
+          active={typeFilter === 'Academic'}
+          onClick={() => setTypeFilter((prev) => (prev === 'Academic' ? 'All' : 'Academic'))}
+        />
+        <StatCard
+          label="Athletic Meets"
+          value={counts.sports}
+          icon={Trophy}
+          tone="success"
+          active={typeFilter === 'Sports'}
+          onClick={() => setTypeFilter((prev) => (prev === 'Sports' ? 'All' : 'Sports'))}
+        />
+      </section>
 
       <Card>
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
@@ -120,7 +163,7 @@ export function EventsView({
               aria-hidden="true"
             />
             <input
-              type="search"
+              type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search event title, venue, or summary..."
@@ -142,6 +185,22 @@ export function EventsView({
             ))}
           </select>
         </div>
+
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--text-muted)]">
+          <span>
+            Showing {filteredEvents.length} of {events.length} events
+          </span>
+          {hasFilters ? (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="inline-flex items-center gap-1 font-medium text-[var(--accent-text)] hover:underline"
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Reset filters</span>
+            </button>
+          ) : null}
+        </div>
       </Card>
 
       {filteredEvents.length === 0 ? (
@@ -149,6 +208,17 @@ export function EventsView({
           icon={Calendar}
           title="No events found"
           message="Adjust the event filter or schedule a new campus calendar item."
+          action={
+            hasFilters ? (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2 text-[13px] font-medium text-[var(--text)] hover:border-[var(--accent)]"
+              >
+                Reset Filters
+              </button>
+            ) : undefined
+          }
         />
       ) : (
         <CardGrid>
@@ -171,7 +241,7 @@ export function EventsView({
               }
               footer={
                 <>
-                  <span className="font-mono text-[12px] font-semibold text-[var(--accent)] tabular-nums">
+                  <span className="font-mono text-[12px] font-semibold text-[var(--accent-text)] tabular-nums">
                     {evt.date}
                   </span>
                   <TableRowActions

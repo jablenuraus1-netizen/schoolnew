@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Box, MapPin, Plus, Search } from 'lucide-react';
+import { Box, MapPin, Plus, RotateCcw, Search } from 'lucide-react';
 import { PageLayout } from '../../layouts/PageLayout';
 import type { InventoryCondition, InventoryItem } from '../../types/school';
 import { Card, CardGrid } from '../Card';
@@ -48,9 +48,9 @@ const EMPTY_FORM: InventoryFormValues = {
 };
 
 const CONDITION_BADGE: Record<InventoryCondition, string> = {
-  New: 'bg-blue-500/15 text-blue-600 dark:text-blue-300 ring-1 ring-blue-500/30',
-  Good: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 ring-1 ring-emerald-500/30',
-  'Needs Repair': 'bg-rose-500/15 text-rose-600 dark:text-rose-300 ring-1 ring-rose-500/30',
+  New: 'bg-blue-500/15 text-blue-700 dark:text-blue-300 ring-1 ring-blue-500/30',
+  Good: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-500/30',
+  'Needs Repair': 'bg-rose-500/15 text-rose-700 dark:text-rose-300 ring-1 ring-rose-500/30',
 };
 
 export function InventoryView({
@@ -70,6 +70,12 @@ export function InventoryView({
     const needsRepair = items.filter((i) => i.condition === 'Needs Repair').length;
     return { lines: items.length, totalUnits, needsRepair };
   }, [items]);
+
+  const hasFilters = search.trim().length > 0 || conditionFilter !== 'All';
+  const resetFilters = (): void => {
+    setSearch('');
+    setConditionFilter('All');
+  };
 
   const filteredItems = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -107,18 +113,34 @@ export function InventoryView({
               setEditingItem(null);
               setFormOpen(true);
             }}
-            className="inline-flex h-10 items-center gap-2 rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-white hover:opacity-95"
+            className="inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-[var(--on-accent)] hover:opacity-95"
           >
-            <Plus className="h-4 w-4" aria-hidden="true" />
+            <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Add Asset</span>
           </button>
         }
       />
 
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <StatCard label="Asset Categories" value={metrics.lines} icon={Box} tone="accent" />
+        <StatCard
+          label="Asset Categories"
+          value={metrics.lines}
+          icon={Box}
+          tone="accent"
+          active={conditionFilter === 'All'}
+          onClick={() => setConditionFilter('All')}
+        />
         <StatCard label="Total Units" value={metrics.totalUnits} icon={Box} tone="success" />
-        <StatCard label="Needs Repair" value={metrics.needsRepair} icon={Box} tone="danger" />
+        <StatCard
+          label="Needs Repair"
+          value={metrics.needsRepair}
+          icon={Box}
+          tone="danger"
+          active={conditionFilter === 'Needs Repair'}
+          onClick={() =>
+            setConditionFilter((prev) => (prev === 'Needs Repair' ? 'All' : 'Needs Repair'))
+          }
+        />
       </section>
 
       <Card>
@@ -129,7 +151,7 @@ export function InventoryView({
               aria-hidden="true"
             />
             <input
-              type="search"
+              type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search equipment, category, or room..."
@@ -151,6 +173,22 @@ export function InventoryView({
             ))}
           </select>
         </div>
+
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--text-muted)]">
+          <span>
+            Showing {filteredItems.length} of {items.length} asset lines
+          </span>
+          {hasFilters ? (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="inline-flex items-center gap-1 font-medium text-[var(--accent-text)] hover:underline"
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Reset filters</span>
+            </button>
+          ) : null}
+        </div>
       </Card>
 
       {filteredItems.length === 0 ? (
@@ -158,6 +196,17 @@ export function InventoryView({
           icon={Box}
           title="No inventory assets found"
           message="Adjust the condition filter or register a new campus asset."
+          action={
+            hasFilters ? (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2 text-[13px] font-medium text-[var(--text)] hover:border-[var(--accent)]"
+              >
+                Reset Filters
+              </button>
+            ) : undefined
+          }
         />
       ) : (
         <CardGrid>
@@ -176,7 +225,7 @@ export function InventoryView({
               footer={
                 <>
                   <div className="flex items-center gap-3 text-[12px] text-[var(--text-muted)] tabular-nums">
-                    <span className="font-mono font-semibold text-[var(--accent)]">
+                    <span className="font-mono font-semibold text-[var(--accent-text)]">
                       {item.quantity}x
                     </span>
                     <span className="inline-flex items-center gap-1 wrap-anywhere">
@@ -197,7 +246,7 @@ export function InventoryView({
               }
             >
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] text-[var(--accent)]">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] text-[var(--accent-text)]">
                   <Box className="h-5 w-5" aria-hidden="true" />
                 </div>
                 <p className="m-0 text-[12px] text-[var(--text-muted)] wrap-anywhere">
