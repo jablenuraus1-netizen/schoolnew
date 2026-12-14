@@ -1,10 +1,14 @@
 import { useMemo, useState } from 'react';
 import { Link, MapPin, Plus, Search } from 'lucide-react';
+import { PageLayout } from '../../layouts/PageLayout';
 import type { Department, FacultyMember, SubjectAssignment } from '../../types/school';
+import { Card } from '../Card';
 import { DeleteConfirmModal } from '../DeleteConfirmModal';
 import { EntityFormModal } from '../EntityFormModal';
 import type { FieldConfig } from '../EntityFormModal';
-import { NeuronButton } from '../NeuronButton';
+import { PageHeader } from '../PageHeader';
+import { Table } from '../Table';
+import type { TableColumn } from '../Table';
 import { TableRowActions } from '../TableActionButtons';
 
 export interface SubjectAssignmentsViewProps {
@@ -45,10 +49,10 @@ const DEPARTMENTS: Array<'All' | Department> = [
 ];
 
 const DEPT_BADGE: Record<Department, string> = {
-  STEM: 'bg-[rgba(var(--theme-primary-rgb),0.14)] text-[var(--theme-primary-text)] ring-1 ring-[rgba(var(--theme-primary-rgb),0.32)]',
-  Humanities: 'bg-[rgba(var(--theme-secondary-rgb),0.14)] text-[var(--theme-secondary-text)] ring-1 ring-[rgba(var(--theme-secondary-rgb),0.32)]',
-  Arts: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-400/30',
-  Athletics: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 ring-1 ring-amber-400/30',
+  STEM: 'bg-sky-500/15 text-sky-600 dark:text-sky-300 ring-1 ring-sky-500/30',
+  Humanities: 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 ring-1 ring-indigo-500/30',
+  Arts: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 ring-1 ring-emerald-500/30',
+  Athletics: 'bg-amber-500/15 text-amber-600 dark:text-amber-300 ring-1 ring-amber-500/30',
 };
 
 export function SubjectAssignmentsView({
@@ -74,30 +78,10 @@ export function SubjectAssignmentsView({
 
   const assignmentFields: Array<FieldConfig<AssignmentFormValues>> = useMemo(
     () => [
-      {
-        key: 'teacherName',
-        label: 'Faculty Instructor',
-        type: 'select',
-        options: teacherOptions,
-      },
-      {
-        key: 'subject',
-        label: 'Assigned Subject',
-        type: 'text',
-        placeholder: 'e.g. AP Calculus BC',
-      },
-      {
-        key: 'gradeLevel',
-        label: 'Grade Level',
-        type: 'select',
-        options: GRADE_LEVEL_OPTIONS,
-      },
-      {
-        key: 'room',
-        label: 'Classroom / Lab',
-        type: 'text',
-        placeholder: 'e.g. Room B-204',
-      },
+      { key: 'teacherName', label: 'Faculty Instructor', type: 'select', options: teacherOptions },
+      { key: 'subject', label: 'Assigned Subject', type: 'text', placeholder: 'e.g. AP Calculus BC' },
+      { key: 'gradeLevel', label: 'Grade Level', type: 'select', options: GRADE_LEVEL_OPTIONS },
+      { key: 'room', label: 'Classroom / Lab', type: 'text', placeholder: 'e.g. Room B-204' },
       {
         key: 'department',
         label: 'Department',
@@ -142,13 +126,96 @@ export function SubjectAssignmentsView({
     [editingAssignment, teacherOptions]
   );
 
+  const columns: Array<TableColumn<SubjectAssignment>> = [
+    {
+      key: 'teacher',
+      header: 'Instructor',
+      minWidth: '180px',
+      render: (item) => (
+        <div className="flex items-center gap-2">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] text-[var(--accent)]">
+            <Link className="h-4 w-4" aria-hidden="true" />
+          </div>
+          <span className="font-medium text-[var(--text)] wrap-anywhere">{item.teacherName}</span>
+        </div>
+      ),
+    },
+    {
+      key: 'subject',
+      header: 'Subject & Grade',
+      minWidth: '180px',
+      render: (item) => (
+        <div>
+          <p className="m-0 font-semibold text-[var(--text)] wrap-anywhere">{item.subject}</p>
+          <p className="m-0 font-mono text-[12px] text-[var(--accent)] tabular-nums">{item.gradeLevel}</p>
+        </div>
+      ),
+    },
+    {
+      key: 'room',
+      header: 'Room',
+      render: (item) => (
+        <span className="inline-flex items-center gap-1.5 text-[var(--text-muted)]">
+          <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>{item.room}</span>
+        </span>
+      ),
+    },
+    {
+      key: 'department',
+      header: 'Department',
+      align: 'right',
+      render: (item) => (
+        <span
+          className={`inline-flex items-center rounded-[var(--radius-sm)] px-2 py-0.5 text-[12px] font-medium ${DEPT_BADGE[item.department]}`}
+        >
+          {item.department}
+        </span>
+      ),
+    },
+    {
+      key: 'actions',
+      header: 'Actions',
+      align: 'right',
+      render: (item) => (
+        <TableRowActions
+          compact
+          entityLabel={item.subject}
+          onEdit={() => {
+            setEditingAssignment(item);
+            setFormOpen(true);
+          }}
+          onDelete={() => setDeletingAssignment(item)}
+        />
+      ),
+    },
+  ];
+
   return (
-    <div className="space-y-5">
-      <section className="card-enter rounded-2xl theme-glass-panel p-4 sm:p-5 motion-reduce:animate-none">
+    <PageLayout>
+      <PageHeader
+        title="Subject Assignments"
+        subtitle="Link faculty instructors to courses, grade levels, and classroom laboratories"
+        actions={
+          <button
+            type="button"
+            onClick={() => {
+              setEditingAssignment(null);
+              setFormOpen(true);
+            }}
+            className="inline-flex h-10 items-center gap-2 rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-white hover:opacity-95"
+          >
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            <span>Assign Subject</span>
+          </button>
+        }
+      />
+
+      <Card>
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="relative flex-1">
             <Search
-              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--theme-text-subtle)]"
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
               aria-hidden="true"
             />
             <input
@@ -157,151 +224,40 @@ export function SubjectAssignmentsView({
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search teacher, subject, grade level, or room..."
               aria-label="Search subject assignments"
-              className="h-11 w-full rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] pl-10 pr-4 text-sm text-[var(--theme-text)] placeholder:text-[var(--theme-text-subtle)] focus:border-[var(--theme-primary)] focus:outline-none focus:ring-2 focus:ring-[rgba(var(--theme-primary-rgb),0.25)]"
+              className="theme-input h-10 w-full rounded-[var(--radius-sm)] pl-10 pr-4 text-[14px]"
             />
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <label htmlFor="assignments-dept-filter" className="sr-only">
-                Filter assignments by department
-              </label>
-              <select
-                id="assignments-dept-filter"
-                value={departmentFilter}
-                onChange={(e) => setDepartmentFilter(e.target.value as 'All' | Department)}
-                className="h-11 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] px-3.5 text-sm text-[var(--theme-text-muted)] focus:border-[var(--theme-primary)] focus:outline-none focus:ring-2 focus:ring-[rgba(var(--theme-primary-rgb),0.25)]"
-              >
-                {DEPARTMENTS.map((dept) => (
-                  <option key={dept} value={dept}>
-                    {dept === 'All' ? 'All Departments' : dept}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <NeuronButton
-              variant="cyan"
-              size="sm"
-              onClick={() => {
-                setEditingAssignment(null);
-                setFormOpen(true);
-              }}
-            >
-              <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Assign Subject</span>
-            </NeuronButton>
-          </div>
-        </div>
-      </section>
-
-      {filteredAssignments.length === 0 ? (
-        <div className="card-enter rounded-2xl theme-glass-panel p-10 text-center motion-reduce:animate-none">
-          <p className="font-display text-base font-semibold text-[var(--theme-text)]">No assignments found</p>
-          <p className="mt-1 text-xs text-[var(--theme-text-subtle)]">
-            Adjust your filter or link a faculty member to a subject and classroom.
-          </p>
-        </div>
-      ) : (
-        <>
-          <div className="hidden md:block overflow-x-auto rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-surface)]">
-            <table className="w-full table-auto text-left text-sm text-[var(--theme-text-muted)]">
-              <thead className="border-b border-[var(--theme-border)] bg-[var(--theme-surface-alt)] text-[11px] uppercase tracking-wider text-[var(--theme-text-subtle)]">
-                <tr>
-                  <th scope="col" className="px-4 py-3.5">Instructor</th>
-                  <th scope="col" className="px-4 py-3.5">Subject &amp; Grade</th>
-                  <th scope="col" className="px-4 py-3.5">Room</th>
-                  <th scope="col" className="px-4 py-3.5 text-right">Department</th>
-                  <th scope="col" className="px-4 py-3.5 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredAssignments.map((item, index) => (
-                  <tr
-                    key={item.id}
-                    style={{ animationDelay: `${index * 25}ms` }}
-                    className="border-b border-[var(--theme-border)] last:border-b-0 transition-colors duration-200 hover:bg-[var(--theme-surface-hover)] animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100 motion-reduce:transition-none"
-                  >
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-2.5">
-                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[rgba(var(--theme-primary-rgb),0.14)] text-[var(--theme-primary-text)] ring-1 ring-[rgba(var(--theme-primary-rgb),0.32)]">
-                          <Link className="h-3.5 w-3.5" aria-hidden="true" />
-                        </div>
-                        <span className="font-medium text-[var(--theme-text)]">{item.teacherName}</span>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3">
-                      <p className="font-medium text-[var(--theme-text)]">{item.subject}</p>
-                      <p className="font-mono text-xs text-[var(--theme-primary-text)] tabular-nums">
-                        {item.gradeLevel}
-                      </p>
-                    </td>
-                    <td className="px-4 py-3 text-[var(--theme-text-muted)]">
-                      <span className="inline-flex items-center gap-1.5">
-                        <MapPin className="h-3.5 w-3.5 text-[var(--theme-text-subtle)]" aria-hidden="true" />
-                        <span>{item.room}</span>
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <span
-                        className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium ${DEPT_BADGE[item.department]}`}
-                      >
-                        {item.department}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-right whitespace-nowrap">
-                      <TableRowActions
-                        compact
-                        entityLabel={item.subject}
-                        onEdit={() => {
-                          setEditingAssignment(item);
-                          setFormOpen(true);
-                        }}
-                        onDelete={() => setDeletingAssignment(item)}
-                      />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          <div className="flex flex-col gap-3 md:hidden">
-            {filteredAssignments.map((item, index) => (
-              <article
-                key={item.id}
-                style={{ animationDelay: `${index * 25}ms` }}
-                className="flex flex-col gap-2.5 rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-4 animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <p className="truncate font-display text-sm font-semibold text-[var(--theme-text)]">{item.subject}</p>
-                    <p className="mt-0.5 truncate text-xs text-[var(--theme-text-subtle)]">
-                      {item.teacherName} · {item.gradeLevel} · {item.room}
-                    </p>
-                  </div>
-                  <span
-                    className={`inline-flex shrink-0 items-center rounded-md px-2 py-0.5 text-xs font-medium ${DEPT_BADGE[item.department]}`}
-                  >
-                    {item.department}
-                  </span>
-                </div>
-
-                <div className="flex items-center justify-end border-t border-[var(--theme-border)] pt-3">
-                  <TableRowActions
-                    entityLabel={item.subject}
-                    onEdit={() => {
-                      setEditingAssignment(item);
-                      setFormOpen(true);
-                    }}
-                    onDelete={() => setDeletingAssignment(item)}
-                  />
-                </div>
-              </article>
+          <select
+            aria-label="Filter assignments by department"
+            value={departmentFilter}
+            onChange={(e) => setDepartmentFilter(e.target.value as 'All' | Department)}
+            className="theme-input h-10 rounded-[var(--radius-sm)] px-3 text-[14px]"
+          >
+            {DEPARTMENTS.map((dept) => (
+              <option key={dept} value={dept}>
+                {dept === 'All' ? 'All Departments' : dept}
+              </option>
             ))}
-          </div>
-        </>
-      )}
+          </select>
+        </div>
+      </Card>
+
+      <Table
+        data={filteredAssignments}
+        columns={columns}
+        getRowKey={(item) => item.id}
+        emptyTitle="No assignments found"
+        emptyMessage="Adjust your filter or link a faculty member to a subject and classroom."
+        mobileTitle={(item) => item.subject}
+        mobileBadge={(item) => (
+          <span
+            className={`inline-flex items-center rounded-[var(--radius-sm)] px-2 py-0.5 text-[12px] font-medium ${DEPT_BADGE[item.department]}`}
+          >
+            {item.department}
+          </span>
+        )}
+      />
 
       <EntityFormModal<AssignmentFormValues>
         open={formOpen}
@@ -353,6 +309,6 @@ export function SubjectAssignmentsView({
           }
         }}
       />
-    </div>
+    </PageLayout>
   );
 }

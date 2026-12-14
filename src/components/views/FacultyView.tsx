@@ -1,12 +1,16 @@
 import { useMemo, useState } from 'react';
-import { BookOpenCheck, Mail, MapPin, Plus } from 'lucide-react';
+import { BookOpenCheck, Mail, MapPin, Plus, Users } from 'lucide-react';
+import { PageLayout } from '../../layouts/PageLayout';
 import type { Department, FacultyMember, PrintDocumentPayload } from '../../types/school';
 import { getEntityPhoto, removeEntityPhoto, saveEntityPhoto } from '../../lib/mediaStorage';
+import { Card, CardGrid } from '../Card';
 import { DeleteConfirmModal } from '../DeleteConfirmModal';
+import { EmptyState } from '../EmptyState';
 import { EntityAvatar } from '../EntityAvatar';
 import { EntityFormModal } from '../EntityFormModal';
 import type { FieldConfig } from '../EntityFormModal';
-import { NeuronButton } from '../NeuronButton';
+import { PageHeader } from '../PageHeader';
+import { StatCard } from '../StatCard';
 import { TableRowActions } from '../TableActionButtons';
 
 export interface FacultyViewProps {
@@ -74,10 +78,10 @@ const DEPARTMENT_FILTERS: DepartmentFilter[] = [
 ];
 
 const DEPARTMENT_ACCENTS: Record<Department, string> = {
-  STEM: 'bg-[rgba(var(--theme-primary-rgb),0.14)] text-[var(--theme-primary-text)] ring-1 ring-[rgba(var(--theme-primary-rgb),0.32)]',
-  Humanities: 'bg-[rgba(var(--theme-secondary-rgb),0.14)] text-[var(--theme-secondary-text)] ring-1 ring-[rgba(var(--theme-secondary-rgb),0.32)]',
-  Arts: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-400/30',
-  Athletics: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 ring-1 ring-amber-400/30',
+  STEM: 'bg-sky-500/15 text-sky-600 dark:text-sky-300 ring-1 ring-sky-500/30',
+  Humanities: 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 ring-1 ring-indigo-500/30',
+  Arts: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 ring-1 ring-emerald-500/30',
+  Athletics: 'bg-amber-500/15 text-amber-600 dark:text-amber-300 ring-1 ring-amber-500/30',
 };
 
 export function FacultyView({
@@ -93,11 +97,14 @@ export function FacultyView({
   const [deletingMember, setDeletingMember] = useState<FacultyMember | null>(null);
 
   const filteredFaculty = useMemo(() => {
-    if (departmentFilter === 'All') {
-      return faculty;
-    }
+    if (departmentFilter === 'All') return faculty;
     return faculty.filter((member) => member.department === departmentFilter);
   }, [faculty, departmentFilter]);
+
+  const totalWeeklyPeriods = useMemo(
+    () => faculty.reduce((sum, f) => sum + f.weeklyPeriods, 0),
+    [faculty]
+  );
 
   const initialValues: FacultyFormValues = editingMember
     ? {
@@ -114,30 +121,18 @@ export function FacultyView({
     : EMPTY_FORM;
 
   return (
-    <div className="space-y-5">
-      <section
-        style={{ animationDelay: '0ms' }}
-        className="card-enter flex flex-col gap-3 rounded-2xl theme-glass-panel p-4 lg:flex-row lg:items-center lg:justify-between sm:p-5 motion-reduce:animate-none"
-      >
-        <div>
-          <h2 className="font-display text-base font-semibold text-[var(--theme-text)]">
-            Department Directory
-          </h2>
-          <p className="text-xs text-[var(--theme-text-subtle)]">
-            Weekly teaching periods and homeroom advisory load
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3">
-          <div>
-            <label htmlFor="faculty-dept-filter" className="sr-only">
-              Filter faculty by department
-            </label>
+    <PageLayout>
+      <PageHeader
+        title="Department Faculty"
+        subtitle="Manage weekly teaching periods, homeroom advisory load, portraits, and ID badges"
+        actions={
+          <>
             <select
               id="faculty-dept-filter"
+              aria-label="Filter faculty by department"
               value={departmentFilter}
               onChange={(e) => setDepartmentFilter(e.target.value as DepartmentFilter)}
-              className="h-11 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] px-3.5 text-sm text-[var(--theme-text-muted)] focus:border-[var(--theme-primary)] focus:outline-none focus:ring-2 focus:ring-[rgba(var(--theme-primary-rgb),0.25)]"
+              className="theme-input h-10 rounded-[var(--radius-sm)] px-3 text-[14px]"
             >
               {DEPARTMENT_FILTERS.map((dept) => (
                 <option key={dept} value={dept}>
@@ -145,100 +140,57 @@ export function FacultyView({
                 </option>
               ))}
             </select>
-          </div>
 
-          <NeuronButton
-            variant="cyan"
-            size="sm"
-            onClick={() => {
-              setEditingMember(null);
-              setFormOpen(true);
-            }}
-          >
-            <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>Add Faculty</span>
-          </NeuronButton>
-        </div>
+            <button
+              type="button"
+              onClick={() => {
+                setEditingMember(null);
+                setFormOpen(true);
+              }}
+              className="inline-flex h-10 items-center gap-2 rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-white hover:opacity-95"
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              <span>Add Faculty</span>
+            </button>
+          </>
+        }
+      />
+
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <StatCard label="Active Instructors" value={faculty.length} icon={Users} tone="accent" />
+        <StatCard label="Weekly Teaching Load" value={`${totalWeeklyPeriods} periods`} icon={BookOpenCheck} tone="success" />
+        <StatCard label="Filtered View" value={filteredFaculty.length} caption={departmentFilter} tone="accent" />
       </section>
 
       {filteredFaculty.length === 0 ? (
-        <div className="animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100 rounded-2xl theme-glass-panel p-10 text-center">
-          <p className="font-display text-base font-semibold text-[var(--theme-text)]">No faculty found</p>
-          <p className="mt-1 text-xs text-[var(--theme-text-subtle)]">
-            Adjust your department filter or add a new faculty member.
-          </p>
-        </div>
+        <EmptyState
+          title="No faculty members found"
+          message="Adjust the department filter or enroll a new faculty instructor."
+          action={
+            <button
+              type="button"
+              onClick={() => setDepartmentFilter('All')}
+              className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2 text-[14px] font-medium text-[var(--text)]"
+            >
+              Show All Departments
+            </button>
+          }
+        />
       ) : (
-        <section
-          aria-label="Faculty Members"
-          className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
-        >
-          {filteredFaculty.map((member, index) => {
+        <CardGrid>
+          {filteredFaculty.map((member) => {
             const loadPct = Math.round(
               (member.weeklyPeriods / Math.max(1, member.maxWeeklyPeriods)) * 100
             );
 
             return (
-              <article
+              <Card
                 key={member.id}
-                style={{ animationDelay: `${index * 30}ms` }}
-                className="flex h-full flex-col justify-between rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-5 transition-all duration-300 hover:-translate-y-1 hover:border-[rgba(var(--theme-primary-rgb),0.55)] hover:shadow-[0_10px_28px_-8px_rgba(var(--theme-primary-rgb),0.22)] animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
-              >
-                <div className="min-w-0">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex min-w-0 flex-1 items-center gap-3">
-                      <EntityAvatar entityId={member.id} name={member.name} size="md" />
-                      <div className="min-w-0 flex-1">
-                        <h3 className="truncate font-display text-base font-semibold text-[var(--theme-text)]">
-                          {member.name}
-                        </h3>
-                        <p className="mt-0.5 truncate text-xs text-[var(--theme-text-subtle)]">{member.role}</p>
-                      </div>
-                    </div>
-                    <span
-                      className={`inline-flex shrink-0 items-center rounded-md px-2 py-0.5 text-xs font-medium ${DEPARTMENT_ACCENTS[member.department]}`}
-                    >
-                      {member.department}
-                    </span>
-                  </div>
-
-                  <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[var(--theme-text-muted)]">
-                    <span className="inline-flex min-w-0 items-center gap-1.5">
-                      <MapPin className="h-3.5 w-3.5 shrink-0 text-[var(--theme-text-subtle)]" aria-hidden="true" />
-                      <span className="truncate">{member.room}</span>
-                    </span>
-                    <span className="inline-flex shrink-0 items-center gap-1.5">
-                      <BookOpenCheck className="h-3.5 w-3.5 text-[var(--theme-text-subtle)]" aria-hidden="true" />
-                      <span className="tabular-nums">{member.adviseeCount} advisees</span>
-                    </span>
-                  </div>
-
-                  <div className="mt-4 border-t border-[var(--theme-border)] pt-3">
-                    <p className="text-xs font-medium text-[var(--theme-text-subtle)]">Assigned Subjects</p>
-                    <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[var(--theme-text-muted)]">
-                      {member.subjects.join(' · ')}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="mt-5 min-w-0">
-                  <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="truncate text-[var(--theme-text-subtle)]">Weekly Load</span>
-                    <span className="shrink-0 font-mono text-[var(--theme-text)] tabular-nums">
-                      {member.weeklyPeriods}/{member.maxWeeklyPeriods} ({loadPct}%)
-                    </span>
-                  </div>
-                  <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[var(--theme-chart-grid)]">
-                    <div
-                      style={{ width: `${Math.min(loadPct, 100)}%` }}
-                      className="h-full rounded-full bg-gradient-to-r from-[var(--theme-primary)] via-[var(--theme-secondary)] to-emerald-500 transition-all duration-500 motion-reduce:transition-none"
-                    />
-                  </div>
-
-                  <div className="mt-4 flex items-center justify-between gap-2 border-t border-[var(--theme-border)] pt-3">
+                footer={
+                  <div className="flex w-full items-center justify-between gap-2">
                     <a
                       href={`mailto:${member.email}`}
-                      className="inline-flex min-w-0 flex-1 items-center gap-1.5 truncate text-xs text-[var(--theme-primary-text)] hover:text-[var(--theme-primary-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)]"
+                      className="inline-flex min-w-0 flex-1 items-center gap-1.5 text-[12px] text-[var(--accent)] hover:underline wrap-anywhere"
                     >
                       <Mail className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       <span className="truncate">{member.email}</span>
@@ -272,11 +224,65 @@ export function FacultyView({
                       onDelete={() => setDeletingMember(member)}
                     />
                   </div>
+                }
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex min-w-0 flex-1 items-center gap-3">
+                    <EntityAvatar entityId={member.id} name={member.name} size="md" />
+                    <div className="min-w-0 flex-1">
+                      <h3 className="m-0 text-[16px] font-semibold text-[var(--text)] wrap-anywhere">
+                        {member.name}
+                      </h3>
+                      <p className="m-0 mt-0.5 text-[12px] text-[var(--text-muted)] wrap-anywhere">
+                        {member.role}
+                      </p>
+                    </div>
+                  </div>
+                  <span
+                    className={`inline-flex shrink-0 items-center rounded-[var(--radius-sm)] px-2 py-0.5 text-[12px] font-medium ${DEPARTMENT_ACCENTS[member.department]}`}
+                  >
+                    {member.department}
+                  </span>
                 </div>
-              </article>
+
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-[var(--text-muted)]">
+                  <span className="inline-flex items-center gap-1.5">
+                    <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>{member.room}</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 tabular-nums">
+                    <BookOpenCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>{member.adviseeCount} advisees</span>
+                  </span>
+                </div>
+
+                <div className="border-t border-[var(--border)] pt-3">
+                  <p className="m-0 text-[12px] font-semibold uppercase tracking-[0.05em] text-[var(--text-muted)]">
+                    Assigned Subjects
+                  </p>
+                  <p className="m-0 mt-1 text-[14px] text-[var(--text)] wrap-anywhere">
+                    {member.subjects.join(' · ')}
+                  </p>
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between gap-2 text-[12px]">
+                    <span className="text-[var(--text-muted)]">Weekly Load</span>
+                    <span className="font-mono font-semibold text-[var(--text)] tabular-nums">
+                      {member.weeklyPeriods}/{member.maxWeeklyPeriods} ({loadPct}%)
+                    </span>
+                  </div>
+                  <div className="mt-2 h-2 w-full overflow-hidden rounded-[var(--radius-sm)] bg-[var(--surface-2)]">
+                    <div
+                      style={{ width: `${Math.min(loadPct, 100)}%`, backgroundColor: 'var(--accent)' }}
+                      className="h-full rounded-[var(--radius-sm)]"
+                    />
+                  </div>
+                </div>
+              </Card>
             );
           })}
-        </section>
+        </CardGrid>
       )}
 
       <EntityFormModal<FacultyFormValues>
@@ -294,11 +300,9 @@ export function FacultyView({
           const subjects = values.subjects.length > 0 ? values.subjects : ['Advisory'];
 
           if (editingMember) {
-            if (values.photo) {
-              saveEntityPhoto(editingMember.id, values.photo);
-            } else {
-              removeEntityPhoto(editingMember.id);
-            }
+            if (values.photo) saveEntityPhoto(editingMember.id, values.photo);
+            else removeEntityPhoto(editingMember.id);
+
             onUpdateFaculty({
               ...editingMember,
               name: values.name.trim(),
@@ -312,9 +316,8 @@ export function FacultyView({
             });
           } else {
             const newId = `fac-${Date.now()}`;
-            if (values.photo) {
-              saveEntityPhoto(newId, values.photo);
-            }
+            if (values.photo) saveEntityPhoto(newId, values.photo);
+
             onAddFaculty({
               id: newId,
               name: values.name.trim(),
@@ -343,6 +346,6 @@ export function FacultyView({
           }
         }}
       />
-    </div>
+    </PageLayout>
   );
 }

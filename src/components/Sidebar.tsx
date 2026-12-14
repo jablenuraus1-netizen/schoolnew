@@ -463,7 +463,7 @@ export function Sidebar({
                 <button
                   type="button"
                   onClick={onOpenSchoolSettings}
-                  className="block max-w-full truncate text-left text-[11px] text-[var(--theme-text-subtle)] transition-colors hover:text-[var(--theme-primary-text)]"
+                  className="block max-w-full truncate text-left text-xs text-[var(--theme-text-subtle)] transition-colors hover:text-[var(--theme-primary-text)]"
                 >
                   {schoolProfile.schoolCode} · Edit Logo & Info
                 </button>
@@ -608,7 +608,7 @@ export function Sidebar({
                             <span className="font-display text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-muted)]">
                               {section.label}
                             </span>
-                            <span className="font-mono text-[10px] text-[var(--theme-text-subtle)]">
+                            <span className="font-mono text-xs text-[var(--theme-text-subtle)]">
                               {items.length} modules
                             </span>
                           </div>
@@ -639,7 +639,7 @@ export function Sidebar({
                                   </span>
                                   {item.badge !== undefined ? (
                                     <span
-                                      className={`shrink-0 rounded-md px-1.5 py-0.5 font-mono text-[10px] tabular-nums ${
+                                      className={`shrink-0 rounded-md px-1.5 py-0.5 font-mono text-xs tabular-nums ${
                                         isActive
                                           ? 'bg-white/20 text-white'
                                           : 'bg-[var(--theme-surface-alt)] text-[var(--theme-text-subtle)]'
@@ -680,7 +680,7 @@ export function Sidebar({
                   />
                   <span className="flex-1 truncate text-left">Overview</span>
                   <span
-                    className={`font-mono text-[10px] ${
+                    className={`font-mono text-xs ${
                       activeView === 'overview' ? 'opacity-85' : 'text-[var(--theme-text-subtle)]'
                     }`}
                   >
@@ -757,7 +757,7 @@ export function Sidebar({
                         </span>
 
                         <span className="flex shrink-0 items-center gap-1.5">
-                          <span className="font-mono text-[10px] text-[var(--theme-text-subtle)] tabular-nums">
+                          <span className="font-mono text-xs text-[var(--theme-text-subtle)] tabular-nums">
                             {items.length}
                           </span>
                           <ChevronDown
@@ -807,7 +807,7 @@ export function Sidebar({
                                   <span className="flex-1 truncate text-left">{item.label}</span>
                                   {item.badge !== undefined ? (
                                     <span
-                                      className={`tabular-nums font-mono text-[10px] ${
+                                      className={`tabular-nums font-mono text-xs ${
                                         isActive ? 'opacity-90' : 'text-[var(--theme-text-subtle)]'
                                       }`}
                                     >
@@ -833,7 +833,7 @@ export function Sidebar({
       <div className="relative z-10 shrink-0 border-t border-[var(--theme-border)] p-2.5">
         {!isCompact ? (
           <div className="mb-2 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] px-2.5 py-2">
-            <div className="flex items-center justify-between text-[11px]">
+            <div className="flex items-center justify-between text-xs">
               <span className="font-medium text-[var(--theme-text-subtle)]">Enrollment goal</span>
               <span className="font-mono font-semibold text-[var(--theme-text)] tabular-nums">
                 {counts.students} / 25
@@ -936,7 +936,7 @@ export function Sidebar({
           >
             {!isCompact ? (
               <span
-                className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md font-display text-[10px] font-semibold ring-1"
+                className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md font-display text-xs font-semibold ring-1"
                 style={{
                   backgroundColor: `rgba(${activeTheme.secondaryRgb}, 0.16)`,
                   color: activeTheme.secondaryText,

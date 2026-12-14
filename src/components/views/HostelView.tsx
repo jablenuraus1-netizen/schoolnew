@@ -1,10 +1,14 @@
 import { useMemo, useState } from 'react';
-import { Home, Plus, Search } from 'lucide-react';
+import { Home, Plus, Search, Users } from 'lucide-react';
+import { PageLayout } from '../../layouts/PageLayout';
 import type { DormRoom } from '../../types/school';
+import { Card, CardGrid } from '../Card';
 import { DeleteConfirmModal } from '../DeleteConfirmModal';
+import { EmptyState } from '../EmptyState';
 import { EntityFormModal } from '../EntityFormModal';
 import type { FieldConfig } from '../EntityFormModal';
-import { NeuronButton } from '../NeuronButton';
+import { PageHeader } from '../PageHeader';
+import { StatCard } from '../StatCard';
 import { TableRowActions } from '../TableActionButtons';
 
 export interface HostelViewProps {
@@ -55,6 +59,16 @@ export function HostelView({
     return ['All', ...unique];
   }, [dormRooms]);
 
+  const metrics = useMemo(() => {
+    const totalBeds = dormRooms.reduce((sum, r) => sum + r.capacity, 0);
+    const occupied = dormRooms.reduce((sum, r) => sum + r.assignedStudents, 0);
+    return {
+      rooms: dormRooms.length,
+      occupied,
+      openBeds: Math.max(0, totalBeds - occupied),
+    };
+  }, [dormRooms]);
+
   const filteredRooms = useMemo(() => {
     const q = search.trim().toLowerCase();
     return dormRooms.filter((room) => {
@@ -79,12 +93,36 @@ export function HostelView({
     : EMPTY_FORM;
 
   return (
-    <div className="space-y-5">
-      <section className="card-enter rounded-2xl theme-glass-panel p-4 sm:p-5 motion-reduce:animate-none">
+    <PageLayout>
+      <PageHeader
+        title="Campus Housing & Dormitories"
+        subtitle="Track residential hall bed occupancy, open vacancies, and hall warden assignments"
+        actions={
+          <button
+            type="button"
+            onClick={() => {
+              setEditingRoom(null);
+              setFormOpen(true);
+            }}
+            className="inline-flex h-10 items-center gap-2 rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-white hover:opacity-95"
+          >
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            <span>Add Room</span>
+          </button>
+        }
+      />
+
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <StatCard label="Dormitory Rooms" value={metrics.rooms} icon={Home} tone="accent" />
+        <StatCard label="Assigned Boarders" value={metrics.occupied} icon={Users} tone="success" />
+        <StatCard label="Available Beds" value={metrics.openBeds} icon={Home} tone="warning" />
+      </section>
+
+      <Card>
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="relative flex-1">
             <Search
-              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--theme-text-subtle)]"
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
               aria-hidden="true"
             />
             <input
@@ -93,114 +131,86 @@ export function HostelView({
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search room number, building, or warden..."
               aria-label="Search dorm rooms"
-              className="h-11 w-full rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] pl-10 pr-4 text-sm text-[var(--theme-text)] placeholder:text-[var(--theme-text-subtle)] focus:border-[var(--theme-primary)] focus:outline-none focus:ring-2 focus:ring-[rgba(var(--theme-primary-rgb),0.25)]"
+              className="theme-input h-10 w-full rounded-[var(--radius-sm)] pl-10 pr-4 text-[14px]"
             />
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <select
-              value={buildingFilter}
-              onChange={(e) => setBuildingFilter(e.target.value)}
-              aria-label="Filter dorm rooms by building"
-              className="theme-input h-10 min-w-[195px] rounded-xl px-3 text-xs font-medium"
-            >
-              {buildings.map((building) => (
-                <option key={building} value={building}>
-                  {building === 'All' ? 'All Residence Halls' : building}
-                </option>
-              ))}
-            </select>
-
-            <NeuronButton
-              variant="cyan"
-              size="sm"
-              onClick={() => {
-                setEditingRoom(null);
-                setFormOpen(true);
-              }}
-            >
-              <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Add Room</span>
-            </NeuronButton>
-          </div>
+          <select
+            value={buildingFilter}
+            onChange={(e) => setBuildingFilter(e.target.value)}
+            aria-label="Filter dorm rooms by building"
+            className="theme-input h-10 rounded-[var(--radius-sm)] px-3 text-[14px]"
+          >
+            {buildings.map((building) => (
+              <option key={building} value={building}>
+                {building === 'All' ? 'All Residence Halls' : building}
+              </option>
+            ))}
+          </select>
         </div>
-      </section>
+      </Card>
 
       {filteredRooms.length === 0 ? (
-        <div className="animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100 rounded-2xl theme-glass-panel p-10 text-center">
-          <p className="font-display text-base font-semibold text-[var(--theme-text)]">No dorm rooms found</p>
-          <p className="mt-1 text-xs text-[var(--theme-text-subtle)]">
-            Adjust the building filter or register a new residence hall room.
-          </p>
-        </div>
+        <EmptyState
+          icon={Home}
+          title="No dorm rooms found"
+          message="Adjust the building filter or register a new residence hall room."
+        />
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {filteredRooms.map((room, index) => {
+        <CardGrid>
+          {filteredRooms.map((room) => {
             const isFull = room.assignedStudents >= room.capacity;
             const pct = Math.round((room.assignedStudents / Math.max(1, room.capacity)) * 100);
 
             return (
-              <article
+              <Card
                 key={room.id}
-                style={{ animationDelay: `${index * 30}ms` }}
-                className="flex h-full flex-col justify-between rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-5 transition-colors hover:border-[rgba(var(--theme-primary-rgb),0.45)] animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100 motion-reduce:transition-none"
-              >
-                <div className="min-w-0">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex min-w-0 flex-1 items-center gap-3">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[rgba(var(--theme-secondary-rgb),0.14)] text-[var(--theme-secondary-text)] ring-1 ring-[rgba(var(--theme-secondary-rgb),0.32)]">
-                        <Home className="h-5 w-5" aria-hidden="true" />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <h3 className="truncate font-display text-base font-semibold text-[var(--theme-text)]">
-                          {room.roomNumber}
-                        </h3>
-                        <p className="truncate text-xs text-[var(--theme-text-subtle)]">{room.building}</p>
-                      </div>
-                    </div>
-                    <span
-                      className={`inline-flex shrink-0 items-center rounded-md px-2 py-0.5 text-xs font-medium ${
-                        isFull
-                          ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 ring-1 ring-amber-600/25 dark:ring-amber-500/30'
-                          : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-600/25 dark:ring-emerald-500/30'
-                      }`}
-                    >
-                      {isFull ? 'Full' : 'Available'}
+                title={room.roomNumber}
+                subtitle={room.building}
+                action={
+                  <span
+                    className={`inline-flex shrink-0 items-center rounded-[var(--radius-sm)] px-2 py-0.5 text-[12px] font-medium ${
+                      isFull
+                        ? 'bg-amber-500/15 text-amber-600 dark:text-amber-300 ring-1 ring-amber-500/30'
+                        : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 ring-1 ring-emerald-500/30'
+                    }`}
+                  >
+                    {isFull ? 'Full' : 'Available'}
+                  </span>
+                }
+                footer={
+                  <>
+                    <span className="text-[12px] text-[var(--text-muted)] wrap-anywhere">
+                      Warden: {room.warden}
                     </span>
-                  </div>
-
-                  <div className="mt-4">
-                    <div className="flex items-center justify-between gap-2 text-xs">
-                      <span className="truncate text-[var(--theme-text-subtle)]">Beds Occupied</span>
-                      <span className="shrink-0 font-mono text-[var(--theme-text)] tabular-nums">
-                        {room.assignedStudents}/{room.capacity} ({pct}%)
-                      </span>
-                    </div>
-                    <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[var(--theme-chart-grid)]">
-                      <div
-                        style={{ width: `${Math.min(pct, 100)}%` }}
-                        className="h-full rounded-full bg-gradient-to-r from-[var(--theme-secondary)] to-[var(--theme-primary)] transition-all duration-500 motion-reduce:transition-none"
-                      />
-                    </div>
-                  </div>
+                    <TableRowActions
+                      compact
+                      entityLabel={room.roomNumber}
+                      onEdit={() => {
+                        setEditingRoom(room);
+                        setFormOpen(true);
+                      }}
+                      onDelete={() => setDeletingRoom(room)}
+                    />
+                  </>
+                }
+              >
+                <div className="flex items-center justify-between gap-2 text-[12px]">
+                  <span className="text-[var(--text-muted)]">Beds Occupied</span>
+                  <span className="font-mono font-semibold text-[var(--text)] tabular-nums">
+                    {room.assignedStudents}/{room.capacity} ({pct}%)
+                  </span>
                 </div>
-
-                <div className="mt-4 flex items-center justify-between gap-2 border-t border-[var(--theme-border)] pt-3.5 text-xs">
-                  <span className="min-w-0 truncate text-[var(--theme-text-muted)]">Warden: {room.warden}</span>
-                  <TableRowActions
-                    compact
-                    entityLabel={room.roomNumber}
-                    onEdit={() => {
-                      setEditingRoom(room);
-                      setFormOpen(true);
-                    }}
-                    onDelete={() => setDeletingRoom(room)}
+                <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--surface-2)]">
+                  <div
+                    style={{ width: `${Math.min(pct, 100)}%` }}
+                    className="h-full rounded-full bg-[var(--accent)]"
                   />
                 </div>
-              </article>
+              </Card>
             );
           })}
-        </div>
+        </CardGrid>
       )}
 
       <EntityFormModal<DormFormValues>
@@ -253,6 +263,6 @@ export function HostelView({
           }
         }}
       />
-    </div>
+    </PageLayout>
   );
 }

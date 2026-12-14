@@ -1,10 +1,13 @@
 import { useMemo, useState } from 'react';
 import { Coffee, Plus, Search } from 'lucide-react';
+import { PageLayout } from '../../layouts/PageLayout';
 import type { MealMenu, MealPeriod } from '../../types/school';
+import { Card, CardGrid } from '../Card';
 import { DeleteConfirmModal } from '../DeleteConfirmModal';
+import { EmptyState } from '../EmptyState';
 import { EntityFormModal } from '../EntityFormModal';
 import type { FieldConfig } from '../EntityFormModal';
-import { NeuronButton } from '../NeuronButton';
+import { PageHeader } from '../PageHeader';
 import { TableRowActions } from '../TableActionButtons';
 
 export interface CafeteriaViewProps {
@@ -64,8 +67,8 @@ const EMPTY_FORM: MealFormValues = {
 };
 
 const MEAL_BADGE: Record<MealPeriod, string> = {
-  Breakfast: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 ring-1 ring-amber-600/25 dark:ring-amber-500/30',
-  Lunch: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-600/25 dark:ring-emerald-500/30',
+  Breakfast: 'bg-amber-500/15 text-amber-600 dark:text-amber-300 ring-1 ring-amber-500/30',
+  Lunch: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 ring-1 ring-emerald-500/30',
 };
 
 export function CafeteriaView({
@@ -104,12 +107,30 @@ export function CafeteriaView({
     : EMPTY_FORM;
 
   return (
-    <div className="space-y-5">
-      <section className="card-enter rounded-2xl theme-glass-panel p-4 sm:p-5 motion-reduce:animate-none">
+    <PageLayout>
+      <PageHeader
+        title="Cafeteria & Dining Menus"
+        subtitle="Publish daily breakfast and lunch entrees, accompaniments, and dietary allergen disclosures"
+        actions={
+          <button
+            type="button"
+            onClick={() => {
+              setEditingMenu(null);
+              setFormOpen(true);
+            }}
+            className="inline-flex h-10 items-center gap-2 rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-white hover:opacity-95"
+          >
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            <span>Add Menu</span>
+          </button>
+        }
+      />
+
+      <Card>
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="relative flex-1">
             <Search
-              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--theme-text-subtle)]"
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
               aria-hidden="true"
             />
             <input
@@ -118,100 +139,77 @@ export function CafeteriaView({
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search day, main dish, or allergen..."
               aria-label="Search cafeteria menus"
-              className="h-11 w-full rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] pl-10 pr-4 text-sm text-[var(--theme-text)] placeholder:text-[var(--theme-text-subtle)] focus:border-[var(--theme-primary)] focus:outline-none focus:ring-2 focus:ring-[rgba(var(--theme-primary-rgb),0.25)]"
+              className="theme-input h-10 w-full rounded-[var(--radius-sm)] pl-10 pr-4 text-[14px]"
             />
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <select
-              value={mealFilter}
-              onChange={(e) => setMealFilter(e.target.value as 'All' | MealPeriod)}
-              aria-label="Filter menus by meal period"
-              className="theme-input h-10 min-w-[165px] rounded-xl px-3 text-xs font-medium"
-            >
-              {(['All', 'Breakfast', 'Lunch'] as const).map((meal) => (
-                <option key={meal} value={meal}>
-                  {meal === 'All' ? 'All Meal Services' : meal}
-                </option>
-              ))}
-            </select>
-
-            <NeuronButton
-              variant="cyan"
-              size="sm"
-              onClick={() => {
-                setEditingMenu(null);
-                setFormOpen(true);
-              }}
-            >
-              <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Add Menu</span>
-            </NeuronButton>
-          </div>
+          <select
+            value={mealFilter}
+            onChange={(e) => setMealFilter(e.target.value as 'All' | MealPeriod)}
+            aria-label="Filter menus by meal period"
+            className="theme-input h-10 rounded-[var(--radius-sm)] px-3 text-[14px]"
+          >
+            {(['All', 'Breakfast', 'Lunch'] as const).map((meal) => (
+              <option key={meal} value={meal}>
+                {meal === 'All' ? 'All Meal Services' : meal}
+              </option>
+            ))}
+          </select>
         </div>
-      </section>
+      </Card>
 
       {filteredMenus.length === 0 ? (
-        <div className="animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100 rounded-2xl theme-glass-panel p-10 text-center">
-          <p className="font-display text-base font-semibold text-[var(--theme-text)]">No meal menus found</p>
-          <p className="mt-1 text-xs text-[var(--theme-text-subtle)]">
-            Adjust the meal filter or add a new dining hall menu entry.
-          </p>
-        </div>
+        <EmptyState
+          icon={Coffee}
+          title="No meal menus found"
+          message="Adjust the meal filter or add a new dining hall menu entry."
+        />
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {filteredMenus.map((menu, index) => (
-            <article
+        <CardGrid>
+          {filteredMenus.map((menu) => (
+            <Card
               key={menu.id}
-              style={{ animationDelay: `${index * 30}ms` }}
-              className="flex h-full flex-col justify-between rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-5 transition-colors hover:border-[rgba(var(--theme-primary-rgb),0.45)] animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100 motion-reduce:transition-none"
-            >
-              <div className="min-w-0">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300 ring-1 ring-amber-400/30">
-                      <Coffee className="h-4 w-4" aria-hidden="true" />
-                    </div>
-                    <span className="truncate font-display text-sm font-semibold text-[var(--theme-text)]">
-                      {menu.day}
-                    </span>
-                  </div>
-                  <span
-                    className={`inline-flex shrink-0 items-center rounded-md px-2 py-0.5 text-xs font-medium ${MEAL_BADGE[menu.meal]}`}
-                  >
-                    {menu.meal}
-                  </span>
-                </div>
-
-                <h3 className="mt-3 line-clamp-2 font-display text-base font-semibold text-[var(--theme-text)]">
-                  {menu.mainDish}
-                </h3>
-                <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[var(--theme-text-muted)]">
-                  Sides: {menu.sideItems}
-                </p>
-              </div>
-
-              <div className="mt-4 flex items-center justify-between gap-2 border-t border-[var(--theme-border)] pt-3 text-xs">
-                <span className="min-w-0 truncate text-[var(--theme-text-subtle)]">
-                  Allergens:{' '}
-                  <span className={menu.allergens === 'None' ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'}>
-                    {menu.allergens}
-                  </span>
+              title={menu.mainDish}
+              subtitle={menu.day}
+              action={
+                <span
+                  className={`inline-flex shrink-0 items-center rounded-[var(--radius-sm)] px-2 py-0.5 text-[12px] font-medium ${MEAL_BADGE[menu.meal]}`}
+                >
+                  {menu.meal}
                 </span>
-
-                <TableRowActions
-                  compact
-                  entityLabel={menu.mainDish}
-                  onEdit={() => {
-                    setEditingMenu(menu);
-                    setFormOpen(true);
-                  }}
-                  onDelete={() => setDeletingMenu(menu)}
-                />
-              </div>
-            </article>
+              }
+              footer={
+                <>
+                  <span className="text-[12px] text-[var(--text-muted)] wrap-anywhere">
+                    Allergens:{' '}
+                    <span
+                      className={
+                        menu.allergens === 'None'
+                          ? 'font-medium text-[var(--success)]'
+                          : 'font-medium text-[var(--danger)]'
+                      }
+                    >
+                      {menu.allergens}
+                    </span>
+                  </span>
+                  <TableRowActions
+                    compact
+                    entityLabel={menu.mainDish}
+                    onEdit={() => {
+                      setEditingMenu(menu);
+                      setFormOpen(true);
+                    }}
+                    onDelete={() => setDeletingMenu(menu)}
+                  />
+                </>
+              }
+            >
+              <p className="m-0 text-[14px] text-[var(--text-muted)] wrap-anywhere">
+                Sides: {menu.sideItems}
+              </p>
+            </Card>
           ))}
-        </div>
+        </CardGrid>
       )}
 
       <EntityFormModal<MealFormValues>
@@ -263,6 +261,6 @@ export function CafeteriaView({
           }
         }}
       />
-    </div>
+    </PageLayout>
   );
 }

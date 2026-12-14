@@ -1,10 +1,14 @@
 import { useMemo, useState } from 'react';
 import { Library, Plus, Search } from 'lucide-react';
+import { PageLayout } from '../../layouts/PageLayout';
 import type { Book, BookAvailability } from '../../types/school';
+import { Card, CardGrid } from '../Card';
 import { DeleteConfirmModal } from '../DeleteConfirmModal';
+import { EmptyState } from '../EmptyState';
 import { EntityFormModal } from '../EntityFormModal';
 import type { FieldConfig } from '../EntityFormModal';
-import { NeuronButton } from '../NeuronButton';
+import { PageHeader } from '../PageHeader';
+import { StatCard } from '../StatCard';
 import { TableRowActions } from '../TableActionButtons';
 
 export interface LibraryViewProps {
@@ -44,9 +48,9 @@ const EMPTY_FORM: BookFormValues = {
 };
 
 const STATUS_BADGE: Record<BookAvailability, string> = {
-  Available: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-600/25 dark:ring-emerald-500/30',
-  'Checked Out': 'bg-amber-500/15 text-amber-700 dark:text-amber-300 ring-1 ring-amber-600/25 dark:ring-amber-500/30',
-  Reserved: 'bg-[rgba(var(--theme-secondary-rgb),0.14)] text-[var(--theme-secondary-text)] ring-1 ring-[rgba(var(--theme-secondary-rgb),0.32)]',
+  Available: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 ring-1 ring-emerald-500/30',
+  'Checked Out': 'bg-amber-500/15 text-amber-600 dark:text-amber-300 ring-1 ring-amber-500/30',
+  Reserved: 'bg-blue-500/15 text-blue-600 dark:text-blue-300 ring-1 ring-blue-500/30',
 };
 
 export function LibraryView({
@@ -60,6 +64,12 @@ export function LibraryView({
   const [formOpen, setFormOpen] = useState<boolean>(false);
   const [editingBook, setEditingBook] = useState<Book | null>(null);
   const [deletingBook, setDeletingBook] = useState<Book | null>(null);
+
+  const counts = useMemo(() => {
+    const available = books.filter((b) => b.status === 'Available').length;
+    const checkedOut = books.filter((b) => b.status === 'Checked Out').length;
+    return { total: books.length, available, checkedOut };
+  }, [books]);
 
   const filteredBooks = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -86,12 +96,36 @@ export function LibraryView({
     : EMPTY_FORM;
 
   return (
-    <div className="space-y-5">
-      <section className="card-enter rounded-2xl theme-glass-panel p-4 sm:p-5 motion-reduce:animate-none">
+    <PageLayout>
+      <PageHeader
+        title="Library Circulation Catalog"
+        subtitle="Manage ISBN volumes, shelf categories, and lending status across campus reading rooms"
+        actions={
+          <button
+            type="button"
+            onClick={() => {
+              setEditingBook(null);
+              setFormOpen(true);
+            }}
+            className="inline-flex h-10 items-center gap-2 rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-white hover:opacity-95"
+          >
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            <span>Add Book</span>
+          </button>
+        }
+      />
+
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <StatCard label="Catalog Volumes" value={counts.total} icon={Library} tone="accent" />
+        <StatCard label="Available on Shelf" value={counts.available} icon={Library} tone="success" />
+        <StatCard label="Checked Out" value={counts.checkedOut} icon={Library} tone="warning" />
+      </section>
+
+      <Card>
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="relative flex-1">
             <Search
-              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--theme-text-subtle)]"
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
               aria-hidden="true"
             />
             <input
@@ -100,90 +134,73 @@ export function LibraryView({
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search title, author, ISBN, or category..."
               aria-label="Search library books"
-              className="h-11 w-full rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] pl-10 pr-4 text-sm text-[var(--theme-text)] placeholder:text-[var(--theme-text-subtle)] focus:border-[var(--theme-primary)] focus:outline-none focus:ring-2 focus:ring-[rgba(var(--theme-primary-rgb),0.25)]"
+              className="theme-input h-10 w-full rounded-[var(--radius-sm)] pl-10 pr-4 text-[14px]"
             />
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value as 'All' | BookAvailability)}
-              aria-label="Filter library books by availability"
-              className="theme-input h-10 min-w-[175px] rounded-xl px-3 text-xs font-medium"
-            >
-              {(['All', 'Available', 'Checked Out', 'Reserved'] as const).map((status) => (
-                <option key={status} value={status}>
-                  {status === 'All' ? 'All Availability' : status}
-                </option>
-              ))}
-            </select>
-
-            <NeuronButton
-              variant="cyan"
-              size="sm"
-              onClick={() => {
-                setEditingBook(null);
-                setFormOpen(true);
-              }}
-            >
-              <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Add Book</span>
-            </NeuronButton>
-          </div>
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value as 'All' | BookAvailability)}
+            aria-label="Filter library books by availability"
+            className="theme-input h-10 rounded-[var(--radius-sm)] px-3 text-[14px]"
+          >
+            {(['All', 'Available', 'Checked Out', 'Reserved'] as const).map((status) => (
+              <option key={status} value={status}>
+                {status === 'All' ? 'All Availability' : status}
+              </option>
+            ))}
+          </select>
         </div>
-      </section>
+      </Card>
 
       {filteredBooks.length === 0 ? (
-        <div className="animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100 rounded-2xl theme-glass-panel p-10 text-center">
-          <p className="font-display text-base font-semibold text-[var(--theme-text)]">No catalog volumes found</p>
-          <p className="mt-1 text-xs text-[var(--theme-text-subtle)]">
-            Adjust your availability filter or add a new book to the collection.
-          </p>
-        </div>
+        <EmptyState
+          icon={Library}
+          title="No catalog volumes found"
+          message="Adjust your availability filter or add a new book to the collection."
+        />
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {filteredBooks.map((book, index) => (
-            <article
+        <CardGrid>
+          {filteredBooks.map((book) => (
+            <Card
               key={book.id}
-              style={{ animationDelay: `${index * 30}ms` }}
-              className="flex h-full flex-col justify-between rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-5 transition-colors hover:border-[rgba(var(--theme-primary-rgb),0.45)] animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100 motion-reduce:transition-none"
-            >
-              <div className="min-w-0">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[rgba(var(--theme-secondary-rgb),0.14)] text-[var(--theme-secondary-text)] ring-1 ring-[rgba(var(--theme-secondary-rgb),0.32)]">
-                    <Library className="h-4 w-4" aria-hidden="true" />
-                  </div>
-                  <span
-                    className={`inline-flex shrink-0 items-center rounded-md px-2 py-0.5 text-xs font-medium ${STATUS_BADGE[book.status]}`}
-                  >
-                    {book.status}
+              title={book.title}
+              subtitle={book.author}
+              action={
+                <span
+                  className={`inline-flex shrink-0 items-center rounded-[var(--radius-sm)] px-2 py-0.5 text-[12px] font-medium ${STATUS_BADGE[book.status]}`}
+                >
+                  {book.status}
+                </span>
+              }
+              footer={
+                <>
+                  <span className="text-[12px] text-[var(--text-muted)] wrap-anywhere">
+                    {book.category}
                   </span>
+                  <TableRowActions
+                    compact
+                    entityLabel={book.title}
+                    onEdit={() => {
+                      setEditingBook(book);
+                      setFormOpen(true);
+                    }}
+                    onDelete={() => setDeletingBook(book)}
+                  />
+                </>
+              }
+            >
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] text-[var(--accent)]">
+                  <Library className="h-5 w-5" aria-hidden="true" />
                 </div>
-
-                <h3 className="mt-3 line-clamp-2 font-display text-base font-semibold text-[var(--theme-text)]">
-                  {book.title}
-                </h3>
-                <p className="mt-1 truncate text-xs text-[var(--theme-text-muted)]">{book.author}</p>
-                <p className="mt-2 truncate font-mono text-xs text-[var(--theme-text-subtle)] tabular-nums">
+                <p className="m-0 font-mono text-[12px] text-[var(--text-muted)] tabular-nums wrap-anywhere">
                   ISBN {book.isbn}
                 </p>
               </div>
-
-              <div className="mt-5 flex items-center justify-between gap-2 border-t border-[var(--theme-border)] pt-3.5 text-xs">
-                <span className="min-w-0 truncate text-[var(--theme-text-subtle)]">{book.category}</span>
-                <TableRowActions
-                  compact
-                  entityLabel={book.title}
-                  onEdit={() => {
-                    setEditingBook(book);
-                    setFormOpen(true);
-                  }}
-                  onDelete={() => setDeletingBook(book)}
-                />
-              </div>
-            </article>
+            </Card>
           ))}
-        </div>
+        </CardGrid>
       )}
 
       <EntityFormModal<BookFormValues>
@@ -231,6 +248,6 @@ export function LibraryView({
           }
         }}
       />
-    </div>
+    </PageLayout>
   );
 }

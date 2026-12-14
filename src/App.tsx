@@ -505,7 +505,7 @@ export default function App() {
             onSignOut={() => void handleSignOut()}
           />
 
-          <main className="flex-1 p-4 sm:p-6">
+          <main className="flex-1 min-w-0">
             {activeView === 'overview' && (
               <OverviewView
                 students={students}

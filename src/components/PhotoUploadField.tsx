@@ -64,8 +64,8 @@ export function PhotoUploadField({
         </div>
 
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-semibold text-[var(--theme-text)]">{label}</p>
-          <p className="mt-0.5 text-[11px] leading-snug text-[var(--theme-text-subtle)]">
+          <p className="text-xs font-semibold text-[var(--text)]">{label}</p>
+          <p className="mt-0.5 text-xs leading-snug text-[var(--text-muted)]">
             {helperText}
           </p>
 

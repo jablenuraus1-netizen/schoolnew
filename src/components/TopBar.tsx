@@ -211,7 +211,7 @@ export function TopBar({
               </span>
             </div>
             {activeView !== 'overview' ? (
-              <p className="hidden truncate text-[11px] text-[var(--theme-text-subtle)] xl:block">
+              <p className="hidden truncate text-xs text-[var(--theme-text-subtle)] xl:block">
                 {meta.subtitle}
               </p>
             ) : null}
@@ -244,7 +244,7 @@ export function TopBar({
               <div className="theme-surface-card absolute right-0 top-11 z-40 w-72 rounded-2xl p-2 shadow-2xl">
                 {quickResults.modules.length > 0 ? (
                   <div>
-                    <p className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--theme-text-subtle)]">
+                    <p className="px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-subtle)]">
                       Modules
                     </p>
                     {quickResults.modules.map((mod) => (
@@ -259,7 +259,7 @@ export function TopBar({
                         className="flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs text-[var(--theme-text)] hover:bg-[var(--theme-surface-hover)]"
                       >
                         <span className="truncate font-medium">{mod.label}</span>
-                        <span className="ml-2 shrink-0 text-[10px] text-[var(--theme-primary-text)]">
+                        <span className="ml-2 shrink-0 text-xs text-[var(--theme-primary-text)]">
                           Open
                         </span>
                       </button>
@@ -269,7 +269,7 @@ export function TopBar({
 
                 {quickResults.students.length > 0 ? (
                   <div className="mt-1 border-t border-[var(--theme-border)] pt-1">
-                    <p className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--theme-text-subtle)]">
+                    <p className="px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-subtle)]">
                       Students
                     </p>
                     {quickResults.students.map((stu) => (
@@ -288,7 +288,7 @@ export function TopBar({
                         className="flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs text-[var(--theme-text)] hover:bg-[var(--theme-surface-hover)]"
                       >
                         <span className="truncate font-medium">{stu.name}</span>
-                        <span className="ml-2 shrink-0 font-mono text-[10px] text-[var(--theme-text-subtle)]">
+                        <span className="ml-2 shrink-0 font-mono text-xs text-[var(--theme-text-subtle)]">
                           Gr {stu.grade}
                         </span>
                       </button>
@@ -341,7 +341,7 @@ export function TopBar({
             <Bell className="h-4 w-4" aria-hidden="true" />
             {unreadCount > 0 ? (
               <span
-                className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 font-mono text-[10px] font-bold"
+                className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 font-mono text-xs font-bold"
                 style={{
                   backgroundColor: activeTheme.primary,
                   color: activeTheme.onPrimary,
@@ -424,7 +424,7 @@ export function TopBar({
                   className="flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs text-[var(--theme-text)] hover:bg-[var(--theme-surface-hover)]"
                 >
                   <span className="truncate font-medium">{mod.label}</span>
-                  <span className="ml-2 text-[10px] text-[var(--theme-primary-text)]">Open</span>
+                  <span className="ml-2 text-xs text-[var(--theme-primary-text)]">Open</span>
                 </button>
               ))}
               {quickResults.students.map((stu) => (
@@ -443,7 +443,7 @@ export function TopBar({
                   className="flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs text-[var(--theme-text)] hover:bg-[var(--theme-surface-hover)]"
                 >
                   <span className="truncate font-medium">{stu.name}</span>
-                  <span className="ml-2 font-mono text-[10px] text-[var(--theme-text-subtle)]">
+                  <span className="ml-2 font-mono text-xs text-[var(--theme-text-subtle)]">
                     Gr {stu.grade}
                   </span>
                 </button>

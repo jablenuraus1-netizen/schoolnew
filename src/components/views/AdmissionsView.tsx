@@ -1,14 +1,18 @@
 import { useMemo, useState } from 'react';
-import { Calendar, Plus, Search } from 'lucide-react';
+import { Plus, Search } from 'lucide-react';
+import { PageLayout } from '../../layouts/PageLayout';
 import type {
   AdmissionApplication,
   AdmissionStatus,
   GradeBand,
 } from '../../types/school';
+import { Card } from '../Card';
 import { DeleteConfirmModal } from '../DeleteConfirmModal';
 import { EntityFormModal } from '../EntityFormModal';
 import type { FieldConfig } from '../EntityFormModal';
-import { NeuronButton } from '../NeuronButton';
+import { PageHeader } from '../PageHeader';
+import { Table } from '../Table';
+import type { TableColumn } from '../Table';
 import { TableRowActions } from '../TableActionButtons';
 
 export interface AdmissionsViewProps {
@@ -48,22 +52,14 @@ const EMPTY_FORM: AdmissionFormValues = {
 };
 
 const STATUS_BADGE: Record<AdmissionStatus, string> = {
-  Applied: 'bg-[rgba(var(--theme-primary-rgb),0.14)] text-[var(--theme-primary-text)] ring-1 ring-[rgba(var(--theme-primary-rgb),0.32)]',
-  Waitlisted: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 ring-1 ring-amber-600/25 dark:ring-amber-500/30',
-  Enrolled: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-600/25 dark:ring-emerald-500/30',
-  Rejected: 'bg-rose-500/15 text-rose-700 dark:text-rose-300 ring-1 ring-rose-600/25 dark:ring-rose-500/30',
+  Applied: 'bg-sky-500/15 text-sky-600 dark:text-sky-300 ring-1 ring-sky-500/30',
+  Waitlisted: 'bg-amber-500/15 text-amber-600 dark:text-amber-300 ring-1 ring-amber-500/30',
+  Enrolled: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 ring-1 ring-emerald-500/30',
+  Rejected: 'bg-rose-500/15 text-rose-600 dark:text-rose-300 ring-1 ring-rose-500/30',
 };
 
 function toGradeBand(num: number): GradeBand {
-  if (
-    num === 6 ||
-    num === 7 ||
-    num === 8 ||
-    num === 9 ||
-    num === 10 ||
-    num === 11 ||
-    num === 12
-  ) {
+  if (num === 6 || num === 7 || num === 8 || num === 9 || num === 10 || num === 11 || num === 12) {
     return num;
   }
   return 9;
@@ -103,13 +99,91 @@ export function AdmissionsView({
       }
     : EMPTY_FORM;
 
+  const columns: Array<TableColumn<AdmissionApplication>> = [
+    {
+      key: 'applicant',
+      header: 'Applicant',
+      minWidth: '180px',
+      render: (app) => (
+        <span className="font-semibold text-[var(--text)] wrap-anywhere">{app.applicantName}</span>
+      ),
+    },
+    {
+      key: 'gradeApplied',
+      header: 'Grade Applied',
+      render: (app) => (
+        <span className="text-[var(--text-muted)] tabular-nums">Grade {app.gradeApplied}</span>
+      ),
+    },
+    {
+      key: 'guardian',
+      header: 'Guardian',
+      render: (app) => <span className="text-[var(--text-muted)] wrap-anywhere">{app.guardianName}</span>,
+    },
+    {
+      key: 'appliedDate',
+      header: 'Applied Date',
+      render: (app) => (
+        <span className="font-mono text-[12px] text-[var(--text-muted)] tabular-nums">
+          {app.appliedDate}
+        </span>
+      ),
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      align: 'right',
+      render: (app) => (
+        <span
+          className={`inline-flex items-center rounded-[var(--radius-sm)] px-2 py-0.5 text-[12px] font-medium ${STATUS_BADGE[app.status]}`}
+        >
+          {app.status}
+        </span>
+      ),
+    },
+    {
+      key: 'actions',
+      header: 'Actions',
+      align: 'right',
+      render: (app) => (
+        <TableRowActions
+          compact
+          entityLabel={app.applicantName}
+          onEdit={() => {
+            setEditingApp(app);
+            setFormOpen(true);
+          }}
+          onDelete={() => setDeletingApp(app)}
+        />
+      ),
+    },
+  ];
+
   return (
-    <div className="space-y-5">
-      <section className="card-enter rounded-2xl theme-glass-panel p-4 sm:p-5 motion-reduce:animate-none">
+    <PageLayout>
+      <PageHeader
+        title="Admissions Pipeline"
+        subtitle="Manage prospective learner applications, waitlists, and intake confirmations"
+        actions={
+          <button
+            type="button"
+            onClick={() => {
+              setEditingApp(null);
+              setFormOpen(true);
+            }}
+            className="inline-flex h-10 items-center gap-2 rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-white hover:opacity-95"
+          >
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            <span>Add Applicant</span>
+          </button>
+        }
+      />
+
+      <Card>
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="relative flex-1">
             <Search
-              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--theme-text-subtle)]"
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
               aria-hidden="true"
             />
             <input
@@ -118,148 +192,41 @@ export function AdmissionsView({
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search applicant or guardian name..."
               aria-label="Search admissions applications"
-              className="h-11 w-full rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] pl-10 pr-4 text-sm text-[var(--theme-text)] placeholder:text-[var(--theme-text-subtle)] focus:border-[var(--theme-primary)] focus:outline-none focus:ring-2 focus:ring-[rgba(var(--theme-primary-rgb),0.25)]"
+              className="theme-input h-10 w-full rounded-[var(--radius-sm)] pl-10 pr-4 text-[14px]"
             />
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <label htmlFor="admissions-status-filter" className="sr-only">
-                Filter applications by status
-              </label>
-              <select
-                id="admissions-status-filter"
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value as 'All' | AdmissionStatus)}
-                className="h-11 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] px-3.5 text-sm text-[var(--theme-text-muted)] focus:border-[var(--theme-primary)] focus:outline-none focus:ring-2 focus:ring-[rgba(var(--theme-primary-rgb),0.25)]"
-              >
-                {(['All', 'Applied', 'Waitlisted', 'Enrolled', 'Rejected'] as const).map(
-                  (status) => (
-                    <option key={status} value={status}>
-                      {status === 'All' ? 'All Applications' : status}
-                    </option>
-                  )
-                )}
-              </select>
-            </div>
-
-            <NeuronButton
-              variant="cyan"
-              size="sm"
-              onClick={() => {
-                setEditingApp(null);
-                setFormOpen(true);
-              }}
-            >
-              <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Add Applicant</span>
-            </NeuronButton>
-          </div>
-        </div>
-      </section>
-
-      {filteredApps.length === 0 ? (
-        <div className="animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100 rounded-2xl theme-glass-panel p-10 text-center">
-          <p className="font-display text-base font-semibold text-[var(--theme-text)]">No applications found</p>
-          <p className="mt-1 text-xs text-[var(--theme-text-subtle)]">
-            Adjust the status filter or add a new prospective student application.
-          </p>
-        </div>
-      ) : (
-        <>
-          <div className="hidden md:block overflow-x-auto rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-surface)]">
-            <table className="w-full table-auto text-left text-sm text-[var(--theme-text-muted)]">
-              <thead className="border-b border-[var(--theme-border)] bg-[var(--theme-surface-alt)] text-[11px] uppercase tracking-wider text-[var(--theme-text-subtle)]">
-                <tr>
-                  <th scope="col" className="px-4 py-3.5">Applicant</th>
-                  <th scope="col" className="px-4 py-3.5">Grade Applied</th>
-                  <th scope="col" className="px-4 py-3.5">Guardian</th>
-                  <th scope="col" className="px-4 py-3.5">Applied Date</th>
-                  <th scope="col" className="px-4 py-3.5 text-right">Status</th>
-                  <th scope="col" className="px-4 py-3.5 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredApps.map((app, index) => (
-                  <tr
-                    key={app.id}
-                    style={{ animationDelay: `${index * 25}ms` }}
-                    className="border-b border-[var(--theme-border)] last:border-b-0 transition-colors duration-200 hover:bg-[var(--theme-surface-hover)] animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100 motion-reduce:transition-none"
-                  >
-                    <td className="px-4 py-3 font-medium text-[var(--theme-text)]">{app.applicantName}</td>
-                    <td className="px-4 py-3 whitespace-nowrap text-[var(--theme-text-muted)] tabular-nums">
-                      Grade {app.gradeApplied}
-                    </td>
-                    <td className="px-4 py-3 text-[var(--theme-text-muted)]">{app.guardianName}</td>
-                    <td className="px-4 py-3 whitespace-nowrap font-mono text-xs text-[var(--theme-text-muted)] tabular-nums">
-                      {app.appliedDate}
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <span
-                        className={`inline-flex items-center rounded-md px-2.5 py-0.5 text-xs font-medium ${STATUS_BADGE[app.status]}`}
-                      >
-                        {app.status}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-right whitespace-nowrap">
-                      <TableRowActions
-                        compact
-                        entityLabel={app.applicantName}
-                        onEdit={() => {
-                          setEditingApp(app);
-                          setFormOpen(true);
-                        }}
-                        onDelete={() => setDeletingApp(app)}
-                      />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          <div className="flex flex-col gap-3 md:hidden">
-            {filteredApps.map((app, index) => (
-              <article
-                key={app.id}
-                style={{ animationDelay: `${index * 25}ms` }}
-                className="flex flex-col gap-2.5 rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-4 animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <p className="truncate font-display text-sm font-semibold text-[var(--theme-text)]">
-                      {app.applicantName}
-                    </p>
-                    <p className="text-xs text-[var(--theme-text-subtle)] tabular-nums">
-                      Grade {app.gradeApplied} · Guardian: {app.guardianName}
-                    </p>
-                  </div>
-                  <span
-                    className={`inline-flex shrink-0 items-center rounded-md px-2 py-0.5 text-xs font-medium ${STATUS_BADGE[app.status]}`}
-                  >
-                    {app.status}
-                  </span>
-                </div>
-
-                <div className="flex items-center justify-between gap-2 border-t border-[var(--theme-border)] pt-3 text-xs">
-                  <span className="inline-flex items-center gap-1 font-mono text-[var(--theme-primary-text)] tabular-nums">
-                    <Calendar className="h-3.5 w-3.5 text-[var(--theme-text-subtle)]" aria-hidden="true" />
-                    <span>{app.appliedDate}</span>
-                  </span>
-                  <TableRowActions
-                    entityLabel={app.applicantName}
-                    onEdit={() => {
-                      setEditingApp(app);
-                      setFormOpen(true);
-                    }}
-                    onDelete={() => setDeletingApp(app)}
-                  />
-                </div>
-              </article>
+          <select
+            id="admissions-status-filter"
+            aria-label="Filter applications by status"
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value as 'All' | AdmissionStatus)}
+            className="theme-input h-10 rounded-[var(--radius-sm)] px-3 text-[14px]"
+          >
+            {(['All', 'Applied', 'Waitlisted', 'Enrolled', 'Rejected'] as const).map((status) => (
+              <option key={status} value={status}>
+                {status === 'All' ? 'All Applications' : status}
+              </option>
             ))}
-          </div>
-        </>
-      )}
+          </select>
+        </div>
+      </Card>
+
+      <Table
+        data={filteredApps}
+        columns={columns}
+        getRowKey={(app) => app.id}
+        emptyTitle="No applications found"
+        emptyMessage="Adjust the status filter or add a new prospective student application."
+        mobileTitle={(app) => app.applicantName}
+        mobileBadge={(app) => (
+          <span
+            className={`inline-flex items-center rounded-[var(--radius-sm)] px-2 py-0.5 text-[12px] font-medium ${STATUS_BADGE[app.status]}`}
+          >
+            {app.status}
+          </span>
+        )}
+      />
 
       <EntityFormModal<AdmissionFormValues>
         open={formOpen}
@@ -308,6 +275,6 @@ export function AdmissionsView({
           }
         }}
       />
-    </div>
+    </PageLayout>
   );
 }

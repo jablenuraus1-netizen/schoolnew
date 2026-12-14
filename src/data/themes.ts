@@ -1,6 +1,7 @@
 export type ThemeMode = 'dark' | 'light';
 
 export type ThemeId =
+  | 'studio-obsidian'
   | 'midnight-cyber'
   | 'sunset-terracotta'
   | 'emerald-botanical'
@@ -48,10 +49,39 @@ export interface UiTheme {
   chartGrid: string;
 }
 
-export const THEME_STORAGE_KEY = 'oakridge-erp-ui-theme-v3';
-export const DEFAULT_THEME_ID: ThemeId = 'emerald-botanical';
+export const THEME_STORAGE_KEY = 'oakridge-erp-ui-theme-v4';
+export const DEFAULT_THEME_ID: ThemeId = 'studio-obsidian';
 
 export const UI_THEMES: readonly UiTheme[] = [
+  {
+    id: 'studio-obsidian',
+    name: 'Studio Obsidian',
+    mode: 'dark',
+    tagline: 'Clean dark carbon surface with electric cobalt accent & high-contrast typography',
+    primaryName: 'Studio Cobalt',
+    primary: '#4F8CFF',
+    primaryRgb: '79, 140, 255',
+    primaryText: '#7AA8FF',
+    onPrimary: '#FFFFFF',
+    secondaryName: 'Signal Emerald',
+    secondary: '#22C55E',
+    secondaryRgb: '34, 197, 94',
+    secondaryText: '#4ADE80',
+    tertiary: '#232733',
+    stage: '#0F1115',
+    canvas: '#0F1115',
+    surface: '#1A1D24',
+    surfaceAlt: '#232733',
+    surfaceGlass: 'rgba(26, 29, 36, 0.92)',
+    surfaceHover: '#232733',
+    border: '#2E3340',
+    borderStrong: '#3B4252',
+    textPrimary: '#E8EAED',
+    textMuted: '#E8EAED',
+    textSubtle: '#9AA0AB',
+    gridDot: 'rgba(79, 140, 255, 0.08)',
+    chartGrid: '#2E3340',
+  },
   {
     id: 'crimson-noir',
     name: 'Crimson Noir',
@@ -542,6 +572,14 @@ export function applyThemeToDocument(theme: UiTheme): void {
   const root = document.documentElement;
   root.classList.toggle('dark', theme.mode === 'dark');
   root.style.colorScheme = theme.mode;
+
+  root.style.setProperty('--bg', theme.canvas);
+  root.style.setProperty('--surface', theme.surface);
+  root.style.setProperty('--surface-2', theme.surfaceAlt);
+  root.style.setProperty('--border', theme.border);
+  root.style.setProperty('--text', theme.textPrimary);
+  root.style.setProperty('--text-muted', theme.textSubtle);
+  root.style.setProperty('--accent', theme.primary);
 
   root.style.setProperty('--theme-stage', theme.stage);
   root.style.setProperty('--theme-canvas', theme.canvas);

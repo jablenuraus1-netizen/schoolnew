@@ -92,12 +92,12 @@ export function RightPresenceRail({
                 onClick={() => onNavigate('faculty')}
                 title={`${member.name} · ${member.room} (${inClass ? 'In class' : 'Available'})`}
                 aria-label={`${member.name} in ${member.room}`}
-                className={`group relative flex h-9 w-9 items-center justify-center rounded-full font-display text-[11px] font-semibold ring-1 transition-transform duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-115 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none ${tone}`}
+                className={`group relative flex h-9 w-9 items-center justify-center rounded-full font-display text-xs font-semibold ring-1 transition-transform duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-115 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] motion-reduce:transition-none ${tone}`}
               >
                 {getInitials(member.name)}
                 <span
                   aria-hidden="true"
-                  className={`absolute -right-0.5 -bottom-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-[var(--theme-surface)] ${
+                  className={`absolute -right-0.5 -bottom-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-[var(--surface)] ${
                     inClass ? 'bg-emerald-400' : 'bg-amber-400'
                   }`}
                 />
@@ -107,13 +107,13 @@ export function RightPresenceRail({
         </div>
       </div>
 
-      <div className="flex w-full flex-col items-center gap-2.5 rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-surface)] px-1.5 py-3">
+      <div className="flex w-full flex-col items-center gap-2.5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-1.5 py-3">
         <button
           type="button"
           onClick={() => onNavigate('announcements')}
           title="Campus Announcements & Broadcasts"
           aria-label="Open Campus Announcements"
-          className="relative flex h-8 w-8 items-center justify-center rounded-xl text-[var(--theme-text-subtle)] transition-all duration-200 hover:scale-110 hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none"
+          className="relative flex h-8 w-8 items-center justify-center rounded-xl text-[var(--text-muted)] transition-all duration-200 hover:scale-110 hover:bg-[var(--surface-2)] hover:text-[var(--text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] motion-reduce:transition-none"
         >
           <MessageSquare className="h-4 w-4" aria-hidden="true" />
           <span
@@ -130,14 +130,14 @@ export function RightPresenceRail({
             onClick={() => onNavigate('parents')}
             title={`${parent.parentName} (${parent.relation})`}
             aria-label={`Guardian ${parent.parentName}`}
-            className={`relative flex h-9 w-9 items-center justify-center rounded-full font-display text-[11px] font-semibold ring-1 transition-transform duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-115 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none ${
+            className={`relative flex h-9 w-9 items-center justify-center rounded-full font-display text-xs font-semibold ring-1 transition-transform duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-115 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] motion-reduce:transition-none ${
               AVATAR_TONES[(idx + 2) % AVATAR_TONES.length]
             }`}
           >
             {getInitials(parent.parentName)}
             <span
               aria-hidden="true"
-              className="absolute -right-0.5 -bottom-0.5 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-[var(--theme-surface)]"
+              className="absolute -right-0.5 -bottom-0.5 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-[var(--surface)]"
             />
           </button>
         ))}

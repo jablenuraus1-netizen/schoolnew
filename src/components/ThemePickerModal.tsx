@@ -258,7 +258,7 @@ export function ThemePickerModal({
                           style={{ backgroundColor: theme.textPrimary }}
                         />
                         <span
-                          className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-semibold"
+                          className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs font-semibold"
                           style={{
                             backgroundColor: `rgba(${theme.primaryRgb}, 0.2)`,
                             color: theme.primaryText,
@@ -312,7 +312,7 @@ export function ThemePickerModal({
                       {theme.name}
                     </p>
                   </div>
-                  <div className="mt-2 flex items-center justify-between gap-2 text-[11px]">
+                  <div className="mt-2 flex items-center justify-between gap-2 text-xs">
                     <div className="flex min-w-0 items-center gap-1.5">
                       <span
                         className="h-3 w-3 shrink-0 rounded-full ring-1 ring-black/15 dark:ring-white/25"

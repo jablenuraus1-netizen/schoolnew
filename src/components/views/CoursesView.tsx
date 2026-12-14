@@ -1,10 +1,14 @@
 import { useMemo, useState } from 'react';
-import { BookOpen, Plus, Search } from 'lucide-react';
+import { BookOpen, GraduationCap, Plus, Search, Users } from 'lucide-react';
+import { PageLayout } from '../../layouts/PageLayout';
 import type { Course, Department } from '../../types/school';
+import { Card, CardGrid } from '../Card';
 import { DeleteConfirmModal } from '../DeleteConfirmModal';
+import { EmptyState } from '../EmptyState';
 import { EntityFormModal } from '../EntityFormModal';
 import type { FieldConfig } from '../EntityFormModal';
-import { NeuronButton } from '../NeuronButton';
+import { PageHeader } from '../PageHeader';
+import { StatCard } from '../StatCard';
 import { TableRowActions } from '../TableActionButtons';
 
 export interface CoursesViewProps {
@@ -55,10 +59,10 @@ const DEPARTMENTS: Array<'All' | Department> = [
 ];
 
 const DEPT_BADGE: Record<Department, string> = {
-  STEM: 'bg-[rgba(var(--theme-primary-rgb),0.14)] text-[var(--theme-primary-text)] ring-1 ring-[rgba(var(--theme-primary-rgb),0.32)]',
-  Humanities: 'bg-[rgba(var(--theme-secondary-rgb),0.14)] text-[var(--theme-secondary-text)] ring-1 ring-[rgba(var(--theme-secondary-rgb),0.32)]',
-  Arts: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-400/30',
-  Athletics: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 ring-1 ring-amber-400/30',
+  STEM: 'bg-sky-500/15 text-sky-600 dark:text-sky-300 ring-1 ring-sky-500/30',
+  Humanities: 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 ring-1 ring-indigo-500/30',
+  Arts: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 ring-1 ring-emerald-500/30',
+  Athletics: 'bg-amber-500/15 text-amber-600 dark:text-amber-300 ring-1 ring-amber-500/30',
 };
 
 export function CoursesView({
@@ -86,6 +90,11 @@ export function CoursesView({
     });
   }, [courses, search, departmentFilter]);
 
+  const totalSeats = useMemo(
+    () => courses.reduce((sum, c) => sum + c.enrolledCount, 0),
+    [courses]
+  );
+
   const initialValues: CourseFormValues = editingCourse
     ? {
         code: editingCourse.code,
@@ -98,12 +107,36 @@ export function CoursesView({
     : EMPTY_FORM;
 
   return (
-    <div className="space-y-5">
-      <section className="card-enter rounded-2xl theme-glass-panel p-4 sm:p-5 motion-reduce:animate-none">
+    <PageLayout>
+      <PageHeader
+        title="Course Catalog"
+        subtitle="Manage curriculum offerings, department credits, and enrolled student seats"
+        actions={
+          <button
+            type="button"
+            onClick={() => {
+              setEditingCourse(null);
+              setFormOpen(true);
+            }}
+            className="inline-flex h-10 items-center gap-2 rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-white hover:opacity-95"
+          >
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            <span>Add Course</span>
+          </button>
+        }
+      />
+
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <StatCard label="Active Courses" value={courses.length} icon={BookOpen} tone="accent" />
+        <StatCard label="Total Enrolled Seats" value={totalSeats} icon={Users} tone="success" />
+        <StatCard label="Filtered Catalog" value={filteredCourses.length} caption={departmentFilter} icon={GraduationCap} tone="accent" />
+      </section>
+
+      <Card>
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="relative flex-1">
             <Search
-              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--theme-text-subtle)]"
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
               aria-hidden="true"
             />
             <input
@@ -112,99 +145,92 @@ export function CoursesView({
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search course code, title, or instructor..."
               aria-label="Search courses"
-              className="h-11 w-full rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] pl-10 pr-4 text-sm text-[var(--theme-text)] placeholder:text-[var(--theme-text-subtle)] focus:border-[var(--theme-primary)] focus:outline-none focus:ring-2 focus:ring-[rgba(var(--theme-primary-rgb),0.25)]"
+              className="theme-input h-10 w-full rounded-[var(--radius-sm)] pl-10 pr-4 text-[14px]"
             />
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <select
-              value={departmentFilter}
-              onChange={(e) => setDepartmentFilter(e.target.value as 'All' | Department)}
-              aria-label="Filter courses by department"
-              className="theme-input h-10 min-w-[175px] rounded-xl px-3 text-xs font-medium"
-            >
-              {DEPARTMENTS.map((dept) => (
-                <option key={dept} value={dept}>
-                  {dept === 'All' ? 'All Departments' : dept}
-                </option>
-              ))}
-            </select>
-
-            <NeuronButton
-              variant="cyan"
-              size="sm"
-              onClick={() => {
-                setEditingCourse(null);
-                setFormOpen(true);
-              }}
-            >
-              <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Add Course</span>
-            </NeuronButton>
-          </div>
+          <select
+            value={departmentFilter}
+            onChange={(e) => setDepartmentFilter(e.target.value as 'All' | Department)}
+            aria-label="Filter courses by department"
+            className="theme-input h-10 rounded-[var(--radius-sm)] px-3 text-[14px]"
+          >
+            {DEPARTMENTS.map((dept) => (
+              <option key={dept} value={dept}>
+                {dept === 'All' ? 'All Departments' : dept}
+              </option>
+            ))}
+          </select>
         </div>
-      </section>
+      </Card>
 
       {filteredCourses.length === 0 ? (
-        <div className="animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100 rounded-2xl theme-glass-panel p-10 text-center">
-          <p className="font-display text-base font-semibold text-[var(--theme-text)]">No courses found</p>
-          <p className="mt-1 text-xs text-[var(--theme-text-subtle)]">
-            Adjust your department filter or add a new curriculum offering.
-          </p>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {filteredCourses.map((course, index) => (
-            <article
-              key={course.id}
-              style={{ animationDelay: `${index * 30}ms` }}
-              className="flex h-full flex-col justify-between rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-5 transition-colors hover:border-[rgba(var(--theme-primary-rgb),0.45)] animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100 motion-reduce:transition-none"
+        <EmptyState
+          icon={BookOpen}
+          title="No courses found"
+          message="Adjust your department filter or add a new curriculum offering."
+          action={
+            <button
+              type="button"
+              onClick={() => {
+                setSearch('');
+                setDepartmentFilter('All');
+              }}
+              className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2 text-[14px] font-medium text-[var(--text)]"
             >
-              <div className="min-w-0">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[rgba(var(--theme-primary-rgb),0.14)] text-[var(--theme-primary-text)] ring-1 ring-[rgba(var(--theme-primary-rgb),0.32)]">
-                      <BookOpen className="h-4 w-4" aria-hidden="true" />
-                    </div>
-                    <span className="truncate font-mono text-xs font-semibold text-[var(--theme-primary-text)] tabular-nums">
-                      {course.code}
-                    </span>
+              Reset Filters
+            </button>
+          }
+        />
+      ) : (
+        <CardGrid>
+          {filteredCourses.map((course) => (
+            <Card
+              key={course.id}
+              footer={
+                <div className="flex w-full items-center justify-between gap-2 text-[12px]">
+                  <div className="flex items-center gap-2 font-mono text-[var(--text-muted)] tabular-nums">
+                    <span>{course.credits} cr</span>
+                    <span>·</span>
+                    <span>{course.enrolledCount} seats</span>
                   </div>
-                  <span
-                    className={`inline-flex shrink-0 items-center rounded-md px-2 py-0.5 text-xs font-medium ${DEPT_BADGE[course.department]}`}
-                  >
-                    {course.department}
+                  <TableRowActions
+                    compact
+                    entityLabel={course.title}
+                    onEdit={() => {
+                      setEditingCourse(course);
+                      setFormOpen(true);
+                    }}
+                    onDelete={() => setDeletingCourse(course)}
+                  />
+                </div>
+              }
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-2">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] text-[var(--accent)]">
+                    <BookOpen className="h-4 w-4" aria-hidden="true" />
+                  </div>
+                  <span className="font-mono text-[12px] font-semibold text-[var(--accent)] tabular-nums">
+                    {course.code}
                   </span>
                 </div>
-
-                <h3 className="mt-3 line-clamp-2 font-display text-base font-semibold text-[var(--theme-text)]">
-                  {course.title}
-                </h3>
-                <p className="mt-1 truncate text-xs text-[var(--theme-text-subtle)]">
-                  Instructor: {course.instructor}
-                </p>
+                <span
+                  className={`inline-flex shrink-0 items-center rounded-[var(--radius-sm)] px-2 py-0.5 text-[12px] font-medium ${DEPT_BADGE[course.department]}`}
+                >
+                  {course.department}
+                </span>
               </div>
 
-              <div className="mt-5 flex items-center justify-between gap-2 border-t border-[var(--theme-border)] pt-3.5 text-xs">
-                <div className="flex min-w-0 items-center gap-2 text-[var(--theme-text-muted)] tabular-nums">
-                  <span className="truncate font-mono">{course.credits} cr</span>
-                  <span aria-hidden="true">·</span>
-                  <span className="truncate font-mono">{course.enrolledCount} seats</span>
-                </div>
-
-                <TableRowActions
-                  compact
-                  entityLabel={course.title}
-                  onEdit={() => {
-                    setEditingCourse(course);
-                    setFormOpen(true);
-                  }}
-                  onDelete={() => setDeletingCourse(course)}
-                />
-              </div>
-            </article>
+              <h3 className="m-0 text-[16px] font-semibold text-[var(--text)] wrap-anywhere">
+                {course.title}
+              </h3>
+              <p className="m-0 text-[12px] text-[var(--text-muted)] wrap-anywhere">
+                Instructor: {course.instructor}
+              </p>
+            </Card>
           ))}
-        </div>
+        </CardGrid>
       )}
 
       <EntityFormModal<CourseFormValues>
@@ -254,6 +280,6 @@ export function CoursesView({
           }
         }}
       />
-    </div>
+    </PageLayout>
   );
 }

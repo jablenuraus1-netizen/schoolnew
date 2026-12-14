@@ -47,7 +47,7 @@ function DocumentLetterhead({
         <div className="min-w-0">
           <h3 className="font-display text-lg font-bold text-slate-900">{profile.name}</h3>
           <p className="text-xs font-medium text-slate-600">{profile.tagline}</p>
-          <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-slate-500">
+          <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500">
             <span className="inline-flex items-center gap-1">
               <MapPin className="h-3 w-3 shrink-0" aria-hidden="true" />
               <span>{profile.address}</span>
@@ -62,13 +62,13 @@ function DocumentLetterhead({
       </div>
 
       <div className="shrink-0 text-left sm:text-right">
-        <p className="text-[11px] font-bold uppercase tracking-widest text-emerald-800">
+        <p className="text-xs font-bold uppercase tracking-widest text-emerald-800">
           {docType}
         </p>
         <p className="mt-0.5 font-mono text-xs font-semibold text-slate-900 tabular-nums">
           {refNumber}
         </p>
-        <p className="mt-0.5 font-mono text-[11px] text-slate-500">
+        <p className="mt-0.5 font-mono text-xs text-slate-500">
           AY {profile.academicYear} · {profile.schoolCode}
         </p>
       </div>
@@ -173,7 +173,7 @@ export function PrintDocumentModal({
                       <p className="truncate font-display text-sm font-bold leading-tight">
                         {schoolProfile.name}
                       </p>
-                      <p className="truncate text-[10px] text-slate-300">
+                      <p className="truncate text-xs text-slate-300">
                         {schoolProfile.address}
                       </p>
                     </div>
@@ -181,7 +181,7 @@ export function PrintDocumentModal({
                 </div>
 
                 <div className="flex flex-col items-center px-5 py-5 text-center">
-                  <span className="mb-3 rounded-md bg-emerald-100 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-emerald-900">
+                  <span className="mb-3 rounded-md bg-emerald-100 px-2.5 py-0.5 text-xs font-bold uppercase tracking-widest text-emerald-900">
                     {payload.roleLabel} Campus Pass
                   </span>
 
@@ -196,9 +196,9 @@ export function PrintDocumentModal({
                     {payload.personName}
                   </h3>
                   <p className="text-xs font-medium text-slate-600">{payload.departmentOrGrade}</p>
-                  <p className="mt-0.5 text-[11px] text-slate-500">{payload.subtitle}</p>
+                  <p className="mt-0.5 text-xs text-slate-500">{payload.subtitle}</p>
 
-                  <div className="mt-4 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-left text-[11px]">
+                  <div className="mt-4 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-left text-xs">
                     <div className="flex items-center justify-between">
                       <span className="text-slate-500">ID Code</span>
                       <span className="font-mono font-bold text-slate-900 tabular-nums">
@@ -216,7 +216,7 @@ export function PrintDocumentModal({
 
                 <div className="flex items-center justify-between border-t border-slate-200 bg-slate-50 px-4 py-2.5">
                   <BarcodeGraphic seed={`${payload.codeOrId}-${payload.personName}`} />
-                  <span className="font-mono text-[10px] font-semibold text-slate-600">
+                  <span className="font-mono text-xs font-semibold text-slate-600">
                     {schoolProfile.schoolCode}
                   </span>
                 </div>
@@ -234,13 +234,13 @@ export function PrintDocumentModal({
 
                   <div className="mt-3 space-y-2">
                     <div>
-                      <p className="text-[10px] uppercase tracking-wider text-slate-500">
+                      <p className="text-xs uppercase tracking-wider text-slate-500">
                         Campus Location
                       </p>
                       <p className="font-medium text-slate-900">{schoolProfile.address}</p>
                     </div>
                     <div>
-                      <p className="text-[10px] uppercase tracking-wider text-slate-500">
+                      <p className="text-xs uppercase tracking-wider text-slate-500">
                         Registrar &amp; Dispatch
                       </p>
                       <p className="font-mono text-slate-900">
@@ -249,7 +249,7 @@ export function PrintDocumentModal({
                     </div>
                     {payload.secondaryLine ? (
                       <div>
-                        <p className="text-[10px] uppercase tracking-wider text-slate-500">
+                        <p className="text-xs uppercase tracking-wider text-slate-500">
                           Primary Contact
                         </p>
                         <p className="font-medium text-slate-900">{payload.secondaryLine}</p>
@@ -257,7 +257,7 @@ export function PrintDocumentModal({
                     ) : null}
                     {payload.tertiaryLine ? (
                       <div>
-                        <p className="text-[10px] uppercase tracking-wider text-slate-500">
+                        <p className="text-xs uppercase tracking-wider text-slate-500">
                           Assignment Note
                         </p>
                         <p className="text-slate-700">{payload.tertiaryLine}</p>
@@ -272,10 +272,10 @@ export function PrintDocumentModal({
                           className="h-10 w-10 rounded-lg object-cover"
                         />
                         <div className="min-w-0">
-                          <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">
+                          <p className="text-xs font-bold uppercase tracking-wider text-emerald-800">
                             Authorized Pickup Guardian
                           </p>
-                          <p className="truncate text-[11px] font-medium text-slate-800">
+                          <p className="truncate text-xs font-medium text-slate-800">
                             {payload.secondaryLine ?? 'Verified Guardian'}
                           </p>
                         </div>
@@ -285,7 +285,7 @@ export function PrintDocumentModal({
                 </div>
 
                 <div className="mt-5 border-t border-slate-200 pt-3">
-                  <p className="text-[10px] leading-relaxed text-slate-500">
+                  <p className="text-xs leading-relaxed text-slate-500">
                     This credential remains the property of {schoolProfile.name}. Present for
                     building entry, library checkout, and campus shuttle boarding.
                   </p>
@@ -294,9 +294,9 @@ export function PrintDocumentModal({
                       <p className="font-display text-xs italic text-slate-900">
                         {schoolProfile.principalName}
                       </p>
-                      <p className="text-[10px] text-slate-500">Authorized Signatory</p>
+                      <p className="text-xs text-slate-500">Authorized Signatory</p>
                     </div>
-                    <span className="font-mono text-[10px] text-slate-500">
+                    <span className="font-mono text-xs text-slate-500">
                       {schoolProfile.website}
                     </span>
                   </div>
@@ -412,7 +412,7 @@ export function PrintDocumentModal({
                     <p className="text-xs text-slate-600">
                       {payload.staff.role} · {payload.staff.department}
                     </p>
-                    <p className="mt-0.5 font-mono text-[11px] text-slate-500">
+                    <p className="mt-0.5 font-mono text-xs text-slate-500">
                       {payload.staff.salaryTier} · {payload.staff.contractType}
                     </p>
                   </div>
@@ -524,13 +524,13 @@ export function PrintDocumentModal({
 
                 <div className="flex items-center gap-6 font-mono tabular-nums">
                   <div className="text-right">
-                    <p className="text-[10px] uppercase tracking-wider text-slate-500">Term GPA</p>
+                    <p className="text-xs uppercase tracking-wider text-slate-500">Term GPA</p>
                     <p className="text-xl font-bold text-slate-900">
                       {payload.report.gpa.toFixed(2)}
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className="text-[10px] uppercase tracking-wider text-slate-500">Average</p>
+                    <p className="text-xs uppercase tracking-wider text-slate-500">Average</p>
                     <p className="text-xl font-bold text-slate-900">
                       {payload.report.averageScore}%
                     </p>
@@ -600,12 +600,12 @@ export function PrintDocumentModal({
                 <div>
                   <p className="text-slate-500">Driver &amp; Dispatch</p>
                   <p className="mt-0.5 font-semibold text-slate-900">{payload.route.driver}</p>
-                  <p className="font-mono text-[11px] text-slate-600">{payload.extra.driverPhone}</p>
+                  <p className="font-mono text-xs text-slate-600">{payload.extra.driverPhone}</p>
                 </div>
                 <div>
                   <p className="text-slate-500">Service Zone</p>
                   <p className="mt-0.5 font-semibold text-slate-900">{payload.extra.zone}</p>
-                  <p className="font-mono text-[11px] text-slate-600">
+                  <p className="font-mono text-xs text-slate-600">
                     Departs {payload.route.departureTime}
                   </p>
                 </div>

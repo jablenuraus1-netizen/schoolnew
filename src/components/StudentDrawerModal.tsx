@@ -206,7 +206,7 @@ export function StudentDrawerModal({
                 <span className="font-mono text-sm font-bold text-[var(--theme-text)] tabular-nums">
                   {Math.round(animatedAttendance)}%
                 </span>
-                <span className="text-[10px] text-[var(--theme-text-subtle)]">Attend</span>
+                <span className="text-xs text-[var(--theme-text-subtle)]">Attend</span>
               </div>
             </div>
 
@@ -253,7 +253,7 @@ export function StudentDrawerModal({
               <button
                 type="button"
                 onClick={() => guardianFileRef.current?.click()}
-                className="inline-flex items-center gap-1 rounded-lg border border-[var(--theme-border)] bg-[var(--theme-surface)] px-2 py-1 text-[11px] font-medium text-[var(--theme-primary-text)] hover:bg-[var(--theme-surface-hover)]"
+                className="inline-flex items-center gap-1 rounded-lg border border-[var(--theme-border)] bg-[var(--theme-surface)] px-2 py-1 text-xs font-medium text-[var(--theme-primary-text)] hover:bg-[var(--theme-surface-hover)]"
               >
                 <Camera className="h-3 w-3" aria-hidden="true" />
                 <span>Guardian Photo</span>
@@ -304,7 +304,7 @@ export function StudentDrawerModal({
                   <div className="flex items-center justify-between gap-2 text-xs">
                     <div className="min-w-0">
                       <p className="truncate font-medium text-[var(--theme-text)]">{item.subject}</p>
-                      <p className="truncate text-[11px] text-[var(--theme-text-subtle)]">
+                      <p className="truncate text-xs text-[var(--theme-text-subtle)]">
                         {item.teacher} · {item.department}
                       </p>
                     </div>

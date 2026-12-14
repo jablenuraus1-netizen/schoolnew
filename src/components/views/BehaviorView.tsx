@@ -1,10 +1,15 @@
 import { useMemo, useState } from 'react';
-import { Calendar, Plus, Search } from 'lucide-react';
+import { Plus, Search, ShieldCheck } from 'lucide-react';
+import { PageLayout } from '../../layouts/PageLayout';
 import type { IncidentRecord, IncidentType } from '../../types/school';
+import { Card } from '../Card';
 import { DeleteConfirmModal } from '../DeleteConfirmModal';
 import { EntityFormModal } from '../EntityFormModal';
 import type { FieldConfig } from '../EntityFormModal';
-import { NeuronButton } from '../NeuronButton';
+import { PageHeader } from '../PageHeader';
+import { StatCard } from '../StatCard';
+import { Table } from '../Table';
+import type { TableColumn } from '../Table';
 import { TableRowActions } from '../TableActionButtons';
 
 export interface BehaviorViewProps {
@@ -49,8 +54,8 @@ const EMPTY_FORM: IncidentFormValues = {
 };
 
 const TYPE_BADGE: Record<IncidentType, string> = {
-  Positive: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-600/25 dark:ring-emerald-500/30',
-  Warning: 'bg-rose-500/15 text-rose-700 dark:text-rose-300 ring-1 ring-rose-600/25 dark:ring-rose-500/30',
+  Positive: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 ring-1 ring-emerald-500/30',
+  Warning: 'bg-rose-500/15 text-rose-600 dark:text-rose-300 ring-1 ring-rose-500/30',
 };
 
 export function BehaviorView({
@@ -64,6 +69,12 @@ export function BehaviorView({
   const [formOpen, setFormOpen] = useState<boolean>(false);
   const [editingIncident, setEditingIncident] = useState<IncidentRecord | null>(null);
   const [deletingIncident, setDeletingIncident] = useState<IncidentRecord | null>(null);
+
+  const counts = useMemo(() => {
+    const positive = incidents.filter((i) => i.type === 'Positive').length;
+    const warning = incidents.filter((i) => i.type === 'Warning').length;
+    return { total: incidents.length, positive, warning };
+  }, [incidents]);
 
   const filteredIncidents = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -88,13 +99,99 @@ export function BehaviorView({
       }
     : EMPTY_FORM;
 
+  const columns: Array<TableColumn<IncidentRecord>> = [
+    {
+      key: 'student',
+      header: 'Student & Reporter',
+      minWidth: '180px',
+      render: (item) => (
+        <div>
+          <p className="m-0 font-semibold text-[var(--text)] wrap-anywhere">{item.studentName}</p>
+          <p className="m-0 text-[12px] text-[var(--text-muted)] wrap-anywhere">
+            By {item.reportedBy}
+          </p>
+        </div>
+      ),
+    },
+    {
+      key: 'date',
+      header: 'Date',
+      render: (item) => (
+        <span className="font-mono text-[12px] text-[var(--text-muted)] tabular-nums">
+          {item.date}
+        </span>
+      ),
+    },
+    {
+      key: 'description',
+      header: 'Description',
+      minWidth: '220px',
+      wrap: true,
+      render: (item) => (
+        <span className="text-[var(--text-muted)] wrap-anywhere">{item.description}</span>
+      ),
+    },
+    {
+      key: 'type',
+      header: 'Type',
+      align: 'right',
+      render: (item) => (
+        <span
+          className={`inline-flex items-center rounded-[var(--radius-sm)] px-2 py-0.5 text-[12px] font-medium ${TYPE_BADGE[item.type]}`}
+        >
+          {item.type}
+        </span>
+      ),
+    },
+    {
+      key: 'actions',
+      header: 'Actions',
+      align: 'right',
+      render: (item) => (
+        <TableRowActions
+          compact
+          entityLabel={item.studentName}
+          onEdit={() => {
+            setEditingIncident(item);
+            setFormOpen(true);
+          }}
+          onDelete={() => setDeletingIncident(item)}
+        />
+      ),
+    },
+  ];
+
   return (
-    <div className="space-y-5">
-      <section className="card-enter rounded-2xl theme-glass-panel p-4 sm:p-5 motion-reduce:animate-none">
+    <PageLayout>
+      <PageHeader
+        title="Behavior & Student Conduct"
+        subtitle="Record positive merit commendations, conduct advisories, and faculty follow-up notes"
+        actions={
+          <button
+            type="button"
+            onClick={() => {
+              setEditingIncident(null);
+              setFormOpen(true);
+            }}
+            className="inline-flex h-10 items-center gap-2 rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-white hover:opacity-95"
+          >
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            <span>Log Record</span>
+          </button>
+        }
+      />
+
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <StatCard label="Logged Entries" value={counts.total} icon={ShieldCheck} tone="accent" />
+        <StatCard label="Positive Recognition" value={counts.positive} icon={ShieldCheck} tone="success" />
+        <StatCard label="Conduct Warnings" value={counts.warning} icon={ShieldCheck} tone="danger" />
+      </section>
+
+      <Card>
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="relative flex-1">
             <Search
-              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--theme-text-subtle)]"
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
               aria-hidden="true"
             />
             <input
@@ -103,151 +200,42 @@ export function BehaviorView({
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search student, reporter, or notes..."
               aria-label="Search behavior logs"
-              className="h-11 w-full rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] pl-10 pr-4 text-sm text-[var(--theme-text)] placeholder:text-[var(--theme-text-subtle)] focus:border-[var(--theme-primary)] focus:outline-none focus:ring-2 focus:ring-[rgba(var(--theme-primary-rgb),0.25)]"
+              className="theme-input h-10 w-full rounded-[var(--radius-sm)] pl-10 pr-4 text-[14px]"
             />
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <label htmlFor="behavior-type-filter" className="sr-only">
-                Filter incidents by type
-              </label>
-              <select
-                id="behavior-type-filter"
-                value={typeFilter}
-                onChange={(e) => setTypeFilter(e.target.value as 'All' | IncidentType)}
-                className="h-11 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] px-3.5 text-sm text-[var(--theme-text-muted)] focus:border-[var(--theme-primary)] focus:outline-none focus:ring-2 focus:ring-[rgba(var(--theme-primary-rgb),0.25)]"
-              >
-                {(['All', 'Positive', 'Warning'] as const).map((type) => (
-                  <option key={type} value={type}>
-                    {type === 'All' ? 'All Records' : type}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <NeuronButton
-              variant="cyan"
-              size="sm"
-              onClick={() => {
-                setEditingIncident(null);
-                setFormOpen(true);
-              }}
-            >
-              <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Log Record</span>
-            </NeuronButton>
-          </div>
-        </div>
-      </section>
-
-      {filteredIncidents.length === 0 ? (
-        <div className="animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100 rounded-2xl theme-glass-panel p-10 text-center">
-          <p className="font-display text-base font-semibold text-[var(--theme-text)]">No conduct records found</p>
-          <p className="mt-1 text-xs text-[var(--theme-text-subtle)]">
-            Adjust the filter or log a positive recognition or warning.
-          </p>
-        </div>
-      ) : (
-        <>
-          <div className="hidden md:block overflow-x-auto rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-surface)]">
-            <table className="w-full table-auto text-left text-sm text-[var(--theme-text-muted)]">
-              <thead className="border-b border-[var(--theme-border)] bg-[var(--theme-surface-alt)] text-[11px] uppercase tracking-wider text-[var(--theme-text-subtle)]">
-                <tr>
-                  <th scope="col" className="px-4 py-3.5">Student &amp; Reporter</th>
-                  <th scope="col" className="px-4 py-3.5">Date</th>
-                  <th scope="col" className="px-4 py-3.5">Description</th>
-                  <th scope="col" className="px-4 py-3.5 text-right">Type</th>
-                  <th scope="col" className="px-4 py-3.5 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredIncidents.map((item, index) => (
-                  <tr
-                    key={item.id}
-                    style={{ animationDelay: `${index * 25}ms` }}
-                    className="border-b border-[var(--theme-border)] last:border-b-0 transition-colors duration-200 hover:bg-[var(--theme-surface-hover)] animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100 motion-reduce:transition-none"
-                  >
-                    <td className="px-4 py-3">
-                      <p className="font-medium text-[var(--theme-text)]">{item.studentName}</p>
-                      <p className="text-xs text-[var(--theme-text-subtle)]">By {item.reportedBy}</p>
-                    </td>
-                    <td className="px-4 py-3 whitespace-nowrap font-mono text-xs text-[var(--theme-text-muted)] tabular-nums">
-                      {item.date}
-                    </td>
-                    <td className="max-w-xs px-4 py-3">
-                      <p className="line-clamp-1 text-xs text-[var(--theme-text-muted)]">{item.description}</p>
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <span
-                        className={`inline-flex items-center rounded-md px-2.5 py-0.5 text-xs font-medium ${TYPE_BADGE[item.type]}`}
-                      >
-                        {item.type}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-right whitespace-nowrap">
-                      <TableRowActions
-                        compact
-                        entityLabel={item.studentName}
-                        onEdit={() => {
-                          setEditingIncident(item);
-                          setFormOpen(true);
-                        }}
-                        onDelete={() => setDeletingIncident(item)}
-                      />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          <div className="flex flex-col gap-3 md:hidden">
-            {filteredIncidents.map((item, index) => (
-              <article
-                key={item.id}
-                style={{ animationDelay: `${index * 25}ms` }}
-                className="flex flex-col gap-2.5 rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-4 animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <p className="truncate font-display text-sm font-semibold text-[var(--theme-text)]">
-                      {item.studentName}
-                    </p>
-                    <p className="truncate text-xs text-[var(--theme-text-subtle)]">
-                      Reported by {item.reportedBy}
-                    </p>
-                  </div>
-                  <span
-                    className={`inline-flex shrink-0 items-center rounded-md px-2 py-0.5 text-xs font-medium ${TYPE_BADGE[item.type]}`}
-                  >
-                    {item.type}
-                  </span>
-                </div>
-
-                <p className="line-clamp-2 text-xs leading-relaxed text-[var(--theme-text-muted)]">
-                  {item.description}
-                </p>
-
-                <div className="flex items-center justify-between gap-2 border-t border-[var(--theme-border)] pt-3">
-                  <span className="inline-flex items-center gap-1 font-mono text-xs font-medium text-[var(--theme-primary-text)] tabular-nums">
-                    <Calendar className="h-3.5 w-3.5 text-[var(--theme-text-subtle)]" aria-hidden="true" />
-                    <span>{item.date}</span>
-                  </span>
-                  <TableRowActions
-                    entityLabel={item.studentName}
-                    onEdit={() => {
-                      setEditingIncident(item);
-                      setFormOpen(true);
-                    }}
-                    onDelete={() => setDeletingIncident(item)}
-                  />
-                </div>
-              </article>
+          <select
+            id="behavior-type-filter"
+            aria-label="Filter incidents by type"
+            value={typeFilter}
+            onChange={(e) => setTypeFilter(e.target.value as 'All' | IncidentType)}
+            className="theme-input h-10 rounded-[var(--radius-sm)] px-3 text-[14px]"
+          >
+            {(['All', 'Positive', 'Warning'] as const).map((type) => (
+              <option key={type} value={type}>
+                {type === 'All' ? 'All Records' : type}
+              </option>
             ))}
-          </div>
-        </>
-      )}
+          </select>
+        </div>
+      </Card>
+
+      <Table
+        data={filteredIncidents}
+        columns={columns}
+        getRowKey={(item) => item.id}
+        emptyIcon={ShieldCheck}
+        emptyTitle="No conduct records found"
+        emptyMessage="Adjust the filter or log a positive recognition or warning."
+        mobileTitle={(item) => item.studentName}
+        mobileBadge={(item) => (
+          <span
+            className={`inline-flex items-center rounded-[var(--radius-sm)] px-2 py-0.5 text-[12px] font-medium ${TYPE_BADGE[item.type]}`}
+          >
+            {item.type}
+          </span>
+        )}
+      />
 
       <EntityFormModal<IncidentFormValues>
         open={formOpen}
@@ -298,6 +286,6 @@ export function BehaviorView({
           }
         }}
       />
-    </div>
+    </PageLayout>
   );
 }

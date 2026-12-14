@@ -9,6 +9,7 @@ import {
   UserCheck,
   Users,
 } from 'lucide-react';
+import { PageLayout } from '../../layouts/PageLayout';
 import {
   getEntityPhoto,
   getPayrollExtra,
@@ -22,11 +23,15 @@ import type {
   StaffMember,
   ViewKey,
 } from '../../types/school';
+import { Card } from '../Card';
 import { DeleteConfirmModal } from '../DeleteConfirmModal';
 import { EntityAvatar } from '../EntityAvatar';
 import { EntityFormModal } from '../EntityFormModal';
 import type { FieldConfig } from '../EntityFormModal';
-import { NeuronButton } from '../NeuronButton';
+import { PageHeader } from '../PageHeader';
+import { StatCard } from '../StatCard';
+import { Table } from '../Table';
+import type { TableColumn } from '../Table';
 import { LovelyActionButton, TableRowActions } from '../TableActionButtons';
 
 export interface HRViewProps {
@@ -87,12 +92,9 @@ const EMPTY_FORM: StaffFormValues = {
 };
 
 const CONTRACT_BADGE: Record<ContractType, string> = {
-  'Full-Time':
-    'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-600/25 dark:ring-emerald-500/30',
-  'Part-Time':
-    'bg-[rgba(var(--theme-primary-rgb),0.14)] text-[var(--theme-primary-text)] ring-1 ring-[rgba(var(--theme-primary-rgb),0.32)]',
-  Visiting:
-    'bg-[rgba(var(--theme-secondary-rgb),0.14)] text-[var(--theme-secondary-text)] ring-1 ring-[rgba(var(--theme-secondary-rgb),0.32)]',
+  'Full-Time': 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 ring-1 ring-emerald-500/30',
+  'Part-Time': 'bg-sky-500/15 text-sky-600 dark:text-sky-300 ring-1 ring-sky-500/30',
+  Visiting: 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 ring-1 ring-indigo-500/30',
 };
 
 export function HRView({
@@ -108,11 +110,13 @@ export function HRView({
   const [hrTab, setHrTab] = useState<'directory' | 'payroll'>('directory');
   const [contractFilter, setContractFilter] = useState<'All' | ContractType>('All');
   const [payPeriod, setPayPeriod] = useState<string>('December 2026');
+  const [payrollTick, setPayrollTick] = useState<number>(0);
   const [formOpen, setFormOpen] = useState<boolean>(false);
   const [editingStaff, setEditingStaff] = useState<StaffMember | null>(null);
   const [deletingStaff, setDeletingStaff] = useState<StaffMember | null>(null);
 
   const payrollSummary = useMemo(() => {
+    void payrollTick;
     let gross = 0;
     let net = 0;
     let processedCount = 0;
@@ -121,18 +125,15 @@ export function HRView({
       const extra = getPayrollExtra(item.id, item.monthlySalary);
       gross += item.monthlySalary + extra.allowance;
       net += Math.max(0, item.monthlySalary + extra.allowance - extra.deduction);
-      if (extra.payStatus === 'Processed') {
-        processedCount += 1;
-      }
+      if (extra.payStatus === 'Processed') processedCount += 1;
     }
     return { gross, net, processedCount };
-  }, [staff]);
+  }, [staff, payrollTick]);
 
   const filteredStaff = useMemo(() => {
     const q = search.trim().toLowerCase();
     return staff.filter((member) => {
-      const matchesContract =
-        contractFilter === 'All' || member.contractType === contractFilter;
+      const matchesContract = contractFilter === 'All' || member.contractType === contractFilter;
       const matchesSearch =
         q.length === 0 ||
         member.name.toLowerCase().includes(q) ||
@@ -167,6 +168,7 @@ export function HRView({
       payStatus: current.payStatus === 'Processed' ? 'Pending' : 'Processed',
       lastPaidDate: new Date().toISOString().slice(0, 10),
     });
+    setPayrollTick((n) => n + 1);
   };
 
   const handleProcessAllPayroll = (): void => {
@@ -179,6 +181,7 @@ export function HRView({
         lastPaidDate: today,
       });
     }
+    setPayrollTick((n) => n + 1);
   };
 
   const openIdCard = (member: StaffMember): void => {
@@ -207,344 +210,292 @@ export function HRView({
     });
   };
 
+  const columns: Array<TableColumn<StaffMember>> = useMemo(() => {
+    void payrollTick;
+    const baseCols: Array<TableColumn<StaffMember>> = [
+      {
+        key: 'employee',
+        header: 'Employee',
+        minWidth: '210px',
+        render: (member) => (
+          <div className="flex items-center gap-3">
+            <EntityAvatar entityId={member.id} name={member.name} size="sm" />
+            <div className="min-w-0">
+              <p className="m-0 font-semibold text-[var(--text)] wrap-anywhere">{member.name}</p>
+              <p className="m-0 text-[12px] text-[var(--text-muted)] wrap-anywhere">{member.role}</p>
+            </div>
+          </div>
+        ),
+      },
+      {
+        key: 'tier',
+        header: 'Department & Tier',
+        minWidth: '170px',
+        render: (member) => (
+          <div>
+            <p className="m-0 text-[14px] font-medium text-[var(--text)]">{member.department}</p>
+            <p className="m-0 font-mono text-[12px] text-[var(--text-muted)]">{member.salaryTier}</p>
+          </div>
+        ),
+      },
+    ];
+
+    if (hrTab === 'payroll') {
+      baseCols.push(
+        {
+          key: 'base',
+          header: 'Base',
+          align: 'right',
+          render: (member) => (
+            <span className="font-mono tabular-nums">${member.monthlySalary.toLocaleString()}</span>
+          ),
+        },
+        {
+          key: 'adj',
+          header: 'Allow / Ded',
+          align: 'right',
+          render: (member) => {
+            const pay = getPayrollExtra(member.id, member.monthlySalary);
+            return (
+              <span className="font-mono text-[12px] tabular-nums">
+                <span className="text-[var(--success)]">+${pay.allowance}</span>
+                {' / '}
+                <span className="text-[var(--danger)]">-${pay.deduction}</span>
+              </span>
+            );
+          },
+        },
+        {
+          key: 'net',
+          header: 'Net Pay',
+          align: 'right',
+          render: (member) => {
+            const pay = getPayrollExtra(member.id, member.monthlySalary);
+            const netPay = Math.max(0, member.monthlySalary + pay.allowance - pay.deduction);
+            return (
+              <span className="font-mono font-semibold text-[var(--text)] tabular-nums">
+                ${netPay.toLocaleString()}
+              </span>
+            );
+          },
+        },
+        {
+          key: 'payStatus',
+          header: 'Pay Status',
+          align: 'right',
+          render: (member) => {
+            const pay = getPayrollExtra(member.id, member.monthlySalary);
+            return (
+              <button
+                type="button"
+                onClick={() => handleTogglePayStatus(member)}
+                className={`inline-flex items-center rounded-[var(--radius-sm)] px-2.5 py-0.5 text-[12px] font-medium ${
+                  pay.payStatus === 'Processed'
+                    ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 ring-1 ring-emerald-500/30'
+                    : 'bg-amber-500/15 text-amber-600 dark:text-amber-300 ring-1 ring-amber-500/30'
+                }`}
+              >
+                {pay.payStatus}
+              </button>
+            );
+          },
+        }
+      );
+    } else {
+      baseCols.push(
+        {
+          key: 'salary',
+          header: 'Monthly Pay',
+          align: 'right',
+          render: (member) => (
+            <span className="font-mono font-semibold text-[var(--text)] tabular-nums">
+              ${member.monthlySalary.toLocaleString()}
+            </span>
+          ),
+        },
+        {
+          key: 'contract',
+          header: 'Contract',
+          align: 'right',
+          render: (member) => (
+            <span
+              className={`inline-flex items-center rounded-[var(--radius-sm)] px-2 py-0.5 text-[12px] font-medium ${CONTRACT_BADGE[member.contractType]}`}
+            >
+              {member.contractType}
+            </span>
+          ),
+        }
+      );
+    }
+
+    baseCols.push({
+      key: 'actions',
+      header: 'Actions',
+      align: 'right',
+      render: (member) => (
+        <div className="inline-flex items-center justify-end gap-1.5">
+          {onPrintDocument ? (
+            <>
+              <LovelyActionButton
+                onClick={() => openIdCard(member)}
+                ariaLabel={`Print ID card for ${member.name}`}
+                tone="secondary"
+                icon={IdCard}
+                label="ID"
+              />
+              <LovelyActionButton
+                onClick={() => openPayslip(member)}
+                ariaLabel={`Print payslip for ${member.name}`}
+                tone="emerald"
+                icon={Receipt}
+                label="Slip"
+              />
+            </>
+          ) : null}
+          <TableRowActions
+            entityLabel={member.name}
+            onEdit={() => {
+              setEditingStaff(member);
+              setFormOpen(true);
+            }}
+            onDelete={() => setDeletingStaff(member)}
+          />
+        </div>
+      ),
+    });
+
+    return baseCols;
+  }, [hrTab, onPrintDocument, payrollTick]);
+
   return (
-    <div className="space-y-5">
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-4">
-          <div className="flex items-center justify-between text-xs text-[var(--theme-text-subtle)]">
-            <span>Active Employees</span>
-            <Users className="h-4 w-4 text-[var(--theme-primary-text)]" aria-hidden="true" />
-          </div>
-          <p className="mt-1.5 font-display text-2xl font-semibold text-[var(--theme-text)] tabular-nums">
-            {staff.length} Staff
-          </p>
-        </div>
-
-        <div className="rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-4">
-          <div className="flex items-center justify-between text-xs text-[var(--theme-text-subtle)]">
-            <span>Net Monthly Disbursement</span>
-            <Banknote className="h-4 w-4 text-emerald-700 dark:text-emerald-300" aria-hidden="true" />
-          </div>
-          <p className="mt-1.5 font-display text-2xl font-semibold text-emerald-700 dark:text-emerald-300 tabular-nums">
-            ${payrollSummary.net.toLocaleString()}
-          </p>
-        </div>
-
-        <div className="rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-4">
-          <div className="flex items-center justify-between text-xs text-[var(--theme-text-subtle)]">
-            <span>Payroll Cycle Status</span>
-            <CheckCircle2 className="h-4 w-4 text-[var(--theme-secondary-text)]" aria-hidden="true" />
-          </div>
-          <p className="mt-1.5 font-display text-2xl font-semibold text-[var(--theme-text)] tabular-nums">
-            {payrollSummary.processedCount}/{staff.length} Paid
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => onNavigate?.('substitutes')}
-          className="rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-4 text-left transition-colors hover:border-[rgba(var(--theme-primary-rgb),0.45)]"
-        >
-          <div className="flex items-center justify-between text-xs text-[var(--theme-text-subtle)]">
-            <span>Substitute Pool</span>
-            <UserCheck className="h-4 w-4 text-[var(--theme-primary-text)]" aria-hidden="true" />
-          </div>
-          <p className="mt-1.5 font-display text-2xl font-semibold text-[var(--theme-primary-text)] tabular-nums">
-            {substituteCount} Educators →
-          </p>
-        </button>
-      </section>
-
-      <section className="card-enter rounded-2xl theme-glass-panel p-4 sm:p-5 motion-reduce:animate-none">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:items-center">
-            <div className="relative flex-1">
-              <Search
-                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--theme-text-subtle)]"
-                aria-hidden="true"
-              />
-              <input
-                type="search"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search employee, role, department, or tier..."
-                aria-label="Search employees"
-                className="h-11 w-full rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] pl-10 pr-4 text-sm text-[var(--theme-text)] placeholder:text-[var(--theme-text-subtle)] focus:border-[var(--theme-primary)] focus:outline-none focus:ring-2 focus:ring-[rgba(var(--theme-primary-rgb),0.25)]"
-              />
-            </div>
-
-            <div className="shrink-0">
-              <label htmlFor="hr-mode-select" className="sr-only">
-                HR Workspace Mode
-              </label>
-              <select
-                id="hr-mode-select"
-                value={hrTab}
-                onChange={(e) => setHrTab(e.target.value as 'directory' | 'payroll')}
-                className="theme-input h-11 w-full rounded-xl px-3.5 text-sm sm:w-44"
-              >
-                <option value="directory">Employee Directory</option>
-                <option value="payroll">Payroll &amp; Payslips</option>
-              </select>
-            </div>
-
-            <div className="shrink-0">
-              <label htmlFor="hr-contract-select" className="sr-only">
-                Filter contract type
-              </label>
-              <select
-                id="hr-contract-select"
-                value={contractFilter}
-                onChange={(e) => setContractFilter(e.target.value as 'All' | ContractType)}
-                className="theme-input h-11 w-full rounded-xl px-3.5 text-sm sm:w-40"
-              >
-                <option value="All">All Contracts</option>
-                <option value="Full-Time">Full-Time</option>
-                <option value="Part-Time">Part-Time</option>
-                <option value="Visiting">Visiting</option>
-              </select>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5">
+    <PageLayout>
+      <PageHeader
+        title="HR, Payroll & Personnel"
+        subtitle="Manage employee photographs, allowances, deductions, monthly disbursement, and payslip PDFs"
+        actions={
+          <>
             {hrTab === 'payroll' ? (
               <>
                 <select
                   aria-label="Pay Period"
                   value={payPeriod}
                   onChange={(e) => setPayPeriod(e.target.value)}
-                  className="theme-input h-10 rounded-xl px-3 text-xs font-medium"
+                  className="theme-input h-10 rounded-[var(--radius-sm)] px-3 text-[14px]"
                 >
                   <option value="December 2026">December 2026</option>
                   <option value="November 2026">November 2026</option>
                   <option value="October 2026">October 2026</option>
                 </select>
-                <NeuronButton variant="emerald" size="sm" onClick={handleProcessAllPayroll}>
-                  <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <button
+                  type="button"
+                  onClick={handleProcessAllPayroll}
+                  className="inline-flex h-10 items-center gap-2 rounded-[var(--radius-sm)] bg-[var(--success)] px-4 text-[14px] font-semibold text-white hover:opacity-95"
+                >
+                  <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                   <span>Run Payroll</span>
-                </NeuronButton>
+                </button>
               </>
             ) : null}
 
-            <NeuronButton
-              variant="cyan"
-              size="sm"
+            <button
+              type="button"
               onClick={() => {
                 setEditingStaff(null);
                 setFormOpen(true);
               }}
+              className="inline-flex h-10 items-center gap-2 rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-white hover:opacity-95"
             >
-              <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <Plus className="h-4 w-4" aria-hidden="true" />
               <span>Add Employee</span>
-            </NeuronButton>
-          </div>
-        </div>
+            </button>
+          </>
+        }
+      />
+
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard label="Active Employees" value={`${staff.length} Staff`} icon={Users} tone="accent" />
+        <StatCard
+          label="Net Monthly Disbursement"
+          value={`$${payrollSummary.net.toLocaleString()}`}
+          icon={Banknote}
+          tone="success"
+        />
+        <StatCard
+          label="Payroll Cycle Status"
+          value={`${payrollSummary.processedCount}/${staff.length} Paid`}
+          icon={CheckCircle2}
+          tone="accent"
+        />
+        <StatCard
+          label="Substitute Pool"
+          value={`${substituteCount} Educators`}
+          caption="Open pool →"
+          icon={UserCheck}
+          tone="accent"
+          onClick={() => onNavigate?.('substitutes')}
+        />
       </section>
 
-      <div className="hidden md:block overflow-x-auto rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)]">
-        <table className="w-full table-auto text-left text-sm text-[var(--theme-text-muted)]">
-          <thead className="border-b border-[var(--theme-border)] bg-[var(--theme-surface-alt)] text-xs uppercase tracking-wider text-[var(--theme-text-subtle)]">
-            <tr>
-              <th scope="col" className="px-4 py-3.5">Employee</th>
-              <th scope="col" className="px-4 py-3.5">Department &amp; Tier</th>
-              {hrTab === 'payroll' ? (
-                <>
-                  <th scope="col" className="px-4 py-3.5 text-right">Base</th>
-                  <th scope="col" className="px-4 py-3.5 text-right">Allow / Ded</th>
-                  <th scope="col" className="px-4 py-3.5 text-right">Net Pay</th>
-                  <th scope="col" className="px-4 py-3.5 text-right">Pay Status</th>
-                </>
-              ) : (
-                <>
-                  <th scope="col" className="px-4 py-3.5 text-right">Monthly Pay</th>
-                  <th scope="col" className="px-4 py-3.5 text-right">Contract</th>
-                </>
-              )}
-              <th scope="col" className="px-4 py-3.5 text-right">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filteredStaff.map((member, index) => {
-              const pay = getPayrollExtra(member.id, member.monthlySalary);
-              const netPay = Math.max(0, member.monthlySalary + pay.allowance - pay.deduction);
+      <Card>
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="relative flex-1">
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search employee, role, department, or tier..."
+              aria-label="Search employees"
+              className="theme-input h-10 w-full rounded-[var(--radius-sm)] pl-10 pr-4 text-[14px]"
+            />
+          </div>
 
-              return (
-                <tr
-                  key={member.id}
-                  style={{ animationDelay: `${index * 30}ms` }}
-                  className="border-b border-[var(--theme-border)] transition-colors duration-200 hover:bg-[var(--theme-surface-hover)] animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100"
-                >
-                  <td className="px-4 py-3">
-                    <div className="flex items-center gap-3">
-                      <EntityAvatar entityId={member.id} name={member.name} size="sm" />
-                      <div className="min-w-0">
-                        <p className="truncate font-medium text-[var(--theme-text)]">{member.name}</p>
-                        <p className="truncate text-xs text-[var(--theme-text-subtle)]">{member.role}</p>
-                      </div>
-                    </div>
-                  </td>
-
-                  <td className="px-4 py-3">
-                    <p className="text-xs font-medium text-[var(--theme-text)]">{member.department}</p>
-                    <p className="font-mono text-xs text-[var(--theme-text-subtle)]">{member.salaryTier}</p>
-                  </td>
-
-                  {hrTab === 'payroll' ? (
-                    <>
-                      <td className="whitespace-nowrap px-4 py-3 text-right font-mono tabular-nums">
-                        ${member.monthlySalary.toLocaleString()}
-                      </td>
-                      <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-xs tabular-nums">
-                        <span className="text-emerald-700 dark:text-emerald-300">+${pay.allowance}</span>
-                        {' / '}
-                        <span className="text-rose-700 dark:text-rose-300">-${pay.deduction}</span>
-                      </td>
-                      <td className="whitespace-nowrap px-4 py-3 text-right font-mono font-semibold text-[var(--theme-text)] tabular-nums">
-                        ${netPay.toLocaleString()}
-                      </td>
-                      <td className="whitespace-nowrap px-4 py-3 text-right">
-                        <button
-                          type="button"
-                          onClick={() => handleTogglePayStatus(member)}
-                          className={`inline-flex items-center rounded-md px-2.5 py-0.5 text-xs font-medium ${
-                            pay.payStatus === 'Processed'
-                              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-500/30'
-                              : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 ring-1 ring-amber-500/30'
-                          }`}
-                        >
-                          {pay.payStatus}
-                        </button>
-                      </td>
-                    </>
-                  ) : (
-                    <>
-                      <td className="whitespace-nowrap px-4 py-3 text-right font-mono font-semibold text-[var(--theme-text)] tabular-nums">
-                        ${member.monthlySalary.toLocaleString()}
-                      </td>
-                      <td className="whitespace-nowrap px-4 py-3 text-right">
-                        <span
-                          className={`inline-flex items-center rounded-md px-2.5 py-0.5 text-xs font-medium ${CONTRACT_BADGE[member.contractType]}`}
-                        >
-                          {member.contractType}
-                        </span>
-                      </td>
-                    </>
-                  )}
-
-                  <td className="whitespace-nowrap px-4 py-3 text-right">
-                    <div className="inline-flex items-center justify-end gap-1.5">
-                      {onPrintDocument ? (
-                        <>
-                          <LovelyActionButton
-                            onClick={() => openIdCard(member)}
-                            ariaLabel={`Print ID card for ${member.name}`}
-                            tone="secondary"
-                            icon={IdCard}
-                            label="ID"
-                          />
-                          <LovelyActionButton
-                            onClick={() => openPayslip(member)}
-                            ariaLabel={`Print payslip for ${member.name}`}
-                            tone="emerald"
-                            icon={Receipt}
-                            label="Slip"
-                          />
-                        </>
-                      ) : null}
-                      <TableRowActions
-                        entityLabel={member.name}
-                        onEdit={() => {
-                          setEditingStaff(member);
-                          setFormOpen(true);
-                        }}
-                        onDelete={() => setDeletingStaff(member)}
-                      />
-                    </div>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-
-      <div className="flex flex-col gap-3 md:hidden">
-        {filteredStaff.map((member, index) => {
-          const pay = getPayrollExtra(member.id, member.monthlySalary);
-          const netPay = Math.max(0, member.monthlySalary + pay.allowance - pay.deduction);
-
-          return (
-            <article
-              key={member.id}
-              style={{ animationDelay: `${index * 30}ms` }}
-              className="flex flex-col gap-3 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-4 animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100"
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              id="hr-mode-select"
+              aria-label="HR Workspace Mode"
+              value={hrTab}
+              onChange={(e) => setHrTab(e.target.value as 'directory' | 'payroll')}
+              className="theme-input h-10 rounded-[var(--radius-sm)] px-3 text-[14px]"
             >
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex min-w-0 items-center gap-3">
-                  <EntityAvatar entityId={member.id} name={member.name} size="md" />
-                  <div className="min-w-0">
-                    <h3 className="truncate font-display text-sm font-semibold text-[var(--theme-text)]">
-                      {member.name}
-                    </h3>
-                    <p className="truncate text-xs text-[var(--theme-text-subtle)]">
-                      {member.role} · {member.department}
-                    </p>
-                  </div>
-                </div>
-                <span
-                  className={`inline-flex shrink-0 items-center rounded-md px-2 py-0.5 text-xs font-medium ${CONTRACT_BADGE[member.contractType]}`}
-                >
-                  {member.contractType}
-                </span>
-              </div>
+              <option value="directory">Employee Directory</option>
+              <option value="payroll">Payroll &amp; Payslips</option>
+            </select>
 
-              <div className="grid grid-cols-2 gap-2 border-y border-[var(--theme-border)] py-2.5 text-xs">
-                <div>
-                  <p className="text-[var(--theme-text-subtle)]">Tier &amp; Status</p>
-                  <p className="truncate font-mono text-[var(--theme-text)]">
-                    {member.salaryTier} · {pay.payStatus}
-                  </p>
-                </div>
-                <div className="text-right">
-                  <p className="text-[var(--theme-text-subtle)]">Net Pay</p>
-                  <p className="font-mono text-sm font-semibold text-[var(--theme-primary-text)] tabular-nums">
-                    ${netPay.toLocaleString()}
-                  </p>
-                </div>
-              </div>
+            <select
+              id="hr-contract-select"
+              aria-label="Filter contract type"
+              value={contractFilter}
+              onChange={(e) => setContractFilter(e.target.value as 'All' | ContractType)}
+              className="theme-input h-10 rounded-[var(--radius-sm)] px-3 text-[14px]"
+            >
+              <option value="All">All Contracts</option>
+              <option value="Full-Time">Full-Time</option>
+              <option value="Part-Time">Part-Time</option>
+              <option value="Visiting">Visiting</option>
+            </select>
+          </div>
+        </div>
+      </Card>
 
-              <div className="flex flex-wrap items-center justify-end gap-1.5">
-                {onPrintDocument ? (
-                  <>
-                    <LovelyActionButton
-                      onClick={() => openIdCard(member)}
-                      ariaLabel={`Print ID for ${member.name}`}
-                      tone="secondary"
-                      icon={IdCard}
-                      label="ID"
-                    />
-                    <LovelyActionButton
-                      onClick={() => openPayslip(member)}
-                      ariaLabel={`Print payslip for ${member.name}`}
-                      tone="emerald"
-                      icon={Receipt}
-                      label="Payslip"
-                    />
-                  </>
-                ) : null}
-                <TableRowActions
-                  entityLabel={member.name}
-                  onEdit={() => {
-                    setEditingStaff(member);
-                    setFormOpen(true);
-                  }}
-                  onDelete={() => setDeletingStaff(member)}
-                />
-              </div>
-            </article>
-          );
-        })}
-      </div>
+      <Table
+        data={filteredStaff}
+        columns={columns}
+        getRowKey={(m) => m.id}
+        emptyTitle="No matching employees"
+        emptyMessage="Adjust your contract filter or enroll a new staff member."
+        mobileTitle={(m) => m.name}
+        mobileBadge={(m) => (
+          <span
+            className={`inline-flex items-center rounded-[var(--radius-sm)] px-2 py-0.5 text-[12px] font-medium ${CONTRACT_BADGE[m.contractType]}`}
+          >
+            {m.contractType}
+          </span>
+        )}
+      />
 
       <EntityFormModal<StaffFormValues>
         open={formOpen}
@@ -559,11 +510,8 @@ export function HRView({
         }}
         onSubmit={(values) => {
           const nextId = editingStaff ? editingStaff.id : `stf-${Date.now()}`;
-          if (values.photo) {
-            saveEntityPhoto(nextId, values.photo);
-          } else {
-            removeEntityPhoto(nextId);
-          }
+          if (values.photo) saveEntityPhoto(nextId, values.photo);
+          else removeEntityPhoto(nextId);
 
           const existingPay = editingStaff
             ? getPayrollExtra(editingStaff.id, values.monthlySalary)
@@ -575,6 +523,7 @@ export function HRView({
             payStatus: existingPay.payStatus,
             lastPaidDate: existingPay.lastPaidDate,
           });
+          setPayrollTick((n) => n + 1);
 
           if (editingStaff) {
             onUpdateStaff({
@@ -612,6 +561,6 @@ export function HRView({
           }
         }}
       />
-    </div>
+    </PageLayout>
   );
 }

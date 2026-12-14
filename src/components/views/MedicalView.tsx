@@ -1,10 +1,15 @@
 import { useMemo, useState } from 'react';
-import { Phone, Plus, Search } from 'lucide-react';
+import { HeartPulse, Plus, Search } from 'lucide-react';
+import { PageLayout } from '../../layouts/PageLayout';
 import type { MedicalRecord, MedicalSeverity } from '../../types/school';
+import { Card } from '../Card';
 import { DeleteConfirmModal } from '../DeleteConfirmModal';
 import { EntityFormModal } from '../EntityFormModal';
 import type { FieldConfig } from '../EntityFormModal';
-import { NeuronButton } from '../NeuronButton';
+import { PageHeader } from '../PageHeader';
+import { StatCard } from '../StatCard';
+import { Table } from '../Table';
+import type { TableColumn } from '../Table';
 import { TableRowActions } from '../TableActionButtons';
 
 export interface MedicalViewProps {
@@ -49,9 +54,9 @@ const EMPTY_FORM: MedicalFormValues = {
 };
 
 const SEVERITY_BADGE: Record<MedicalSeverity, string> = {
-  Low: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-600/25 dark:ring-emerald-500/30',
-  Medium: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 ring-1 ring-amber-600/25 dark:ring-amber-500/30',
-  High: 'bg-rose-500/15 text-rose-700 dark:text-rose-300 ring-1 ring-rose-600/25 dark:ring-rose-500/30',
+  Low: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 ring-1 ring-emerald-500/30',
+  Medium: 'bg-amber-500/15 text-amber-600 dark:text-amber-300 ring-1 ring-amber-500/30',
+  High: 'bg-rose-500/15 text-rose-600 dark:text-rose-300 ring-1 ring-rose-500/30',
 };
 
 export function MedicalView({
@@ -65,6 +70,12 @@ export function MedicalView({
   const [formOpen, setFormOpen] = useState<boolean>(false);
   const [editingRecord, setEditingRecord] = useState<MedicalRecord | null>(null);
   const [deletingRecord, setDeletingRecord] = useState<MedicalRecord | null>(null);
+
+  const counts = useMemo(() => {
+    const high = records.filter((r) => r.severity === 'High').length;
+    const medium = records.filter((r) => r.severity === 'Medium').length;
+    return { total: records.length, high, medium };
+  }, [records]);
 
   const filteredRecords = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -89,13 +100,101 @@ export function MedicalView({
       }
     : EMPTY_FORM;
 
+  const columns: Array<TableColumn<MedicalRecord>> = [
+    {
+      key: 'student',
+      header: 'Student & Condition',
+      minWidth: '180px',
+      render: (rec) => (
+        <div>
+          <p className="m-0 font-semibold text-[var(--text)] wrap-anywhere">{rec.studentName}</p>
+          <p className="m-0 text-[12px] font-medium text-[var(--accent)] wrap-anywhere">
+            {rec.condition}
+          </p>
+        </div>
+      ),
+    },
+    {
+      key: 'notes',
+      header: 'Protocol & Notes',
+      minWidth: '220px',
+      wrap: true,
+      render: (rec) => (
+        <span className="text-[var(--text-muted)] wrap-anywhere">{rec.notes}</span>
+      ),
+    },
+    {
+      key: 'emergencyContact',
+      header: 'Emergency Contact',
+      minWidth: '170px',
+      wrap: true,
+      render: (rec) => (
+        <span className="text-[12px] text-[var(--text-muted)] wrap-anywhere">
+          {rec.emergencyContact}
+        </span>
+      ),
+    },
+    {
+      key: 'severity',
+      header: 'Severity',
+      align: 'right',
+      render: (rec) => (
+        <span
+          className={`inline-flex items-center rounded-[var(--radius-sm)] px-2 py-0.5 text-[12px] font-medium ${SEVERITY_BADGE[rec.severity]}`}
+        >
+          {rec.severity}
+        </span>
+      ),
+    },
+    {
+      key: 'actions',
+      header: 'Actions',
+      align: 'right',
+      render: (rec) => (
+        <TableRowActions
+          compact
+          entityLabel={rec.studentName}
+          onEdit={() => {
+            setEditingRecord(rec);
+            setFormOpen(true);
+          }}
+          onDelete={() => setDeletingRecord(rec)}
+        />
+      ),
+    },
+  ];
+
   return (
-    <div className="space-y-5">
-      <section className="card-enter rounded-2xl theme-glass-panel p-4 sm:p-5 motion-reduce:animate-none">
+    <PageLayout>
+      <PageHeader
+        title="Health & Medical Clinic"
+        subtitle="Maintain student allergy alerts, emergency contacts, and nurse care protocols"
+        actions={
+          <button
+            type="button"
+            onClick={() => {
+              setEditingRecord(null);
+              setFormOpen(true);
+            }}
+            className="inline-flex h-10 items-center gap-2 rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-white hover:opacity-95"
+          >
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            <span>Add Medical Record</span>
+          </button>
+        }
+      />
+
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <StatCard label="Active Health Files" value={counts.total} icon={HeartPulse} tone="accent" />
+        <StatCard label="High Priority Alerts" value={counts.high} icon={HeartPulse} tone="danger" />
+        <StatCard label="Medium Priority" value={counts.medium} icon={HeartPulse} tone="warning" />
+      </section>
+
+      <Card>
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="relative flex-1">
             <Search
-              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--theme-text-subtle)]"
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
               aria-hidden="true"
             />
             <input
@@ -104,145 +203,42 @@ export function MedicalView({
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search student, condition, or medical notes..."
               aria-label="Search medical records"
-              className="h-11 w-full rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] pl-10 pr-4 text-sm text-[var(--theme-text)] placeholder:text-[var(--theme-text-subtle)] focus:border-[var(--theme-primary)] focus:outline-none focus:ring-2 focus:ring-[rgba(var(--theme-primary-rgb),0.25)]"
+              className="theme-input h-10 w-full rounded-[var(--radius-sm)] pl-10 pr-4 text-[14px]"
             />
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <label htmlFor="medical-severity-filter" className="sr-only">
-                Filter medical records by severity
-              </label>
-              <select
-                id="medical-severity-filter"
-                value={severityFilter}
-                onChange={(e) => setSeverityFilter(e.target.value as 'All' | MedicalSeverity)}
-                className="h-11 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] px-3.5 text-sm text-[var(--theme-text-muted)] focus:border-[var(--theme-primary)] focus:outline-none focus:ring-2 focus:ring-[rgba(var(--theme-primary-rgb),0.25)]"
-              >
-                {(['All', 'Low', 'Medium', 'High'] as const).map((sev) => (
-                  <option key={sev} value={sev}>
-                    {sev === 'All' ? 'All Severities' : `${sev} Priority`}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <NeuronButton
-              variant="cyan"
-              size="sm"
-              onClick={() => {
-                setEditingRecord(null);
-                setFormOpen(true);
-              }}
-            >
-              <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Add Medical Record</span>
-            </NeuronButton>
-          </div>
-        </div>
-      </section>
-
-      {filteredRecords.length === 0 ? (
-        <div className="animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100 rounded-2xl theme-glass-panel p-10 text-center">
-          <p className="font-display text-base font-semibold text-[var(--theme-text)]">No medical records found</p>
-          <p className="mt-1 text-xs text-[var(--theme-text-subtle)]">
-            Adjust the severity filter or add a new student health alert.
-          </p>
-        </div>
-      ) : (
-        <>
-          <div className="hidden md:block overflow-x-auto rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-surface)]">
-            <table className="w-full table-auto text-left text-sm text-[var(--theme-text-muted)]">
-              <thead className="border-b border-[var(--theme-border)] bg-[var(--theme-surface-alt)] text-[11px] uppercase tracking-wider text-[var(--theme-text-subtle)]">
-                <tr>
-                  <th scope="col" className="px-4 py-3.5">Student &amp; Condition</th>
-                  <th scope="col" className="px-4 py-3.5">Protocol &amp; Notes</th>
-                  <th scope="col" className="px-4 py-3.5">Emergency Contact</th>
-                  <th scope="col" className="px-4 py-3.5 text-right">Severity</th>
-                  <th scope="col" className="px-4 py-3.5 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredRecords.map((rec, index) => (
-                  <tr
-                    key={rec.id}
-                    style={{ animationDelay: `${index * 25}ms` }}
-                    className="border-b border-[var(--theme-border)] last:border-b-0 transition-colors duration-200 hover:bg-[var(--theme-surface-hover)] animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100 motion-reduce:transition-none"
-                  >
-                    <td className="px-4 py-3">
-                      <p className="font-medium text-[var(--theme-text)]">{rec.studentName}</p>
-                      <p className="text-xs font-medium text-[var(--theme-primary-text)]">{rec.condition}</p>
-                    </td>
-                    <td className="max-w-xs px-4 py-3">
-                      <p className="line-clamp-1 text-xs text-[var(--theme-text-muted)]">{rec.notes}</p>
-                    </td>
-                    <td className="px-4 py-3 text-xs text-[var(--theme-text-muted)]">{rec.emergencyContact}</td>
-                    <td className="px-4 py-3 text-right">
-                      <span
-                        className={`inline-flex items-center rounded-md px-2.5 py-0.5 text-xs font-medium ${SEVERITY_BADGE[rec.severity]}`}
-                      >
-                        {rec.severity}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-right whitespace-nowrap">
-                      <TableRowActions
-                        compact
-                        entityLabel={rec.studentName}
-                        onEdit={() => {
-                          setEditingRecord(rec);
-                          setFormOpen(true);
-                        }}
-                        onDelete={() => setDeletingRecord(rec)}
-                      />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          <div className="flex flex-col gap-3 md:hidden">
-            {filteredRecords.map((rec, index) => (
-              <article
-                key={rec.id}
-                style={{ animationDelay: `${index * 25}ms` }}
-                className="flex flex-col gap-2.5 rounded-2xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-4 animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <p className="truncate font-display text-sm font-semibold text-[var(--theme-text)]">
-                      {rec.studentName}
-                    </p>
-                    <p className="truncate text-xs font-medium text-[var(--theme-primary-text)]">{rec.condition}</p>
-                  </div>
-                  <span
-                    className={`inline-flex shrink-0 items-center rounded-md px-2 py-0.5 text-xs font-medium ${SEVERITY_BADGE[rec.severity]}`}
-                  >
-                    {rec.severity}
-                  </span>
-                </div>
-
-                <p className="line-clamp-2 text-xs leading-relaxed text-[var(--theme-text-muted)]">{rec.notes}</p>
-
-                <div className="flex items-center justify-between gap-2 border-t border-[var(--theme-border)] pt-3">
-                  <span className="inline-flex min-w-0 items-center gap-1 truncate text-xs text-[var(--theme-text-muted)]">
-                    <Phone className="h-3.5 w-3.5 shrink-0 text-[var(--theme-text-subtle)]" aria-hidden="true" />
-                    <span className="truncate">{rec.emergencyContact}</span>
-                  </span>
-                  <TableRowActions
-                    entityLabel={rec.studentName}
-                    onEdit={() => {
-                      setEditingRecord(rec);
-                      setFormOpen(true);
-                    }}
-                    onDelete={() => setDeletingRecord(rec)}
-                  />
-                </div>
-              </article>
+          <select
+            id="medical-severity-filter"
+            aria-label="Filter medical records by severity"
+            value={severityFilter}
+            onChange={(e) => setSeverityFilter(e.target.value as 'All' | MedicalSeverity)}
+            className="theme-input h-10 rounded-[var(--radius-sm)] px-3 text-[14px]"
+          >
+            {(['All', 'Low', 'Medium', 'High'] as const).map((sev) => (
+              <option key={sev} value={sev}>
+                {sev === 'All' ? 'All Severities' : `${sev} Priority`}
+              </option>
             ))}
-          </div>
-        </>
-      )}
+          </select>
+        </div>
+      </Card>
+
+      <Table
+        data={filteredRecords}
+        columns={columns}
+        getRowKey={(rec) => rec.id}
+        emptyIcon={HeartPulse}
+        emptyTitle="No medical records found"
+        emptyMessage="Adjust the severity filter or add a new student health alert."
+        mobileTitle={(rec) => rec.studentName}
+        mobileBadge={(rec) => (
+          <span
+            className={`inline-flex items-center rounded-[var(--radius-sm)] px-2 py-0.5 text-[12px] font-medium ${SEVERITY_BADGE[rec.severity]}`}
+          >
+            {rec.severity}
+          </span>
+        )}
+      />
 
       <EntityFormModal<MedicalFormValues>
         open={formOpen}
@@ -291,6 +287,6 @@ export function MedicalView({
           }
         }}
       />
-    </div>
+    </PageLayout>
   );
 }

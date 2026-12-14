@@ -1,107 +1,72 @@
 @import "tailwindcss";
+@import "./styles/tokens.css";
 @custom-variant dark (&:where(.dark, .dark *));
 @config "../tailwind.config.js";
 
-:root {
-  --theme-stage: #DCE9E2;
-  --theme-canvas: #EAF2EE;
-  --theme-surface: #FFFFFF;
-  --theme-surface-alt: #E1ECE6;
-  --theme-surface-glass: rgba(255, 255, 255, 0.90);
-  --theme-surface-hover: rgba(15, 98, 72, 0.06);
-  --theme-border: rgba(15, 98, 72, 0.11);
-  --theme-border-strong: rgba(15, 98, 72, 0.22);
-  --theme-text: #0E241C;
-  --theme-text-muted: #325146;
-  --theme-text-subtle: #5D7A6E;
-  --theme-primary: #0F6248;
-  --theme-primary-rgb: 15, 98, 72;
-  --theme-primary-text: #0A4D38;
-  --theme-on-primary: #FFFFFF;
-  --theme-secondary: #1B8D68;
-  --theme-secondary-rgb: 27, 141, 104;
-  --theme-secondary-text: #0F6248;
-  --theme-tertiary: #0C2F24;
-  --theme-grid-dot: rgba(15, 98, 72, 0.08);
-  --theme-chart-grid: #D3E3DB;
-}
-
-@layer base {
-  body {
-    font-family: "DM Sans", system-ui, sans-serif;
-    background-color: var(--theme-stage);
-    color: var(--theme-text);
-    overflow-x: hidden;
-  }
-
-  h1, h2, h3, h4, .font-display {
-    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
-  }
-}
-
 .theme-floating-rail {
   background-color: var(--theme-surface-glass);
-  border: 1px solid var(--theme-border);
+  border: 1px solid var(--border);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  box-shadow: 0 18px 44px -22px rgba(0, 0, 0, 0.22);
+  box-shadow: var(--shadow);
 }
 
 .theme-surface-card {
-  background-color: var(--theme-surface);
-  border: 1px solid var(--theme-border);
-  box-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.16);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
 }
 
 .theme-glass-panel {
-  background-color: var(--theme-surface-glass);
-  border: 1px solid var(--theme-border);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
 }
 
 .theme-glass-pill-active {
   background: linear-gradient(135deg, var(--theme-primary), var(--theme-secondary));
   color: var(--theme-on-primary);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  box-shadow: 0 10px 24px -10px rgba(var(--theme-primary-rgb), 0.58);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 8px 20px -8px rgba(var(--theme-primary-rgb), 0.52);
 }
 
 .theme-segment-active {
-  background-color: var(--theme-primary);
+  background-color: var(--accent);
   color: var(--theme-on-primary);
-  box-shadow: 0 4px 12px -4px rgba(var(--theme-primary-rgb), 0.5);
+  box-shadow: 0 4px 12px -4px rgba(var(--theme-primary-rgb), 0.45);
 }
 
 .theme-folder-card {
-  background-color: var(--theme-surface-alt);
-  border: 1px solid var(--theme-border);
+  background-color: var(--surface-2);
+  border: 1px solid var(--border);
 }
 
 .theme-folder-open {
-  background-color: var(--theme-surface);
-  border: 1px solid var(--theme-border-strong);
-  box-shadow: 0 12px 26px -16px rgba(var(--theme-primary-rgb), 0.28);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
 }
 
 .theme-input {
-  background-color: var(--theme-surface);
-  border: 1px solid var(--theme-border-strong);
-  color: var(--theme-text);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
   outline: none;
-  transition: border-color 180ms ease, box-shadow 180ms ease;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
 .theme-input:focus {
-  border-color: var(--theme-primary);
-  box-shadow: 0 0 0 3px rgba(var(--theme-primary-rgb), 0.16);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(var(--theme-primary-rgb), 0.22);
 }
 
 .theme-spotlight-dark {
   background: linear-gradient(
     145deg,
-    color-mix(in srgb, var(--theme-tertiary) 92%, #000 8%),
-    color-mix(in srgb, var(--theme-primary) 72%, #000 28%)
+    var(--surface-2),
+    color-mix(in srgb, var(--accent) 45%, var(--surface) 55%)
   );
   color: #ffffff;
 }
@@ -158,7 +123,8 @@
 @media (prefers-reduced-motion: reduce) {
   .accordion-folder-track,
   .clarvo-card-enter,
-  .clarvo-bar-grow-x {
+  .clarvo-bar-grow-x,
+  .ui-shimmer {
     animation: none !important;
     transition: none !important;
   }

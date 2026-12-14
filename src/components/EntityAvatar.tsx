@@ -10,7 +10,7 @@ export interface EntityAvatarProps {
 }
 
 const SIZE_CLASSES: Record<NonNullable<EntityAvatarProps['size']>, string> = {
-  xs: 'h-7 w-7 text-[10px] rounded-lg',
+  xs: 'h-7 w-7 text-xs rounded-lg',
   sm: 'h-9 w-9 text-xs rounded-xl',
   md: 'h-11 w-11 text-sm rounded-xl',
   lg: 'h-14 w-14 text-base rounded-2xl',

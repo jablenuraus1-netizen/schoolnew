@@ -1,12 +1,16 @@
 import { useMemo, useState } from 'react';
-import { Mail, Phone, Plus, Search } from 'lucide-react';
-import type { ContactChannel, ParentProfile, Student } from '../../types/school';
+import { Mail, Phone, Plus, Search, Users } from 'lucide-react';
+import { PageLayout } from '../../layouts/PageLayout';
 import { getEntityPhoto, removeEntityPhoto, saveEntityPhoto } from '../../lib/mediaStorage';
+import type { ContactChannel, ParentProfile, Student } from '../../types/school';
+import { Card, CardGrid } from '../Card';
 import { DeleteConfirmModal } from '../DeleteConfirmModal';
+import { EmptyState } from '../EmptyState';
 import { EntityAvatar } from '../EntityAvatar';
 import { EntityFormModal } from '../EntityFormModal';
 import type { FieldConfig } from '../EntityFormModal';
-import { NeuronButton } from '../NeuronButton';
+import { PageHeader } from '../PageHeader';
+import { StatCard } from '../StatCard';
 import { TableRowActions } from '../TableActionButtons';
 
 export interface ParentsViewProps {
@@ -60,9 +64,9 @@ const EMPTY_FORM: ParentFormValues = {
 const CHANNEL_FILTERS: Array<'All' | ContactChannel> = ['All', 'Email', 'Phone', 'SMS'];
 
 const CHANNEL_BADGE: Record<ContactChannel, string> = {
-  Email: 'bg-[rgba(var(--theme-primary-rgb),0.14)] text-[var(--theme-primary-text)] ring-1 ring-[rgba(var(--theme-primary-rgb),0.32)]',
-  Phone: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-400/30',
-  SMS: 'bg-[rgba(var(--theme-secondary-rgb),0.14)] text-[var(--theme-secondary-text)] ring-1 ring-[rgba(var(--theme-secondary-rgb),0.32)]',
+  Email: 'bg-blue-500/15 text-blue-600 dark:text-blue-300 ring-1 ring-blue-500/30',
+  Phone: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 ring-1 ring-emerald-500/30',
+  SMS: 'bg-amber-500/15 text-amber-600 dark:text-amber-300 ring-1 ring-amber-500/30',
 };
 
 export function ParentsView({
@@ -109,12 +113,35 @@ export function ParentsView({
     : EMPTY_FORM;
 
   return (
-    <div className="space-y-5">
-      <section className="card-enter rounded-2xl theme-glass-panel p-4 sm:p-5 motion-reduce:animate-none">
+    <PageLayout>
+      <PageHeader
+        title="Parents & Guardians Directory"
+        subtitle="Manage guardian portraits, preferred communication channels, and linked family enrollments"
+        actions={
+          <button
+            type="button"
+            onClick={() => {
+              setEditingParent(null);
+              setFormOpen(true);
+            }}
+            className="inline-flex h-10 items-center gap-2 rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-white hover:opacity-95"
+          >
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            <span>Add Parent</span>
+          </button>
+        }
+      />
+
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <StatCard label="Registered Guardians" value={parents.length} icon={Users} tone="accent" />
+        <StatCard label="Linked Scholars" value={students.length} icon={Users} tone="success" />
+      </section>
+
+      <Card>
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="relative flex-1">
             <Search
-              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--theme-text-subtle)]"
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
               aria-hidden="true"
             />
             <input
@@ -123,125 +150,110 @@ export function ParentsView({
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search parent name, email, or linked student..."
               aria-label="Search parent directory"
-              className="h-11 w-full rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] pl-10 pr-4 text-sm text-[var(--theme-text)] placeholder:text-[var(--theme-text-subtle)] focus:border-[var(--theme-primary)] focus:outline-none focus:ring-2 focus:ring-[rgba(var(--theme-primary-rgb),0.25)]"
+              className="theme-input h-10 w-full rounded-[var(--radius-sm)] pl-10 pr-4 text-[14px]"
             />
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <label htmlFor="parent-channel-filter" className="sr-only">
-                Filter parents by contact channel
-              </label>
-              <select
-                id="parent-channel-filter"
-                value={channelFilter}
-                onChange={(e) => setChannelFilter(e.target.value as 'All' | ContactChannel)}
-                className="h-11 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] px-3.5 text-sm text-[var(--theme-text-muted)] focus:border-[var(--theme-primary)] focus:outline-none focus:ring-2 focus:ring-[rgba(var(--theme-primary-rgb),0.25)]"
-              >
-                {CHANNEL_FILTERS.map((ch) => (
-                  <option key={ch} value={ch}>
-                    {ch === 'All' ? 'All Channels' : ch}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <NeuronButton
-              variant="cyan"
-              size="sm"
-              onClick={() => {
-                setEditingParent(null);
-                setFormOpen(true);
-              }}
-            >
-              <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Add Parent</span>
-            </NeuronButton>
-          </div>
+          <select
+            id="parent-channel-filter"
+            aria-label="Filter parents by contact channel"
+            value={channelFilter}
+            onChange={(e) => setChannelFilter(e.target.value as 'All' | ContactChannel)}
+            className="theme-input h-10 rounded-[var(--radius-sm)] px-3 text-[14px]"
+          >
+            {CHANNEL_FILTERS.map((ch) => (
+              <option key={ch} value={ch}>
+                {ch === 'All' ? 'All Channels' : ch}
+              </option>
+            ))}
+          </select>
         </div>
-      </section>
+      </Card>
 
       {filteredParents.length === 0 ? (
-        <div className="animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100 rounded-2xl theme-glass-panel p-10 text-center">
-          <p className="font-display text-base font-semibold text-[var(--theme-text)]">No guardian profiles found</p>
-          <p className="mt-1 text-xs text-[var(--theme-text-subtle)]">
-            Adjust search criteria or register a new parent linked to enrolled students.
-          </p>
-        </div>
+        <EmptyState
+          icon={Users}
+          title="No guardian profiles found"
+          message="Adjust search criteria or register a new parent linked to enrolled students."
+        />
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {filteredParents.map((parent, idx) => (
-            <article
+        <CardGrid>
+          {filteredParents.map((parent) => (
+            <Card
               key={parent.id}
-              style={{ animationDelay: `${idx * 30}ms` }}
-              className="flex h-full flex-col justify-between rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-5 transition-all duration-300 hover:-translate-y-1 hover:border-[rgba(var(--theme-primary-rgb),0.55)] hover:shadow-[0_10px_28px_-8px_rgba(var(--theme-primary-rgb),0.22)] animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
-            >
-              <div className="min-w-0">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex min-w-0 flex-1 items-center gap-3">
-                    <EntityAvatar
-                      entityId={parent.id}
-                      name={parent.parentName}
-                      size="md"
-                      tone="emerald"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <h3 className="truncate font-display text-base font-semibold text-[var(--theme-text)]">
-                        {parent.parentName}
-                      </h3>
-                      <p className="truncate text-xs text-[var(--theme-text-subtle)]">{parent.relation}</p>
-                    </div>
-                  </div>
-                  <span
-                    className={`inline-flex shrink-0 items-center rounded-md px-2 py-0.5 text-xs font-medium ${CHANNEL_BADGE[parent.preferredChannel]}`}
-                  >
-                    {parent.preferredChannel}
+              action={
+                <span
+                  className={`inline-flex shrink-0 items-center rounded-[var(--radius-sm)] px-2 py-0.5 text-[12px] font-medium ${CHANNEL_BADGE[parent.preferredChannel]}`}
+                >
+                  {parent.preferredChannel}
+                </span>
+              }
+              footer={
+                <>
+                  <span className="text-[12px] text-[var(--text-muted)]">
+                    {parent.studentNames.length} linked scholar{parent.studentNames.length === 1 ? '' : 's'}
                   </span>
-                </div>
-
-                <div className="mt-4 space-y-1.5 text-xs text-[var(--theme-text-muted)]">
-                  <p className="flex min-w-0 items-center gap-2">
-                    <Phone className="h-3.5 w-3.5 shrink-0 text-[var(--theme-text-subtle)]" aria-hidden="true" />
-                    <span className="truncate font-mono tabular-nums">{parent.phone}</span>
-                  </p>
-                  <p className="flex min-w-0 items-center gap-2">
-                    <Mail className="h-3.5 w-3.5 shrink-0 text-[var(--theme-text-subtle)]" aria-hidden="true" />
-                    <span className="truncate text-[var(--theme-primary-text)]">{parent.email}</span>
-                  </p>
-                </div>
-
-                <div className="mt-4 border-t border-[var(--theme-border)] pt-3">
-                  <p className="text-xs font-medium text-[var(--theme-text-subtle)]">Linked Students</p>
-                  <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[var(--theme-text)]">
-                    {parent.studentNames.map((stuName, sIdx) => {
-                      const matched = studentDirectoryNames.has(stuName.toLowerCase());
-                      return (
-                        <span key={`${stuName}-${sIdx}`}>
-                          {sIdx > 0 ? <span className="text-[var(--theme-text-subtle)]"> · </span> : null}
-                          <span className={matched ? 'font-medium text-[var(--theme-primary-text)]' : ''}>
-                            {stuName}
-                          </span>
-                        </span>
-                      );
-                    })}
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-4 flex items-center justify-end border-t border-[var(--theme-border)] pt-3">
-                <TableRowActions
-                  compact
-                  entityLabel={parent.parentName}
-                  onEdit={() => {
-                    setEditingParent(parent);
-                    setFormOpen(true);
-                  }}
-                  onDelete={() => setDeletingParent(parent)}
+                  <TableRowActions
+                    compact
+                    entityLabel={parent.parentName}
+                    onEdit={() => {
+                      setEditingParent(parent);
+                      setFormOpen(true);
+                    }}
+                    onDelete={() => setDeletingParent(parent)}
+                  />
+                </>
+              }
+            >
+              <div className="flex items-start gap-3">
+                <EntityAvatar
+                  entityId={parent.id}
+                  name={parent.parentName}
+                  size="md"
+                  tone="emerald"
                 />
+                <div className="min-w-0 flex-1">
+                  <h3 className="m-0 text-[16px] font-semibold text-[var(--text)] wrap-anywhere">
+                    {parent.parentName}
+                  </h3>
+                  <p className="m-0 mt-0.5 text-[12px] text-[var(--text-muted)] wrap-anywhere">
+                    {parent.relation}
+                  </p>
+                </div>
               </div>
-            </article>
+
+              <div className="space-y-1.5 text-[12px] text-[var(--text-muted)]">
+                <p className="m-0 flex items-center gap-2 wrap-anywhere">
+                  <Phone className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span className="font-mono tabular-nums">{parent.phone}</span>
+                </p>
+                <p className="m-0 flex items-center gap-2 wrap-anywhere">
+                  <Mail className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span className="text-[var(--accent)]">{parent.email}</span>
+                </p>
+              </div>
+
+              <div className="border-t border-[var(--border)] pt-3">
+                <p className="m-0 text-[12px] font-semibold uppercase tracking-[0.05em] text-[var(--text-muted)]">
+                  Linked Students
+                </p>
+                <p className="m-0 mt-1 text-[14px] text-[var(--text)] wrap-anywhere">
+                  {parent.studentNames.map((stuName, sIdx) => {
+                    const matched = studentDirectoryNames.has(stuName.toLowerCase());
+                    return (
+                      <span key={`${stuName}-${sIdx}`}>
+                        {sIdx > 0 ? <span className="text-[var(--text-muted)]"> · </span> : null}
+                        <span className={matched ? 'font-semibold text-[var(--accent)]' : ''}>
+                          {stuName}
+                        </span>
+                      </span>
+                    );
+                  })}
+                </p>
+              </div>
+            </Card>
           ))}
-        </div>
+        </CardGrid>
       )}
 
       <EntityFormModal<ParentFormValues>
@@ -304,6 +316,6 @@ export function ParentsView({
           }
         }}
       />
-    </div>
+    </PageLayout>
   );
 }
