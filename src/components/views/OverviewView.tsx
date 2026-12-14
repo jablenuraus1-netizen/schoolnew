@@ -5,6 +5,7 @@ import {
   Building2,
   Bus,
   CalendarClock,
+  Cloud,
   GraduationCap,
   IdCard,
   MapPin,
@@ -75,6 +76,8 @@ export interface OverviewViewProps {
   onOpenThemes?: () => void;
   onOpenAddStudent?: () => void;
   onOpenSchoolSettings?: () => void;
+  onOpenDriveBackup?: () => void;
+  driveConnected?: boolean;
   onPrintDocument?: (payload: PrintDocumentPayload) => void;
   onNavigate: (view: ViewKey) => void;
 }
@@ -373,6 +376,8 @@ export function OverviewView({
   onOpenThemes,
   onOpenAddStudent,
   onOpenSchoolSettings,
+  onOpenDriveBackup,
+  driveConnected = false,
   onPrintDocument,
   onNavigate,
 }: OverviewViewProps) {
@@ -731,6 +736,19 @@ export function OverviewView({
               <UserCog className="h-4 w-4 text-[var(--warning)]" aria-hidden="true" />
               <span>Substitutes ({stats.availableSubsCount})</span>
             </button>
+            {onOpenDriveBackup ? (
+              <button
+                type="button"
+                onClick={onOpenDriveBackup}
+                className="inline-flex items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-[12px] font-medium text-[var(--text)] hover:border-[var(--accent)]"
+              >
+                <Cloud
+                  className={`h-4 w-4 ${driveConnected ? 'text-[var(--success)]' : 'text-[var(--accent)]'}`}
+                  aria-hidden="true"
+                />
+                <span>{driveConnected ? 'Drive Connected' : 'Drive Backup'}</span>
+              </button>
+            ) : null}
             {onOpenSchoolSettings ? (
               <button
                 type="button"

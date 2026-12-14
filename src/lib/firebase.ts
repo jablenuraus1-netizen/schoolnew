@@ -1,16 +1,105 @@
 import { getApp, getApps, initializeApp } from 'firebase/app';
-import { GoogleAuthProvider, getAuth, signInWithPopup, signOut } from 'firebase/auth';
+import {
+  GoogleAuthProvider,
+  getAuth,
+  onAuthStateChanged,
+  signInWithPopup,
+  signOut,
+} from 'firebase/auth';
+import type { User } from 'firebase/auth';
 import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
 
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 
-export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
-export const auth = getAuth(app);
-export const googleProvider = new GoogleAuthProvider();
+const firestoreDatabaseId =
+  'firestoreDatabaseId' in firebaseConfig
+    ? (firebaseConfig as { firestoreDatabaseId?: string }).firestoreDatabaseId
+    : undefined;
 
-export const signInWithGoogle = () => signInWithPopup(auth, googleProvider);
-export const signOutUser = () => signOut(auth);
+export const db = firestoreDatabaseId
+  ? getFirestore(app, firestoreDatabaseId)
+  : getFirestore(app);
+export const auth = getAuth(app);
+
+export const DRIVE_SCOPES = [
+  'https://www.googleapis.com/auth/drive.file',
+] as const;
+
+export const googleProvider = new GoogleAuthProvider();
+for (const scope of DRIVE_SCOPES) {
+  googleProvider.addScope(scope);
+}
+
+// In-memory cache only for Workspace OAuth access token (never persisted to web storage)
+let isSigningIn = false;
+let cachedAccessToken: string | null = null;
+const tokenListeners = new Set<(token: string | null) => void>();
+
+function setCachedAccessToken(nextToken: string | null): void {
+  cachedAccessToken = nextToken;
+  for (const listener of tokenListeners) {
+    listener(nextToken);
+  }
+}
+
+export function subscribeDriveAccessToken(
+  listener: (token: string | null) => void
+): () => void {
+  tokenListeners.add(listener);
+  listener(cachedAccessToken);
+  return () => {
+    tokenListeners.delete(listener);
+  };
+}
+
+export function initDriveAuth(
+  onAuthSuccess?: (user: User, token: string) => void,
+  onAuthFailure?: () => void
+): () => void {
+  return onAuthStateChanged(auth, (user: User | null) => {
+    if (user) {
+      if (cachedAccessToken) {
+        onAuthSuccess?.(user, cachedAccessToken);
+      } else if (!isSigningIn) {
+        setCachedAccessToken(null);
+        onAuthFailure?.();
+      }
+    } else {
+      setCachedAccessToken(null);
+      onAuthFailure?.();
+    }
+  });
+}
+
+export async function signInWithGoogle(): Promise<{
+  user: User;
+  accessToken: string | null;
+}> {
+  isSigningIn = true;
+  try {
+    const result = await signInWithPopup(auth, googleProvider);
+    const credential = GoogleAuthProvider.credentialFromResult(result);
+    const token = credential?.accessToken ?? null;
+    setCachedAccessToken(token);
+    return { user: result.user, accessToken: token };
+  } finally {
+    isSigningIn = false;
+  }
+}
+
+export function getDriveAccessToken(): string | null {
+  return cachedAccessToken;
+}
+
+export function clearDriveAccessToken(): void {
+  setCachedAccessToken(null);
+}
+
+export async function signOutUser(): Promise<void> {
+  setCachedAccessToken(null);
+  await signOut(auth);
+}
 
 export enum OperationType {
   CREATE = 'create',

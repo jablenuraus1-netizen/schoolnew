@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Bell, LogIn, LogOut, Menu, Palette, Search, UserPlus, X } from 'lucide-react';
+import { Bell, Cloud, LogIn, LogOut, Menu, Palette, Search, UserPlus, X } from 'lucide-react';
 import type { UiTheme } from '../data/themes';
 import type { Student, ViewKey } from '../types/school';
 
@@ -15,6 +15,8 @@ export interface TopBarProps {
   onOpenThemes: () => void;
   onOpenMobileMenu: () => void;
   onOpenAddStudent: () => void;
+  onOpenDriveBackup?: () => void;
+  driveConnected?: boolean;
   authReady?: boolean;
   userEmail?: string | null;
   onSignIn?: () => void;
@@ -151,6 +153,8 @@ export function TopBar({
   onOpenThemes,
   onOpenMobileMenu,
   onOpenAddStudent,
+  onOpenDriveBackup,
+  driveConnected = false,
   authReady = true,
   userEmail = null,
   onSignIn,
@@ -313,6 +317,33 @@ export function TopBar({
               <Search className="h-4 w-4" aria-hidden="true" />
             )}
           </button>
+
+          {/* Google Drive Backup Icon Button */}
+          {onOpenDriveBackup ? (
+            <button
+              type="button"
+              onClick={onOpenDriveBackup}
+              aria-label={
+                driveConnected
+                  ? 'Google Drive Backup (Connected)'
+                  : 'Google Drive Backup and Restore'
+              }
+              title={
+                driveConnected
+                  ? 'Google Drive Backup · Connected'
+                  : 'Google Drive Backup & Restore'
+              }
+              className="relative flex h-9 w-9 items-center justify-center rounded-full border border-[var(--theme-border)] bg-[var(--theme-surface)] text-[var(--theme-text-muted)] transition-all hover:border-[var(--theme-border-strong)] hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none"
+            >
+              <Cloud className="h-4 w-4" aria-hidden="true" />
+              {driveConnected ? (
+                <span
+                  aria-hidden="true"
+                  className="absolute bottom-1 right-1 h-2 w-2 rounded-full bg-emerald-500 ring-1 ring-[var(--theme-surface)]"
+                />
+              ) : null}
+            </button>
+          ) : null}
 
           {/* Theme Studio Icon Button */}
           <button
