@@ -1067,64 +1067,48 @@ export function OverviewView({
       </Card>
 
       {/* Primary KPI Row */}
-      <NeuralKpiGrid
-        title="Neural KPI cards"
-        subtitle="Select a card to read its signal in detail."
-        totalNeurons={4}
-      >
+      <section aria-label="Campus KPIs" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
-          neuronNumber={1}
           label="Attending Today"
           value={`${stats.presentToday}/${stats.totalStudents}`}
-          line1={`${stats.presencePct}% live`}
-          line2="Checked in now"
           delta={`${stats.presencePct}% live`}
           deltaPositive={stats.presencePct >= 75}
           caption="Checked in now"
           icon={UserCheck}
-          tone="teal"
+          tone="success"
           onClick={() => onNavigate('attendance')}
         />
         <StatCard
-          neuronNumber={2}
           label="Enrolled Learners"
           value={stats.totalStudents}
-          line1={`${courses.length} courses`}
-          line2={`${stats.activeCount} active · ${stats.probationCount} probation`}
           delta={`${courses.length} courses`}
           deltaPositive
           caption={`${stats.activeCount} active · ${stats.probationCount} probation`}
           icon={GraduationCap}
-          tone="teal"
+          tone="accent"
           onClick={() => onNavigate('students')}
         />
         <StatCard
-          neuronNumber={3}
           label="Fee Collection"
           value={`$${(stats.paidAmount / 1000).toFixed(1)}K`}
-          line1={`${stats.paidInvoices}/${invoices.length} paid`}
-          line2={`Of $${(stats.totalTuition / 1000).toFixed(1)}K total ledger`}
           delta={`${stats.paidInvoices}/${invoices.length} paid`}
           deltaPositive={stats.paidInvoices >= Math.ceil(invoices.length / 2)}
           caption={`Of $${(stats.totalTuition / 1000).toFixed(1)}K total ledger`}
           icon={Wallet}
-          tone="gold"
+          tone="success"
           onClick={() => onNavigate('finance')}
         />
         <StatCard
-          neuronNumber={4}
           label="Instructional Hours"
           value={`${stats.weeklyHours}h`}
-          line1={`${faculty.length} faculty`}
-          line2={`${stats.openHomework} open assignments`}
           delta={`${faculty.length} faculty`}
           deltaPositive
           caption={`${stats.openHomework} open assignments`}
           icon={Activity}
-          tone="violet"
+          tone="accent"
           onClick={() => onNavigate('faculty')}
         />
-      </NeuralKpiGrid>
+      </section>
 
       {/* 10 Interactive Charts Center */}
       <section

@@ -1,19 +1,5 @@
 import { useMemo, useState } from 'react';
-import {
-  Bell,
-  LogIn,
-  LogOut,
-  Menu,
-  Moon,
-  Palette,
-  Pause,
-  Play,
-  Search,
-  Sun,
-  UserPlus,
-  X,
-} from 'lucide-react';
-import { useNeural } from '../context/NeuralContext';
+import { Bell, Cloud, LogIn, LogOut, Menu, Palette, Search, UserPlus, X } from 'lucide-react';
 import type { UiTheme } from '../data/themes';
 import type { Student, ViewKey } from '../types/school';
 
@@ -183,7 +169,7 @@ const QUICK_MODULES: Array<{ key: ViewKey; label: string; group: string }> = (
 export function TopBar({
   activeView,
   activeTheme,
-  schoolName = 'GemRus Academy',
+  schoolName = 'Oakridge Academy',
   students = [],
   unreadCount = 0,
   onNavigate,
@@ -202,9 +188,7 @@ export function TopBar({
   const [searchFocused, setSearchFocused] = useState<boolean>(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState<boolean>(false);
 
-  const { neuronsPaused, toggleNeuronsPaused, pulseCount, isDarkMode, toggleDarkMode } = useNeural();
-  const meta = VIEW_META[activeView] ?? { title: 'Overview', subtitle: 'Campus Management' };
-
+  const meta = VIEW_META[activeView];
 
   const quickResults = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -226,106 +210,48 @@ export function TopBar({
   }, [searchQuery, students]);
 
   return (
-    <header className="sticky top-0 z-20 border-b border-white/[0.08] bg-[#070A12]/95 backdrop-blur-xl transition-colors">
-      {/* Top Banner: Campus Pulse */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] bg-[#070A12] px-4 py-1.5 text-[11px] font-mono tracking-tight text-[#9AA3B8] sm:px-6">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="font-semibold text-white">MONDAY, DEC 14</span>
-          <span className="text-white/30">·</span>
-          <span className="font-semibold text-[#00E5FF]">CAMPUS PULSE</span>
-          <span className="text-white/30">/</span>
-          <span className="text-white">Good evening, Dr. Rachel Kim</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="hidden md:inline text-white/80">4 learners · 4 scheduled blocks / 1 upcoming exam</span>
-          <span className="hidden md:inline text-white/30">·</span>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.04] px-2.5 py-0.5 text-[10px] font-semibold text-[#00E5FF] ring-1 ring-white/10">
-            <span className={`h-1.5 w-1.5 rounded-full ${neuronsPaused ? 'bg-zinc-500' : 'bg-[#00E5FF] animate-nucleus'}`} />
-            <span className="tabular-nums">Pulse #{pulseCount}</span>
-          </span>
-        </div>
-      </div>
-
-      {/* Main Neural Header */}
-      <div className="flex items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
-        <div className="flex min-w-0 items-center gap-3">
+    <header className="sticky top-0 z-20 border-b border-[var(--theme-border)] bg-[var(--theme-surface-glass)] px-4 py-2.5 backdrop-blur-xl sm:px-6">
+      <div className="flex items-center justify-between gap-2.5">
+        <div className="flex min-w-0 items-center gap-2.5">
           <button
             type="button"
             onClick={onOpenMobileMenu}
             aria-label="Open navigation menu"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#0E1322] text-[#9AA3B8] transition-colors hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00E5FF] sm:h-9 sm:w-9 lg:hidden"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] text-[var(--theme-text-muted)] transition-colors hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] sm:h-9 sm:w-9 lg:hidden motion-reduce:transition-none"
           >
             <Menu className="h-4.5 w-4.5" aria-hidden="true" />
           </button>
 
-          {/* Neural Brand & Subtitle */}
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2 text-xs">
+            <div className="flex items-center gap-1.5 text-xs">
               <button
                 type="button"
                 onClick={() => onNavigate('overview')}
-                className="font-display text-base font-bold tracking-tight text-white hover:text-[#00E5FF] transition-colors truncate"
+                className="hidden max-w-[140px] truncate font-medium text-[var(--theme-text-subtle)] transition-colors hover:text-[var(--theme-text)] min-[420px]:inline"
               >
-                GemRus Academy
+                {schoolName}
               </button>
-              <span className="text-white/30 font-mono" aria-hidden="true">/</span>
-              <span className="font-mono text-xs font-semibold tracking-wider text-[#00E5FF] truncate">
-                GEM-BD-2026 · NEURAL OVERVIEW
+              <span className="hidden text-[var(--theme-text-subtle)] min-[420px]:inline" aria-hidden="true">
+                ·
               </span>
-              <span className="hidden xl:inline-flex items-center gap-1.5 rounded-full bg-white/[0.04] px-2 py-0.5 text-[10px] font-mono text-emerald-300 ring-1 ring-white/10">
-                <span className={`h-1.5 w-1.5 rounded-full ${neuronsPaused ? 'bg-zinc-500' : 'bg-emerald-400 animate-pulse'}`} />
-                <span>{neuronsPaused ? 'Synapses paused · Static' : 'Synapses firing · Live'}</span>
+              <span className="truncate font-display text-sm font-semibold text-[var(--theme-text)]">
+                {meta.title}
               </span>
             </div>
             {activeView !== 'overview' ? (
-              <p className="hidden truncate text-xs text-[#9AA3B8] lg:block mt-0.5">
-                {meta.title} — {meta.subtitle}
+              <p className="hidden truncate text-xs text-[var(--theme-text-subtle)] xl:block">
+                {meta.subtitle}
               </p>
             ) : null}
           </div>
         </div>
 
-        {/* Action Controls & Toggles */}
+        {/* Compact Icon-First Action Bar */}
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-          {/* Pause Neurons Button */}
-          <button
-            type="button"
-            onClick={toggleNeuronsPaused}
-            title={neuronsPaused ? 'Resume neural synapse animations' : 'Pause all neural animations'}
-            aria-label={neuronsPaused ? 'Resume neurons' : 'Pause neurons'}
-            className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all shadow-sm ${
-              neuronsPaused
-                ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30'
-                : 'bg-white/[0.06] text-white border border-white/10 hover:border-[#00E5FF]/40 hover:bg-white/10'
-            }`}
-          >
-            {neuronsPaused ? (
-              <Play className="h-3.5 w-3.5 text-amber-400 shrink-0" aria-hidden="true" />
-            ) : (
-              <Pause className="h-3.5 w-3.5 text-[#00E5FF] shrink-0" aria-hidden="true" />
-            )}
-            <span className="hidden sm:inline">{neuronsPaused ? 'Resume neurons' : 'Pause neurons'}</span>
-          </button>
-
-          {/* Dark / Light Toggle */}
-          <button
-            type="button"
-            onClick={toggleDarkMode}
-            title={isDarkMode ? 'Switch to Light mode' : 'Switch to Dark mode'}
-            aria-label="Toggle theme mode"
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-[#0E1322] text-[#9AA3B8] transition-colors hover:text-white hover:border-white/20 sm:h-9 sm:w-9"
-          >
-            {isDarkMode ? (
-              <Sun className="h-4 w-4 text-[#F5C518]" aria-hidden="true" />
-            ) : (
-              <Moon className="h-4 w-4 text-[#7C3AED]" aria-hidden="true" />
-            )}
-          </button>
-
           {/* Desktop/Tablet Inline Search */}
           <div className="relative hidden md:block">
             <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#9AA3B8]"
+              className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--theme-text-subtle)]"
               aria-hidden="true"
             />
             <input
@@ -338,7 +264,7 @@ export function TopBar({
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search modules, students..."
               aria-label="Quick search across campus modules and students"
-              className="h-9 w-44 rounded-full border border-white/10 bg-[#0E1322] pl-8 pr-7 text-xs text-white placeholder-[#9AA3B8]/60 transition-[width] duration-200 focus:w-56 focus:border-[#00E5FF] focus:outline-none"
+              className="theme-input h-9 w-48 rounded-full pl-8 pr-7 text-xs transition-[width] duration-200 focus:w-64 lg:w-56"
             />
             {searchQuery.length > 0 ? (
               <button
@@ -348,7 +274,7 @@ export function TopBar({
                   setSearchQuery('');
                 }}
                 aria-label="Clear quick search"
-                className="absolute right-2 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full text-[#9AA3B8] hover:text-white"
+                className="absolute right-2 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full text-[var(--theme-text-subtle)] hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)]"
               >
                 <X className="h-3 w-3" aria-hidden="true" />
               </button>
@@ -356,10 +282,10 @@ export function TopBar({
 
             {searchFocused &&
             (quickResults.modules.length > 0 || quickResults.students.length > 0) ? (
-              <div className="ui-no-lift absolute right-0 top-11 z-40 w-72 rounded-2xl border border-white/10 bg-[#0E1322] p-2 shadow-2xl">
+              <div className="ui-no-lift theme-surface-card absolute right-0 top-11 z-40 w-72 rounded-2xl p-2 shadow-2xl">
                 {quickResults.modules.length > 0 ? (
                   <div>
-                    <p className="px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#9AA3B8]">
+                    <p className="px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-subtle)]">
                       Modules
                     </p>
                     {quickResults.modules.map((mod) => (
@@ -371,10 +297,10 @@ export function TopBar({
                           setSearchQuery('');
                           setSearchFocused(false);
                         }}
-                        className="flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs text-white hover:bg-white/[0.06]"
+                        className="flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs text-[var(--theme-text)] hover:bg-[var(--theme-surface-hover)]"
                       >
                         <span className="truncate font-medium">{mod.label}</span>
-                        <span className="ml-2 shrink-0 text-xs text-[#00E5FF]">
+                        <span className="ml-2 shrink-0 text-xs text-[var(--theme-primary-text)]">
                           Open
                         </span>
                       </button>
@@ -383,8 +309,8 @@ export function TopBar({
                 ) : null}
 
                 {quickResults.students.length > 0 ? (
-                  <div className="mt-1 border-t border-white/10 pt-1">
-                    <p className="px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#9AA3B8]">
+                  <div className="mt-1 border-t border-[var(--theme-border)] pt-1">
+                    <p className="px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-subtle)]">
                       Students
                     </p>
                     {quickResults.students.map((stu) => (
@@ -400,10 +326,10 @@ export function TopBar({
                           setSearchQuery('');
                           setSearchFocused(false);
                         }}
-                        className="flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs text-white hover:bg-white/[0.06]"
+                        className="flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs text-[var(--theme-text)] hover:bg-[var(--theme-surface-hover)]"
                       >
                         <span className="truncate font-medium">{stu.name}</span>
-                        <span className="ml-2 shrink-0 font-mono text-xs text-[#9AA3B8]">
+                        <span className="ml-2 shrink-0 font-mono text-xs text-[var(--theme-text-subtle)]">
                           Gr {stu.grade}
                         </span>
                       </button>
@@ -420,7 +346,7 @@ export function TopBar({
             onClick={() => setMobileSearchOpen((prev) => !prev)}
             aria-label={mobileSearchOpen ? 'Close search' : 'Search modules and students'}
             title="Search"
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-[#0E1322] text-[#9AA3B8] transition-colors hover:text-white sm:h-9 sm:w-9 md:hidden"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--theme-border)] bg-[var(--theme-surface)] text-[var(--theme-text-muted)] transition-colors hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] sm:h-9 sm:w-9 md:hidden"
           >
             {mobileSearchOpen ? (
               <X className="h-4 w-4" aria-hidden="true" />
@@ -429,15 +355,22 @@ export function TopBar({
             )}
           </button>
 
+
+
           {/* Theme Studio Icon Button */}
           <button
             type="button"
             onClick={onOpenThemes}
             aria-label={`Open Colored UI Themes (${activeTheme.name})`}
-            title={`Theme: ${activeTheme.name}`}
-            className="relative flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-[#0E1322] text-[#9AA3B8] transition-all hover:border-[#00E5FF]/40 hover:text-white sm:h-9 sm:w-9"
+            title={`Theme: ${activeTheme.name} (16 themes)`}
+            className="relative flex h-10 w-10 items-center justify-center rounded-full border border-[var(--theme-border)] bg-[var(--theme-surface)] text-[var(--theme-text-muted)] transition-all hover:border-[var(--theme-border-strong)] hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] sm:h-9 sm:w-9 motion-reduce:transition-none"
           >
-            <Palette className="h-4 w-4 text-[#00E5FF]" aria-hidden="true" />
+            <Palette className="h-4 w-4" style={{ color: activeTheme.primaryText }} aria-hidden="true" />
+            <span
+              aria-hidden="true"
+              className="absolute bottom-1 right-1 h-2 w-2 rounded-full ring-1 ring-[var(--theme-surface)]"
+              style={{ backgroundColor: activeTheme.primary }}
+            />
           </button>
 
           {/* Notifications Bell Icon Button */}
@@ -446,29 +379,46 @@ export function TopBar({
             onClick={() => onNavigate('announcements')}
             aria-label={`Campus Announcements (${unreadCount} unread)`}
             title={`Announcements (${unreadCount})`}
-            className="relative flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-[#0E1322] text-[#9AA3B8] transition-colors hover:text-white sm:h-9 sm:w-9"
+            className="relative flex h-10 w-10 items-center justify-center rounded-full border border-[var(--theme-border)] bg-[var(--theme-surface)] text-[var(--theme-text-muted)] transition-colors hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] sm:h-9 sm:w-9"
           >
             <Bell className="h-4 w-4" aria-hidden="true" />
             {unreadCount > 0 ? (
               <span
-                className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 font-mono text-[10px] font-bold bg-[#00E5FF] text-[#070A12]"
+                className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 font-mono text-xs font-bold"
+                style={{
+                  backgroundColor: activeTheme.primary,
+                  color: activeTheme.onPrimary,
+                }}
               >
                 {unreadCount}
               </span>
             ) : null}
           </button>
 
-          {/* Avatar RK */}
-          <div
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-bold text-xs text-white shadow-md ring-2 ring-[#00E5FF]/40 hover:ring-[#F5C518] transition-all cursor-pointer select-none"
-            style={{
-              background: 'linear-gradient(135deg, #00E5FF 0%, #7C3AED 50%, #F5C518 100%)',
-            }}
-            title="Dr. Rachel Kim (RK) · Chief Academic Officer"
-            aria-label="Avatar RK: Dr. Rachel Kim"
-          >
-            RK
-          </div>
+          {/* Sign In / Sign Out Icon Button */}
+          {authReady && onSignIn && onSignOut ? (
+            userEmail ? (
+              <button
+                type="button"
+                onClick={onSignOut}
+                title={`Signed in as ${userEmail} — Click to sign out`}
+                aria-label={`Sign out (${userEmail})`}
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--theme-border)] bg-[var(--theme-surface)] text-[var(--theme-text-muted)] transition-colors hover:bg-rose-500/12 hover:text-rose-600 dark:hover:text-rose-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] sm:h-9 sm:w-9 motion-reduce:transition-none"
+              >
+                <LogOut className="h-4 w-4" aria-hidden="true" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={onSignIn}
+                title="Sign in with Google"
+                aria-label="Sign in with Google"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--theme-border)] bg-[var(--theme-surface)] text-[var(--theme-text-muted)] transition-colors hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] sm:h-9 sm:w-9 motion-reduce:transition-none"
+              >
+                <LogIn className="h-4 w-4" aria-hidden="true" />
+              </button>
+            )
+          ) : null}
 
           {/* Enroll Student Icon Button */}
           <button
@@ -476,13 +426,16 @@ export function TopBar({
             onClick={onOpenAddStudent}
             title="Enroll new student"
             aria-label="Enroll new student"
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-[#00E5FF] text-[#070A12] shadow-sm transition-transform duration-200 hover:scale-105 active:scale-95 sm:h-9 sm:w-9"
+            className="flex h-10 w-10 items-center justify-center rounded-full shadow-sm transition-transform duration-200 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] sm:h-9 sm:w-9 motion-reduce:transition-none"
+            style={{
+              backgroundColor: activeTheme.primary,
+              color: activeTheme.onPrimary,
+            }}
           >
-            <UserPlus className="h-4 w-4 font-bold" aria-hidden="true" />
+            <UserPlus className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
       </div>
-
 
       {/* Expandable Mobile Search Strip */}
       {mobileSearchOpen ? (

@@ -1,8 +1,6 @@
 export type ThemeMode = 'dark' | 'light';
 
 export type ThemeId =
-  | 'neural-kpi-dark'
-  | 'neural-kpi-light'
   | 'studio-obsidian'
   | 'midnight-cyber'
   | 'sunset-terracotta'
@@ -52,67 +50,9 @@ export interface UiTheme {
 }
 
 export const THEME_STORAGE_KEY = 'oakridge-erp-ui-theme-v4';
-export const DEFAULT_THEME_ID: ThemeId = 'neural-kpi-dark';
+export const DEFAULT_THEME_ID: ThemeId = 'volcanic-ember';
 
 export const UI_THEMES: readonly UiTheme[] = [
-  {
-    id: 'neural-kpi-dark',
-    name: 'Neural KPI Dark',
-    mode: 'dark',
-    tagline: 'Deep synapse obsidian #070A12, #0E1322 cards, electric teal #00E5FF, violet #7C3AED & gold #F5C518',
-    primaryName: 'Neural Teal',
-    primary: '#00E5FF',
-    primaryRgb: '0, 229, 255',
-    primaryText: '#00E5FF',
-    onPrimary: '#070A12',
-    secondaryName: 'Synapse Violet',
-    secondary: '#7C3AED',
-    secondaryRgb: '124, 58, 237',
-    secondaryText: '#A78BFA',
-    tertiary: '#F5C518',
-    stage: '#070A12',
-    canvas: '#070A12',
-    surface: '#0E1322',
-    surfaceAlt: '#141B30',
-    surfaceGlass: 'rgba(14, 19, 34, 0.90)',
-    surfaceHover: 'rgba(0, 229, 255, 0.08)',
-    border: 'rgba(255, 255, 255, 0.08)',
-    borderStrong: 'rgba(255, 255, 255, 0.16)',
-    textPrimary: '#FFFFFF',
-    textMuted: '#9AA3B8',
-    textSubtle: '#64748B',
-    gridDot: 'rgba(0, 229, 255, 0.08)',
-    chartGrid: 'rgba(255, 255, 255, 0.06)',
-  },
-  {
-    id: 'neural-kpi-light',
-    name: 'Neural KPI Light',
-    mode: 'light',
-    tagline: 'Clean clinical neural light mode with cyan pulse and violet signals',
-    primaryName: 'Cyan Pulse',
-    primary: '#00B4D8',
-    primaryRgb: '0, 180, 216',
-    primaryText: '#0077B6',
-    onPrimary: '#FFFFFF',
-    secondaryName: 'Synapse Violet',
-    secondary: '#7C3AED',
-    secondaryRgb: '124, 58, 237',
-    secondaryText: '#6D28D9',
-    tertiary: '#D97706',
-    stage: '#F1F5F9',
-    canvas: '#F8FAFC',
-    surface: '#FFFFFF',
-    surfaceAlt: '#F1F5F9',
-    surfaceGlass: 'rgba(255, 255, 255, 0.92)',
-    surfaceHover: 'rgba(0, 180, 216, 0.06)',
-    border: 'rgba(15, 23, 42, 0.08)',
-    borderStrong: 'rgba(15, 23, 42, 0.16)',
-    textPrimary: '#0F172A',
-    textMuted: '#475569',
-    textSubtle: '#94A3B8',
-    gridDot: 'rgba(0, 180, 216, 0.08)',
-    chartGrid: 'rgba(15, 23, 42, 0.06)',
-  },
   {
     id: 'studio-obsidian',
     name: 'Studio Obsidian',

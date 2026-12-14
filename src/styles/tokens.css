@@ -3,31 +3,28 @@
    ========================================================================== */
 
 :root {
-  /* Color Tokens - Neural KPI Theme */
-  --bg: #070A12;
-  --surface: #0E1322;
-  --surface-2: #141B30;
-  --border: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.16);
-  --text: #FFFFFF;
-  --text-muted: #9AA3B8;
-  --accent: #00E5FF;
-  --on-accent: #070A12;
-  --accent-text: #00E5FF;
-  --accent-soft: rgba(0, 229, 255, 0.12);
-  --accent-violet: #7C3AED;
-  --accent-gold: #F5C518;
-  --secondary-text: #7C3AED;
-  --success: #00E5FF;
-  --on-success: #070A12;
-  --warning: #F5C518;
-  --danger: #FF4757;
-  --radius: 22px;
-  --radius-sm: 12px;
-  --shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
-  --shadow-2: 0 16px 40px rgba(0, 0, 0, 0.65);
+  /* Color Tokens */
+  --bg: #0f1115;
+  --surface: #1a1d24;
+  --surface-2: #232733;
+  --border: #2e3340;
+  --text: #e8eaed;
+  --text-muted: #9aa0ab;
+  --accent: #4f8cff;
+  --on-accent: #ffffff;
+  --accent-text: #7aa8ff;
+  --accent-soft: rgba(79, 140, 255, 0.14);
+  --secondary-text: #4ade80;
+  --success: #22c55e;
+  --on-success: #ffffff;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  --shadow-2: 0 12px 28px rgba(0, 0, 0, 0.38);
 
-  /* Spacing Scale */
+  /* Spacing Scale (ONLY: 4, 8, 16, 24, 32, 48) */
   --space-xs: 4px;
   --space-sm: 8px;
   --space-md: 16px;
@@ -36,61 +33,34 @@
   --space-2xl: 48px;
 
   /* Typography */
-  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
   /* Bridge legacy theme variables cleanly onto core design tokens */
-  --theme-accent: #00E5FF;
-  --theme-stage: #070A12;
-  --theme-canvas: #070A12;
-  --theme-surface: #0E1322;
-  --theme-surface-alt: #141B30;
-  --theme-surface-glass: rgba(14, 19, 34, 0.90);
-  --theme-surface-hover: rgba(0, 229, 255, 0.06);
-  --theme-border: rgba(255, 255, 255, 0.08);
-  --theme-border-strong: rgba(255, 255, 255, 0.16);
-  --theme-text: #FFFFFF;
-  --theme-text-muted: #9AA3B8;
-  --theme-text-subtle: #64748B;
-  --theme-primary: #00E5FF;
-  --theme-primary-rgb: 0, 229, 255;
-  --theme-primary-text: #00E5FF;
-  --theme-on-primary: #070A12;
-  --theme-secondary: #7C3AED;
-  --theme-secondary-rgb: 124, 58, 237;
-  --theme-secondary-text: #A78BFA;
-  --theme-tertiary: #F5C518;
-  --theme-grid-dot: rgba(0, 229, 255, 0.08);
-  --theme-chart-grid: rgba(255, 255, 255, 0.06);
+  --theme-accent: var(--accent);
+  --theme-stage: var(--bg);
+  --theme-canvas: var(--bg);
+  --theme-surface: var(--surface);
+  --theme-surface-alt: var(--surface-2);
+  --theme-surface-glass: rgba(26, 29, 36, 0.92);
+  --theme-surface-hover: var(--surface-2);
+  --theme-border: var(--border);
+  --theme-border-strong: var(--border);
+  --theme-text: var(--text);
+  --theme-text-muted: var(--text);
+  --theme-text-subtle: var(--text-muted);
+  --theme-primary: var(--accent);
+  --theme-primary-rgb: 79, 140, 255;
+  --theme-primary-text: var(--accent-text);
+  --theme-on-primary: var(--on-accent);
+  --theme-secondary: #22c55e;
+  --theme-secondary-rgb: 34, 197, 94;
+  --theme-secondary-text: var(--secondary-text);
+  --theme-tertiary: #141821;
+  --theme-grid-dot: rgba(79, 140, 255, 0.08);
+  --theme-chart-grid: var(--border);
 }
-
-:root:not(.dark) {
-  --bg: #F1F5F9;
-  --surface: #FFFFFF;
-  --surface-2: #F8FAFC;
-  --border: rgba(15, 23, 42, 0.08);
-  --border-strong: rgba(15, 23, 42, 0.16);
-  --text: #0F172A;
-  --text-muted: #64748B;
-  --accent: #0099B8;
-  --on-accent: #FFFFFF;
-  --accent-text: #0088A3;
-  --accent-soft: rgba(0, 153, 184, 0.12);
-  --theme-stage: #F1F5F9;
-  --theme-canvas: #FFFFFF;
-  --theme-surface: #FFFFFF;
-  --theme-surface-alt: #F8FAFC;
-  --theme-surface-glass: rgba(255, 255, 255, 0.90);
-  --theme-surface-hover: rgba(0, 153, 184, 0.06);
-  --theme-border: rgba(15, 23, 42, 0.08);
-  --theme-border-strong: rgba(15, 23, 42, 0.16);
-  --theme-text: #0F172A;
-  --theme-text-muted: #64748B;
-  --theme-text-subtle: #94A3B8;
-  --theme-chart-grid: rgba(15, 23, 42, 0.06);
-}
-
 
 @layer base {
   *,
