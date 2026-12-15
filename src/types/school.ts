@@ -58,8 +58,10 @@ export type ViewKey =
   | 'clubs'
   | 'behavior'
   | 'events'
-  | 'announcements';
-
+  | 'announcements'
+  | 'gradebook_transcripts'
+  | 'fee_ledger_scholarships'
+  | 'audit_log_center';
 export interface SubjectGrade {
   subject: string;
   department: Department;

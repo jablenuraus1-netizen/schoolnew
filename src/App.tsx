@@ -7,6 +7,9 @@ import { PrintDocumentModal } from './components/PrintDocumentModal';
 import { RightPresenceRail } from './components/RightPresenceRail';
 import { SchoolProfileModal } from './components/SchoolProfileModal';
 import { Sidebar } from './components/Sidebar';
+import { GradebookTranscriptsView } from './components/modules/GradebookTranscriptsView';
+import { FeeLedgerScholarshipsView } from './components/modules/FeeLedgerScholarshipsView';
+import { AuditLogCenterView, type AuditEventItem } from './components/modules/AuditLogCenterView';
 import type { SidebarCounts } from './components/Sidebar';
 import { StudentDrawerModal } from './components/StudentDrawerModal';
 import { ThemePickerModal } from './components/ThemePickerModal';
@@ -139,6 +142,15 @@ import {
 
 export default function App() {
   const [activeRole, setActiveRole] = useState<SchoolRole>('admin');
+  const [auditLogs, setAuditLogs] = useState<AuditEventItem[]>([
+    {
+      id: 'audit-init-1',
+      actorRole: 'admin',
+      summaryEn: 'RBAC priority modules and role switcher active',
+      summaryBn: 'RBAC অগ্রাধিকার মডিউল ও রোল সুইচার সক্রিয়',
+      timestamp: new Date().toLocaleTimeString(),
+    },
+  ]);
   const activeRoleLevel = ROLE_LEVEL[activeRole];
   const canRunBackups = hasPermission(activeRole, 'manage:system_and_backups');
   const handleRoleChange = (nextValue: string) => {
@@ -628,6 +640,16 @@ syncedModulesRef.current.clear();
           activeRoleLevel={activeRoleLevel}
           onRoleChange={(r) => setActiveRole(r)}
         />
+      {(() => {
+        const lang: 'en' | 'bn' = typeof document !== 'undefined' && document.documentElement.lang.startsWith('bn') ? 'bn' : 'en';
+        return (
+          <>
+            {activeView === 'gradebook_transcripts' && <GradebookTranscriptsView role={activeRole} lang={lang} />}
+            {activeView === 'fee_ledger_scholarships' && <FeeLedgerScholarshipsView role={activeRole} lang={lang} />}
+            {activeView === 'audit_log_center' && <AuditLogCenterView role={activeRole} lang={lang} events={auditLogs} />}
+          </>
+        );
+      })()}
 
         <div className="flex min-w-0 flex-1 flex-col">
           <TopBar
