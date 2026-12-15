@@ -1,110 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, RotateCcw } from 'lucide-react';
-import type { User } from 'firebase/auth';
-import { onAuthStateChanged } from 'firebase/auth';
-import { AddStudentModal } from './components/AddStudentModal';
-import { GoogleDriveBackupModal } from './components/GoogleDriveBackupModal';
-import { PrintDocumentModal } from './components/PrintDocumentModal';
-import { RightPresenceRail } from './components/RightPresenceRail';
-import { SchoolProfileModal } from './components/SchoolProfileModal';
-import { Sidebar } from './components/Sidebar';
-import type { SidebarCounts } from './components/Sidebar';
-import { StudentDrawerModal } from './components/StudentDrawerModal';
-import { ThemePickerModal } from './components/ThemePickerModal';
-import { Toast } from './components/Toast';
-import { TopBar } from './components/TopBar';
-import { useLanguage } from './context/LanguageContext';
-import { useNeural } from './context/NeuralContext';
-import { AdmissionsView } from './components/views/AdmissionsView';
-import { AnnouncementsView } from './components/views/AnnouncementsView';
-import { AttendanceView } from './components/views/AttendanceView';
-import { BehaviorView } from './components/views/BehaviorView';
-import { CafeteriaView } from './components/views/CafeteriaView';
-import { ClubsView } from './components/views/ClubsView';
-import { CoursesView } from './components/views/CoursesView';
-import { DocumentsView } from './components/views/DocumentsView';
-import { EventsView } from './components/views/EventsView';
-import { ExamsView } from './components/views/ExamsView';
-import { FacultyView } from './components/views/FacultyView';
-import { FeesView } from './components/views/FeesView';
-import { HRView } from './components/views/HRView';
-import { HomeworkView } from './components/views/HomeworkView';
-import { HostelView } from './components/views/HostelView';
-import { InventoryView } from './components/views/InventoryView';
-import { LeaveView } from './components/views/LeaveView';
-import { LibraryView } from './components/views/LibraryView';
-import { MedicalView } from './components/views/MedicalView';
-import { OverviewView } from './components/views/OverviewView';
-import { ParentsView } from './components/views/ParentsView';
-import { ReportsView } from './components/views/ReportsView';
-import { StudentsView } from './components/views/StudentsView';
-import { SubjectAssignmentsView } from './components/views/SubjectAssignmentsView';
-import { SubstitutesView } from './components/views/SubstitutesView';
-import { TimetableView } from './components/views/TimetableView';
-import { TransportView } from './components/views/TransportView';
-import {
-  CAMPUS_NOTICES,
-  FACULTY_MEMBERS,
-  INITIAL_ADMISSIONS,
-  INITIAL_ANNOUNCEMENTS,
-  INITIAL_BOOKS,
-  INITIAL_BUS_ROUTES,
-  INITIAL_CLUBS,
-  INITIAL_COURSES,
-  INITIAL_DORM_ROOMS,
-  INITIAL_EVENTS,
-  INITIAL_EXAMS,
-  INITIAL_HOMEWORK,
-  INITIAL_INCIDENTS,
-  INITIAL_INVENTORY,
-  INITIAL_INVOICES,
-  INITIAL_LEAVE_REQUESTS,
-  INITIAL_MEAL_MENUS,
-  INITIAL_MEDICAL_RECORDS,
-  INITIAL_PARENTS,
-  INITIAL_REPORT_CARDS,
-  INITIAL_STAFF_MEMBERS,
-  INITIAL_STUDENTS,
-  INITIAL_SUBJECT_ASSIGNMENTS,
-  INITIAL_SUBSTITUTES,
-  INITIAL_TIMETABLE,
-} from './data/mockSchoolData';
-import {
-  THEME_STORAGE_KEY,
-  applyThemeToDocument,
-  getInitialThemeId,
-  getThemeById,
-} from './data/themes';
-import type { ThemeId } from './data/themes';
-import {
-  ensureUserWorkspace,
-  fetchModuleDocs,
-  fetchSyncedModules,
-  fetchUserLanguagePreference,
-  persistModuleCreate,
-  persistModuleDelete,
-  persistModuleUpdate,
-  replaceModuleBatch,
-  saveUserLanguagePreference,
-} from './lib/erpFirestore';
-import type { AppLanguage, ErpCollectionName } from './lib/erpFirestore';
-import {
-  auth,
-  clearDriveAccessToken,
-  signInWithGoogle,
-  signOutUser,
-  subscribeDriveAccessToken,
-} from './lib/firebase';
-import {
-  applyExtrasFromBackup,
-  applySchoolProfileFromBackup,
-} from './lib/googleDriveBackup';
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
   CampusBackupCollections,
-  CampusBackupSnapshot,
-} from './lib/googleDriveBackup';
-import { useSchoolProfile } from './lib/mediaStorage';
-import type {
+  CampusBackupSnapshot,import { useSchoolProfile } from './lib/mediaStorage';
   AdmissionApplication,
   Announcement,
   Book,
@@ -133,10 +30,7 @@ import type {
   TimetableSession,
   ToastMessage,
   ToastTone,
-  ViewKey,
-} from './types/school';
-
-import { useAuth } from './context/AuthContext';
+  ViewKey,import { useAuth } from './context/AuthContext';
 import { StudentPortal } from './portals/student/StudentPortal';
 import { ParentPortal } from './portals/parent/ParentPortal';
 import { StaffPortal } from './portals/staff/StaffPortal';
@@ -157,8 +51,6 @@ export default function App() {
   const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
   const [schoolProfile, saveSchoolProfile] = useSchoolProfile();
   const [schoolSettingsOpen, setSchoolSettingsOpen] = useState<boolean>(false);
-  const [driveBackupOpen, setDriveBackupOpen] = useState<boolean>(false);
-  const [driveConnected, setDriveConnected] = useState<boolean>(false);
   const [printPayload, setPrintPayload] = useState<PrintDocumentPayload | null>(null);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
@@ -232,13 +124,6 @@ export default function App() {
   const dismissToast = useCallback((id: string) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
-
-  useEffect(() => {
-    return subscribeDriveAccessToken((token) => {
-      setDriveConnected(Boolean(token));
-    });
-  }, []);
-
   const hydrateFromFirestore = useCallback(async (currentUser: User) => {
     setSyncLoading(true);
     setSyncError(null);
@@ -319,9 +204,7 @@ export default function App() {
     const unsub = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
       setAuthReady(true);
-      if (!currentUser) {
-        clearDriveAccessToken();
-        syncedModulesRef.current.clear();
+      if (!currentUser) {syncedModulesRef.current.clear();
         workspaceReadyUidRef.current = null;
         lastRemoteLangRef.current = null;
         setSyncError(null);
@@ -589,137 +472,8 @@ export default function App() {
     );
   };
 
-  const backupCollections = useMemo<CampusBackupCollections>(
-    () => ({
-      students,
-      faculty,
-      assignments,
-      notices,
-      courses,
-      exams,
-      timetable,
-      homework,
-      reports,
-      invoices,
-      staff,
-      substitutes,
-      admissions,
-      leaveRequests,
-      books,
-      routes,
-      dormRooms,
-      menus,
-      inventory,
-      medicalRecords,
-      clubs,
-      incidents,
-      events,
-      announcements,
-      parents,
-    }),
-    [
-      students,
-      faculty,
-      assignments,
-      notices,
-      courses,
-      exams,
-      timetable,
-      homework,
-      reports,
-      invoices,
-      staff,
-      substitutes,
-      admissions,
-      leaveRequests,
-      books,
-      routes,
-      dormRooms,
-      menus,
-      inventory,
-      medicalRecords,
-      clubs,
-      incidents,
-      events,
-      announcements,
-      parents,
-    ]
-  );
-
-  const handleRestoreBackupSnapshot = useCallback(
-    (snapshot: CampusBackupSnapshot) => {
-      const c = snapshot.collections;
-      if (Array.isArray(c.students)) setStudents(c.students);
-      if (Array.isArray(c.faculty)) setFaculty(c.faculty);
-      if (Array.isArray(c.assignments)) setAssignments(c.assignments);
-      if (Array.isArray(c.notices)) setNotices(c.notices);
-      if (Array.isArray(c.courses)) setCourses(c.courses);
-      if (Array.isArray(c.exams)) setExams(c.exams);
-      if (Array.isArray(c.timetable)) setTimetable(c.timetable);
-      if (Array.isArray(c.homework)) setHomework(c.homework);
-      if (Array.isArray(c.reports)) setReports(c.reports);
-      if (Array.isArray(c.invoices)) setInvoices(c.invoices);
-      if (Array.isArray(c.staff)) setStaff(c.staff);
-      if (Array.isArray(c.substitutes)) setSubstitutes(c.substitutes);
-      if (Array.isArray(c.admissions)) setAdmissions(c.admissions);
-      if (Array.isArray(c.leaveRequests)) setLeaveRequests(c.leaveRequests);
-      if (Array.isArray(c.books)) setBooks(c.books);
-      if (Array.isArray(c.routes)) setRoutes(c.routes);
-      if (Array.isArray(c.dormRooms)) setDormRooms(c.dormRooms);
-      if (Array.isArray(c.menus)) setMenus(c.menus);
-      if (Array.isArray(c.inventory)) setInventory(c.inventory);
-      if (Array.isArray(c.medicalRecords)) setMedicalRecords(c.medicalRecords);
-      if (Array.isArray(c.clubs)) setClubs(c.clubs);
-      if (Array.isArray(c.incidents)) setIncidents(c.incidents);
-      if (Array.isArray(c.events)) setEvents(c.events);
-      if (Array.isArray(c.announcements)) setAnnouncements(c.announcements);
-      if (Array.isArray(c.parents)) setParents(c.parents);
-
-      if (snapshot.schoolProfile) {
-        applySchoolProfileFromBackup(snapshot.schoolProfile);
-      }
-      if (snapshot.extras) {
-        applyExtrasFromBackup(snapshot.extras);
-      }
-
-      if (user) {
-        const entries: Array<[ErpCollectionName, Array<{ id: string }>]> = [
-          ['students', c.students],
-          ['faculty', c.faculty],
-          ['assignments', c.assignments],
-          ['notices', c.notices],
-          ['courses', c.courses],
-          ['exams', c.exams],
-          ['timetable', c.timetable],
-          ['homework', c.homework],
-          ['reports', c.reports],
-          ['invoices', c.invoices],
-          ['staff', c.staff],
-          ['substitutes', c.substitutes],
-          ['admissions', c.admissions],
-          ['leaveRequests', c.leaveRequests],
-          ['books', c.books],
-          ['routes', c.routes],
-          ['dormRooms', c.dormRooms],
-          ['menus', c.menus],
-          ['inventory', c.inventory],
-          ['medicalRecords', c.medicalRecords],
-          ['clubs', c.clubs],
-          ['incidents', c.incidents],
-          ['events', c.events],
-          ['announcements', c.announcements],
-          ['parents', c.parents],
-        ];
-        for (const [key, rows] of entries) {
-          if (Array.isArray(rows) && syncedModulesRef.current.has(key)) {
-            void replaceModuleBatch(user.uid, key, rows, syncedModulesRef.current);
-          }
-        }
-      }
-    },
-    [user]
-  );
-
+  
+  
   return (
     <div className="ui-page-shell min-h-screen bg-[var(--theme-stage)] p-0 sm:p-2.5 lg:p-3 transition-colors">
       <div className="ui-page-shell mx-auto flex min-h-[calc(100vh-1.5rem)] max-w-[1640px] rounded-none border-0 bg-[var(--theme-canvas)] shadow-2xl sm:rounded-[22px] sm:border sm:border-[var(--theme-border)]">
@@ -736,8 +490,7 @@ export default function App() {
           onOpenSchoolSettings={() => setSchoolSettingsOpen(true)}
           onOpenThemes={() => setThemeModalOpen(true)}
           onOpenAddStudent={() => setAddStudentOpen(true)}
-          onOpenDriveBackup={() => setDriveBackupOpen(true)}
-          driveConnected={driveConnected}
+driveConnected={driveConnected}
           userName={user?.displayName ?? null}
           userRoleLabel={b('Dean of Academics', 'শিক্ষা কার্যক্রম প্রধান')}
           isSignedIn={Boolean(user)}
@@ -760,8 +513,7 @@ export default function App() {
             onOpenThemes={() => setThemeModalOpen(true)}
             onOpenMobileMenu={() => setMobileMenuOpen(true)}
             onOpenAddStudent={() => setAddStudentOpen(true)}
-            onOpenDriveBackup={() => setDriveBackupOpen(true)}
-            driveConnected={driveConnected}
+driveConnected={driveConnected}
             authReady={authReady}
             userEmail={user?.email ?? null}
             onSignIn={() => void handleSignIn()}
@@ -814,8 +566,7 @@ export default function App() {
                 onOpenThemes={() => setThemeModalOpen(true)}
                 onOpenAddStudent={() => setAddStudentOpen(true)}
                 onOpenSchoolSettings={() => setSchoolSettingsOpen(true)}
-                onOpenDriveBackup={() => setDriveBackupOpen(true)}
-                driveConnected={driveConnected}
+driveConnected={driveConnected}
                 onPrintDocument={(payload) => setPrintPayload(payload)}
                 onNavigate={setActiveView}
               />
@@ -1135,17 +886,6 @@ export default function App() {
         payload={printPayload}
         schoolProfile={schoolProfile}
         onClose={() => setPrintPayload(null)}
-      />
-
-      <GoogleDriveBackupModal
-        open={driveBackupOpen}
-        userEmail={user?.email ?? null}
-        userName={user?.displayName ?? null}
-        schoolProfile={schoolProfile}
-        collections={backupCollections}
-        onRestoreSnapshot={handleRestoreBackupSnapshot}
-        onNotify={pushToast}
-        onClose={() => setDriveBackupOpen(false)}
       />
 
       <Toast toasts={toasts} onDismiss={dismissToast} />

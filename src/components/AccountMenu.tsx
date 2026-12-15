@@ -7,8 +7,7 @@ export interface AccountMenuProps {
   userName?: string | null;
   role?: string | null;
   driveConnected?: boolean;
-  onOpenDrive?: () => void;
-  onSignIn?: () => void;
+onSignIn?: () => void;
   onSignOut?: () => void;
 }
 
@@ -23,8 +22,7 @@ export function AccountMenu({
   userEmail = null,
   userName = null,
   driveConnected = false,
-  onOpenDrive,
-  onSignIn,
+onSignIn,
   onSignOut,
 }: AccountMenuProps) {
   const { role, setRole } = useAuth();
@@ -117,18 +115,6 @@ export function AccountMenu({
                 </span>
                 <span className="rounded-md border border-[var(--theme-border)] px-2 py-0.5 text-[11px]">
                   {isBn ? 'বাংলা → English' : 'English → বাংলা'}
-                </span>
-              </button>
-            )}
-            {onOpenDrive && (
-              <button type="button" onClick={() => { setOpen(false); onOpenDrive(); }}
-                className="flex min-h-[44px] w-full items-center justify-between rounded-xl px-3 text-xs font-medium text-[var(--theme-text)] hover:bg-[var(--theme-surface-hover)]">
-                <span className="flex items-center gap-2">
-                  <HardDrive className={`h-4 w-4 ${driveConnected ? 'text-emerald-500' : 'text-[var(--theme-text-muted)]'}`} />
-                  {t('Google Drive Backup', 'গুগল ড্রাইভ ব্যাকআপ')}
-                </span>
-                <span className={`text-[11px] font-semibold ${driveConnected ? 'text-emerald-500' : 'text-[var(--theme-text-muted)]'}`}>
-                  {driveConnected ? t('Connected', 'সংযুক্ত') : t('Off', 'বন্ধ')}
                 </span>
               </button>
             )}

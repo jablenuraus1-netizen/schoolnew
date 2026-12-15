@@ -112,8 +112,7 @@ export interface SidebarProps {
   onOpenSchoolSettings?: () => void;
   onOpenThemes: () => void;
   onOpenAddStudent: () => void;
-  onOpenDriveBackup?: () => void;
-  driveConnected?: boolean;
+driveConnected?: boolean;
   userName?: string | null;
   userRoleLabel?: string;
   isSignedIn?: boolean;
@@ -134,8 +133,7 @@ export function Sidebar({
   onOpenSchoolSettings,
   onOpenThemes,
   onOpenAddStudent,
-  onOpenDriveBackup,
-  driveConnected = false,
+driveConnected = false,
   userName,
   userRoleLabel = 'Dean of Academics',
   isSignedIn = false,
@@ -786,42 +784,6 @@ export function Sidebar({
           <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
           {!isCompact ? <span>{t('sidebar.enrollStudent')}</span> : null}
         </button>
-
-        {onOpenDriveBackup ? (
-          <button
-            type="button"
-            onClick={() => {
-              onOpenDriveBackup();
-              onCloseMobile();
-            }}
-            title={t('topbar.driveBackup')}
-            aria-label={t('topbar.driveBackup')}
-            className={`mb-1.5 flex w-full items-center gap-2 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface-alt)] px-2.5 text-xs transition-all duration-200 hover:border-[var(--theme-border-strong)] hover:bg-[var(--theme-surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none ${
-              isCompact
-                ? 'justify-center px-2 py-2'
-                : `justify-between ${isMobileDrawer ? 'min-h-[48px] py-2.5' : 'py-1.5'}`
-            }`}
-          >
-            <span className="flex min-w-0 items-center gap-2">
-              <Cloud
-                className={`h-4 w-4 shrink-0 ${
-                  driveConnected ? 'text-emerald-500' : 'text-[var(--theme-primary-text)]'
-                }`}
-                aria-hidden="true"
-              />
-              {!isCompact ? (
-                <span className="truncate font-medium text-[var(--theme-text)]">
-                  {t('sidebar.saveToDrive')}
-                </span>
-              ) : null}
-            </span>
-            {!isCompact && driveConnected ? (
-              <span className="shrink-0 rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-300">
-                {t('sidebar.synced')}
-              </span>
-            ) : null}
-          </button>
-        ) : null}
 
         <button
           type="button"

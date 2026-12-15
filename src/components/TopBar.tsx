@@ -39,8 +39,7 @@ export interface TopBarProps {
   onOpenThemes: () => void;
   onOpenMobileMenu: () => void;
   onOpenAddStudent: () => void;
-  onOpenDriveBackup?: () => void;
-  driveConnected?: boolean;
+driveConnected?: boolean;
   authReady?: boolean;
   userEmail?: string | null;
   onSignIn?: () => void;
@@ -90,8 +89,7 @@ export function TopBar({
   onOpenThemes,
   onOpenMobileMenu,
   onOpenAddStudent,
-  onOpenDriveBackup,
-  driveConnected = false,
+driveConnected = false,
   authReady = true,
   userEmail = null,
   userName = null,
@@ -474,8 +472,7 @@ export function TopBar({
               userName={userName}
               role={userRole}
               driveConnected={driveConnected}
-              onOpenDrive={onOpenDriveBackup}
-              onSignIn={onSignIn}
+onSignIn={onSignIn}
               onSignOut={onSignOut}
             />
 

@@ -114,8 +114,7 @@ export interface OverviewViewProps {
   onOpenThemes?: () => void;
   onOpenAddStudent?: () => void;
   onOpenSchoolSettings?: () => void;
-  onOpenDriveBackup?: () => void;
-  driveConnected?: boolean;
+driveConnected?: boolean;
   onPrintDocument?: (payload: PrintDocumentPayload) => void;
   onNavigate: (view: ViewKey) => void;
 }
@@ -236,8 +235,7 @@ export function OverviewView({
   onOpenThemes,
   onOpenAddStudent,
   onOpenSchoolSettings,
-  onOpenDriveBackup,
-  driveConnected = false,
+driveConnected = false,
   onPrintDocument,
   onNavigate,
 }: OverviewViewProps) {
@@ -1172,24 +1170,7 @@ export function OverviewView({
                 {b('Substitutes', 'বদলি শিক্ষক')} ({n(stats.availableSubsCount)})
               </span>
             </button>
-            {onOpenDriveBackup ? (
-              <button
-                type="button"
-                onClick={onOpenDriveBackup}
-                className="inline-flex min-h-[48px] sm:min-h-[40px] items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-[12px] font-medium text-[var(--text)] hover:border-[var(--accent)]"
-              >
-                <Cloud
-                  className={`h-4 w-4 ${driveConnected ? 'text-[var(--success)]' : 'text-[var(--accent-text)]'}`}
-                  aria-hidden="true"
-                />
-                <span>
-                  {driveConnected
-                    ? b('Save to Drive (Connected)', 'গুগল ড্রাইভ (সংযুক্ত)')
-                    : b('Save to Drive', 'ড্রাইভে সংরক্ষণ')}
-                </span>
-              </button>
-            ) : null}
-            {onOpenSchoolSettings ? (
+{onOpenSchoolSettings ? (
               <button
                 type="button"
                 onClick={onOpenSchoolSettings}
