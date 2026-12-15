@@ -146,7 +146,7 @@ export default function App() {
 
   if (role === 'student') return <StudentPortal />;
   if (role === 'parent') return <ParentPortal />;
-  if (role === 'staff') return <StaffPortal />;
+  if (role === 'staff' || role === 'teacher' || role === 'worker') return <StaffPortal />;
 
   const [activeView, setActiveView] = useState<ViewKey>('overview');
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);

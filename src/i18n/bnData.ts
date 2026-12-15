@@ -311,8 +311,7 @@ export const DOMAIN_VALUE_BN: Record<string, string> = {
 
   // School & People (Mock records)
   'GemRus Academy': 'জেমরাস একাডেমি',
-  'Oakridge Academy': 'জেমরাস একাডেমি',
-  'Dr. Rachel Kim': 'ড. র‍্যাচেল কিম',
+  'Dr. Mahbubur Rahman': 'ড. র‍্যাচেল কিম',
   'Tanvir Ahmed': 'তানভীর আহমেদ',
   'Sumaiya Akter': 'সুমাইয়া আক্তার',
   'Mushfiqur Rahman': 'মুশফিকুর রহমান',

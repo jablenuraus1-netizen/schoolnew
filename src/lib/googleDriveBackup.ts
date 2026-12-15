@@ -100,7 +100,7 @@ export class DriveUnauthorizedError extends Error {
 
 const DRIVE_API_BASE = 'https://www.googleapis.com/drive/v3';
 const DRIVE_UPLOAD_BASE = 'https://www.googleapis.com/upload/drive/v3';
-const BACKUP_FOLDER_NAME = 'Oakridge Academy Backups';
+const BACKUP_FOLDER_NAME = 'GemRus Academy Backups';
 
 function safeDriveUrl(raw: unknown): string | undefined {
   if (typeof raw !== 'string') return undefined;
@@ -164,7 +164,7 @@ export function buildCampusBackupSnapshot(
 ): CampusBackupSnapshot {
   return {
     version: 1,
-    appName: 'Oakridge Academy Operations',
+    appName: 'GemRus Academy Operations',
     exportedAt: new Date().toISOString(),
     exportedBy: exportedBy || 'Campus Administrator',
     label: label?.trim() || undefined,
@@ -333,7 +333,7 @@ export async function createDriveModuleExport(
       ? rowsToCsv(rows)
       : JSON.stringify(
           {
-            appName: 'Oakridge Academy Operations',
+            appName: 'GemRus Academy Operations',
             module: moduleLabel,
             moduleKey,
             exportedAt: new Date().toISOString(),
@@ -348,7 +348,7 @@ export async function createDriveModuleExport(
     name: fileName,
     mimeType,
     parents: [folderId],
-    description: `Oakridge Academy ${moduleLabel} export (${rows.length} records)`,
+    description: `GemRus Academy ${moduleLabel} export (${rows.length} records)`,
     appProperties: {
       oakridgeBackup: 'true',
       exportKind: 'module',
@@ -422,7 +422,7 @@ export async function createDriveBackup(
     name: fileName,
     mimeType: 'application/json',
     parents: [folderId],
-    description: `Oakridge Academy backup (${snapshot.collections.students.length} students, ${snapshot.collections.staff.length} staff)`,
+    description: `GemRus Academy backup (${snapshot.collections.students.length} students, ${snapshot.collections.staff.length} staff)`,
     appProperties: {
       oakridgeBackup: 'true',
       schoolCode: snapshot.schoolProfile.schoolCode.slice(0, 40),
@@ -548,7 +548,7 @@ export async function downloadDriveBackup(
     typeof parsed.collections !== 'object' ||
     !Array.isArray(parsed.collections.students)
   ) {
-    throw new Error('Selected file is not a valid Oakridge Academy backup snapshot.');
+    throw new Error('Selected file is not a valid GemRus Academy backup snapshot.');
   }
 
   const rawCollections = parsed.collections as unknown as Record<string, unknown>;

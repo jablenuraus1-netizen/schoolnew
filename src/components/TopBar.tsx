@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { AccountMenu } from "./AccountMenu";
+import { useAuth, type UserRole } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { useNeural } from '../context/NeuralContext';
 import type { UiTheme } from '../data/themes';
@@ -97,6 +98,8 @@ export function TopBar({
   onSignIn,
   onSignOut,
 }: TopBarProps) {
+  const { role: authRole, setRole } = useAuth();
+  const activePermissionRole = (authRole || userRole || 'admin') as UserRole;
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [searchFocused, setSearchFocused] = useState<boolean>(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState<boolean>(false);
@@ -121,7 +124,7 @@ export function TopBar({
   const activeSubtitle = t(viewSubKey);
 
   const displaySchool =
-    schoolName === 'Oakridge Academy' || schoolName === 'GemRus Academy'
+    schoolName === 'GemRus Academy' || schoolName === 'GemRus Academy'
       ? b('GemRus Academy', 'জেমরাস একাডেমি')
       : localizeValue(schoolName);
 
@@ -462,7 +465,9 @@ export function TopBar({
               ) : null}
             </button>
 
-            {/* Account / Profile Menu */}
+            
+              <div className="flex items-center gap-1.5 rounded-full border border-[var(--theme-border-strong)] bg-[var(--theme-surface)] px-2.5 py-1 text-xs shadow-sm" title={isBangla ? "পারমিশন লেভেল পরিবর্তন করুন" : "Switch Permission Level"}><span className="hidden xl:inline text-[11px] font-medium text-[var(--theme-text-muted)]">{isBangla ? "পারমিশন:" : "Permission:"}</span><select aria-label="Permission Level" value={activePermissionRole} onChange={(e) => setRole(e.target.value as UserRole)} className="bg-transparent font-semibold text-[var(--theme-primary-text)] focus:outline-none cursor-pointer"><option value="admin" className="bg-[var(--theme-bg)] text-[var(--theme-text)]">{isBangla ? "অ্যাডমিন (Admin)" : "Admin"}</option><option value="staff" className="bg-[var(--theme-bg)] text-[var(--theme-text)]">{isBangla ? "স্টাফ (Staff)" : "Staff"}</option><option value="teacher" className="bg-[var(--theme-bg)] text-[var(--theme-text)]">{isBangla ? "শিক্ষক (Teacher)" : "Teacher"}</option><option value="worker" className="bg-[var(--theme-bg)] text-[var(--theme-text)]">{isBangla ? "কর্মী (Worker)" : "Worker"}</option><option value="student" className="bg-[var(--theme-bg)] text-[var(--theme-text)]">{isBangla ? "শিক্ষার্থী (Student)" : "Student"}</option><option value="parent" className="bg-[var(--theme-bg)] text-[var(--theme-text)]">{isBangla ? "অভিভাবক (Parent)" : "Parent"}</option></select></div>
+              {/* Account / Profile Menu */}
             <AccountMenu
               userEmail={userEmail}
               userName={userName}

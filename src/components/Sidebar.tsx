@@ -277,7 +277,7 @@ export function Sidebar({
         : 'RK') || 'RK';
 
   const displaySchoolName =
-    schoolProfile.name === 'GemRus Academy' || schoolProfile.name === 'Oakridge Academy'
+    schoolProfile.name === 'GemRus Academy' || schoolProfile.name === 'GemRus Academy'
       ? b('GemRus Academy', 'জেমরাস একাডেমি')
       : localizeValue(schoolProfile.name);
 
@@ -889,7 +889,7 @@ export function Sidebar({
               onSignOut();
               onCloseMobile();
             }}
-            title={`${userName && userName.trim().length > 0 ? localizeValue(userName) : isSignedIn ? b("Dr. Rachel Kim", "ড. র‍্যাচেল কিম") : b("Guest / Preview mode", "অতিথি / প্রিভিউ মোড")} · ${localizeValue(userRoleLabel)}`}
+            title={`${userName && userName.trim().length > 0 ? localizeValue(userName) : isSignedIn ? b("Dr. Mahbubur Rahman", "ড. র‍্যাচেল কিম") : b("Guest / Preview mode", "অতিথি / প্রিভিউ মোড")} · ${localizeValue(userRoleLabel)}`}
             aria-label={isSignedIn ? t('sidebar.signOut') : t('topbar.signInGoogle')}
             className={`flex items-center justify-center gap-1.5 rounded-xl px-2 text-xs text-[var(--theme-text-subtle)] transition-colors hover:bg-rose-500/12 hover:text-rose-700 dark:hover:text-rose-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 motion-reduce:transition-none ${
               isMobileDrawer ? 'min-h-[48px] py-2.5' : 'py-1.5'

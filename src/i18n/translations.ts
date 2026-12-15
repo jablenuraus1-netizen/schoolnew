@@ -13,7 +13,7 @@ export const TRANSLATIONS = {
 
     // TopBar & Campus Pulse
     'pulse.bannerTag': 'CAMPUS PULSE',
-    'pulse.greeting': 'Good evening, Dr. Rachel Kim',
+    'pulse.greeting': 'Good evening, Dr. Mahbubur Rahman',
     'pulse.summary': '{students} learners · {blocks} scheduled blocks / {exams} upcoming exam',
     'pulse.pill': 'Pulse #{count}',
     'topbar.neuralTag': 'GEM-BD-2026 · NEURAL OVERVIEW',
@@ -40,7 +40,7 @@ export const TRANSLATIONS = {
     'topbar.signInGoogle': 'Sign in with Google',
     'topbar.signOut': 'Sign out',
     'topbar.enrollStudent': 'Enroll new student',
-    'topbar.avatarTitle': 'Dr. Rachel Kim (RK) · Chief Academic Officer',
+    'topbar.avatarTitle': 'Dr. Mahbubur Rahman (MR) · Chief Academic Officer',
 
     // Navigation & Sidebar
     'nav.section.Workspace': 'Workspace',

@@ -900,7 +900,7 @@ export function OverviewView({
   const displayOwner =
     userName && userName.trim().length > 0
       ? localizeValue(userName)
-      : localizeValue('Dr. Rachel Kim');
+      : localizeValue('Dr. Mahbubur Rahman');
 
   const todayFormatted = isBangla
     ? `${formatDhakaDate(new Date(), { includeWeekday: true, includeYear: false })} (${formatBengaliCalendar()})`

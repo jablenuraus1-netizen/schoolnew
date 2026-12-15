@@ -45,7 +45,7 @@ export function RightPresenceRail({
   const { t, b, localizeValue } = useLanguage();
   const displayFaculty = faculty.slice(0, 6);
   const displayParents = parents.slice(0, 3);
-  const userInitials = getInitials(userName && userName.trim() ? userName : 'Dr. Rachel Kim');
+  const userInitials = getInitials(userName && userName.trim() ? userName : 'Dr. Mahbubur Rahman');
 
   return (
     <aside
