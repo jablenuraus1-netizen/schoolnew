@@ -320,7 +320,7 @@ export function Sidebar({
                 isCompact ? 'hidden opacity-0' : 'opacity-100'
               }`}
             >
-              <p className="truncate font-display text-sm font-semibold tracking-tight text-[var(--theme-text)]">
+              <p className="truncate text-sm font-semibold tracking-tight text-[var(--theme-text)]">
                 {displaySchoolName}
               </p>
               {onOpenSchoolSettings ? (
@@ -550,7 +550,7 @@ export function Sidebar({
                                   </span>
                                   {item.badge !== undefined ? (
                                     <span
-                                      className={`shrink-0 rounded-md px-1.5 py-0.5 font-mono text-xs tabular-nums ${
+                                      className={`shrink-0 rounded-md px-1.5 py-0.5 text-xs tabular-nums ${
                                         isActive
                                           ? 'bg-black/15 dark:bg-white/20'
                                           : 'bg-[var(--theme-surface-alt)] text-[var(--theme-text-subtle)]'
@@ -657,7 +657,7 @@ export function Sidebar({
                             <FolderIcon className="h-3.5 w-3.5" aria-hidden="true" />
                           </span>
                           <span
-                            className={`truncate font-display text-xs font-semibold tracking-tight transition-colors ${
+                            className={`truncate text-xs font-semibold tracking-tight transition-colors ${
                               isOpen || containsActive
                                 ? 'text-[var(--theme-text)]'
                                 : 'text-[var(--theme-text-muted)]'
@@ -897,7 +897,7 @@ export function Sidebar({
           >
             {!isCompact ? (
               <span
-                className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md font-display text-[10px] font-semibold ring-1"
+                className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-[10px] font-semibold ring-1"
                 style={{
                   backgroundColor: `rgba(${activeTheme.secondaryRgb}, 0.16)`,
                   color: activeTheme.secondaryText,
