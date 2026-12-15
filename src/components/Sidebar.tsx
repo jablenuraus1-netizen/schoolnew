@@ -887,42 +887,7 @@ driveConnected = false,
             ) : null}
           </button>
         </div>
-      </div>
-    </div>
-  );
-
-  return (
-    <>
-      <aside
-        ref={desktopAsideRef}
-        aria-label={b('Desktop Navigation', 'মূল মেনু')}
-        className={`theme-floating-rail m-2.5 mr-0 hidden shrink-0 flex-col rounded-[22px] transition-[width,transform,box-shadow] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] lg:sticky lg:top-2.5 lg:z-30 lg:flex lg:max-h-[calc(100vh-1.5rem)] lg:min-h-[calc(100vh-3.25rem)] lg:self-start motion-reduce:transition-none ${
-          collapsed ? 'w-[72px]' : 'w-[258px]'
-        }`}
-      >
-        {renderNavContent(collapsed, false)}
-      </aside>
-
-      <div
-        aria-hidden={!mobileOpen}
-        className={`fixed inset-0 z-50 lg:hidden ${
-          mobileOpen ? 'pointer-events-auto' : 'pointer-events-none'
-        }`}
-      >
-        <div
-          onClick={onCloseMobile}
-          className={`fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity duration-300 motion-reduce:transition-none ${
-            mobileOpen ? 'opacity-100' : 'opacity-0'
-          }`}
-        />
-        <aside
-          aria-label={b('Mobile Navigation Drawer', 'মোবাইল মেনু')}
-          className={`theme-floating-rail fixed inset-y-2 left-2 z-50 flex w-[min(19rem,calc(100vw-1rem))] flex-col overflow-y-auto rounded-[22px] shadow-2xl transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none ${
-            mobileOpen ? 'translate-x-0' : '-translate-x-[115%]'
-          }`}
-        >
-          {renderNavContent(false, true)}
-                    <div
+          <div
         data-role-hierarchy="school-levels"
         style={{
           padding: '0.5rem 0.75rem',
@@ -969,7 +934,42 @@ driveConnected = false,
           </div>
         </PermissionGate>
       </div>
-</aside>
+      </div>
+    </div>
+  );
+
+  return (
+    <>
+      <aside
+        ref={desktopAsideRef}
+        aria-label={b('Desktop Navigation', 'মূল মেনু')}
+        className={`theme-floating-rail m-2.5 mr-0 hidden shrink-0 flex-col rounded-[22px] transition-[width,transform,box-shadow] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] lg:sticky lg:top-2.5 lg:z-30 lg:flex lg:max-h-[calc(100vh-1.5rem)] lg:min-h-[calc(100vh-3.25rem)] lg:self-start motion-reduce:transition-none ${
+          collapsed ? 'w-[72px]' : 'w-[258px]'
+        }`}
+      >
+        {renderNavContent(collapsed, false)}
+      </aside>
+
+      <div
+        aria-hidden={!mobileOpen}
+        className={`fixed inset-0 z-50 lg:hidden ${
+          mobileOpen ? 'pointer-events-auto' : 'pointer-events-none'
+        }`}
+      >
+        <div
+          onClick={onCloseMobile}
+          className={`fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity duration-300 motion-reduce:transition-none ${
+            mobileOpen ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
+        <aside
+          aria-label={b('Mobile Navigation Drawer', 'মোবাইল মেনু')}
+          className={`theme-floating-rail fixed inset-y-2 left-2 z-50 flex w-[min(19rem,calc(100vw-1rem))] flex-col overflow-y-auto rounded-[22px] shadow-2xl transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none ${
+            mobileOpen ? 'translate-x-0' : '-translate-x-[115%]'
+          }`}
+        >
+          {renderNavContent(false, true)}
+                    </aside>
       </div>
     </>
   );
