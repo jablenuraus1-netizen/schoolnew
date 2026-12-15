@@ -437,20 +437,6 @@ export function TopBar({
             >
               <Palette className="h-4 w-4" style={{ color: activeTheme.primaryText }} aria-hidden="true" />
             </button>
-
-            {/* Drive Backup Icon Button */}
-            {onOpenDriveBackup ? (
-              <button
-                type="button"
-                onClick={onOpenDriveBackup}
-                aria-label={t('topbar.driveBackup')}
-                title={driveConnected ? t('topbar.driveConnected') : t('topbar.driveBackup')}
-                className="relative hidden h-9 w-9 items-center justify-center rounded-full border border-[var(--theme-border)] bg-[var(--theme-surface)] text-[var(--theme-text-muted)] transition-colors hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)]"
-              >
-                <Cloud className="h-4 w-4" aria-hidden="true" />
-                {driveConnected ? (
-                  <span className="absolute bottom-1 right-1 h-2 w-2 rounded-full bg-[var(--theme-primary)] ring-1 ring-[var(--theme-surface)]" />
-                ) : null}
               </button>
             ) : null}
 
@@ -475,31 +461,6 @@ export function TopBar({
                 </span>
               ) : null}
             </button>
-
-            {/* Sign In / Sign Out Icon Button */}
-            {authReady && onSignIn && onSignOut ? (
-              userEmail ? (
-                <button
-                  type="button"
-                  onClick={onSignOut}
-                  title={`${userEmail} — ${t('topbar.signOut')}`}
-                  aria-label={`${t('topbar.signOut')} (${userEmail})`}
-                  className="flex h-12 w-12 sm:h-9 sm:w-9 items-center justify-center rounded-full border border-[var(--theme-border)] bg-[var(--theme-surface)] text-[var(--theme-text-muted)] transition-colors hover:bg-rose-500/12 hover:text-rose-500"
-                >
-                  <LogOut className="h-4 w-4" aria-hidden="true" />
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={onSignIn}
-                  title={t('topbar.signInGoogle')}
-                  aria-label={t('topbar.signInGoogle')}
-                  className="flex h-12 w-12 sm:h-9 sm:w-9 items-center justify-center rounded-full border border-[var(--theme-border)] bg-[var(--theme-surface)] text-[var(--theme-text-muted)] transition-colors hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)]"
-                >
-                  <LogIn className="h-4 w-4" aria-hidden="true" />
-                </button>
-              )
-            ) : null}
 
             {/* Avatar RK */}
             <div
