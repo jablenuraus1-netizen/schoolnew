@@ -49,6 +49,8 @@ import type { TranslationKey } from '../i18n/translations';
 import type { SchoolProfile, ViewKey } from '../types/school';
 import { AnimatedProgressBar } from './ProgressBar';
 import { SchoolLogoMark } from './SchoolLogoMark';
+import { ROLE_LEVEL, isSchoolRole, type SchoolRole } from '../types/permissions';
+import { PermissionGate } from './PermissionGate';
 
 type SidebarSection =
   | 'Workspace'
@@ -118,6 +120,9 @@ driveConnected?: boolean;
   isSignedIn?: boolean;
   onOpenSettings: () => void;
   onSignOut: () => void;
+  activeRole?: SchoolRole;
+  activeRoleLevel?: number;
+  onRoleChange?: (role: SchoolRole) => void;
 }
 
 export function Sidebar({
@@ -140,6 +145,8 @@ driveConnected = false,
   onOpenSettings,
   onSignOut,
 }: SidebarProps) {
+  const currentRole: SchoolRole = activeRole ?? 'admin';
+  const currentRoleLevel = activeRoleLevel ?? ROLE_LEVEL[currentRole];
   const { lang, isBangla, setLanguage, t, b, n, localizeValue } = useLanguage();
 
   const groupedSections: readonly SectionMeta[] = useMemo(
@@ -912,7 +919,44 @@ driveConnected = false,
           }`}
         >
           {renderNavContent(false, true)}
-        </aside>
+              <div data-role-hierarchy="school-levels" style={{ padding: '0.5rem 0.75rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.25rem' }}>
+          <label htmlFor="sidebar-school-role-select" style={{ fontSize: '0.75rem', fontWeight: 600 }}>
+            Role
+          </label>
+          <span data-role-level={currentRoleLevel} style={{ fontSize: '0.75rem', fontWeight: 700 }}>
+            Lv {currentRoleLevel}
+          </span>
+        </div>
+        {onRoleChange ? (
+          <select
+            id="sidebar-school-role-select"
+            value={currentRole}
+            onChange={(e) => {
+              if (isSchoolRole(e.target.value)) {
+                onRoleChange(e.target.value);
+              }
+            }}
+            style={{ width: '100%' }}
+          >
+            <option value="admin">Admin (Lv 100)</option>
+            <option value="principal">Principal (Lv 70)</option>
+            <option value="teacher">Teacher (Lv 40)</option>
+            <option value="student">Student (Lv 20)</option>
+            <option value="parent">Parent (Lv 10)</option>
+          </select>
+        ) : (
+          <div style={{ fontSize: '0.75rem' }}>
+            {currentRole} (Lv {currentRoleLevel})
+          </div>
+        )}
+        <PermissionGate role={currentRole} minRole="admin">
+          <div data-admin-badge="true" style={{ fontSize: '0.7rem', marginTop: '0.25rem' }}>
+            Admin Access (Lv 100)
+          </div>
+        </PermissionGate>
+      </div>
+</aside>
       </div>
     </>
   );

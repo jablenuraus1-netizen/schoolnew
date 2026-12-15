@@ -624,6 +624,9 @@ syncedModulesRef.current.clear();
           isSignedIn={Boolean(user)}
           onOpenSettings={() => setThemeModalOpen(true)}
           onSignOut={() => void handleSignOut()}
+          activeRole={activeRole}
+          activeRoleLevel={activeRoleLevel}
+          onRoleChange={(r) => setActiveRole(r)}
         />
 
         <div className="flex min-w-0 flex-1 flex-col">
