@@ -3,7 +3,6 @@ import { AlertTriangle, RotateCcw } from 'lucide-react';
 import type { User } from 'firebase/auth';
 import { onAuthStateChanged } from 'firebase/auth';
 import { AddStudentModal } from './components/AddStudentModal';
-import { GoogleDriveBackupModal } from './components/GoogleDriveBackupModal';
 import { PrintDocumentModal } from './components/PrintDocumentModal';
 import { RightPresenceRail } from './components/RightPresenceRail';
 import { SchoolProfileModal } from './components/SchoolProfileModal';
@@ -93,10 +92,7 @@ import {
   subscribeDriveAccessToken } from './lib/firebase';
 import {
   applyExtrasFromBackup,
-  applySchoolProfileFromBackup } from './lib/googleDriveBackup';
-import type {
-  CampusBackupCollections,
-  CampusBackupSnapshot } from './lib/googleDriveBackup';
+} from './lib/campusBackup';
 import { useSchoolProfile } from './lib/mediaStorage';
 import type {
   AdmissionApplication,
@@ -133,8 +129,23 @@ import { useAuth } from './context/AuthContext';
 import { StudentPortal } from './portals/student/StudentPortal';
 import { ParentPortal } from './portals/parent/ParentPortal';
 import { StaffPortal } from './portals/staff/StaffPortal';
+import { PermissionGate } from './components/PermissionGate';
+import {
+  ROLE_LEVEL,
+  hasPermission,
+  isSchoolRole,
+  type SchoolRole,
+} from './types/permissions';
 
 export default function App() {
+  const [activeRole, setActiveRole] = useState<SchoolRole>('admin');
+  const activeRoleLevel = ROLE_LEVEL[activeRole];
+  const canRunBackups = hasPermission(activeRole, 'manage:system_and_backups');
+  const handleRoleChange = (nextValue: string) => {
+    if (isSchoolRole(nextValue)) {
+      setActiveRole(nextValue);
+    }
+  };
   const { role, user: authUser } = useAuth();
 
   if (role === 'student') return <StudentPortal />;
@@ -574,6 +585,26 @@ syncedModulesRef.current.clear();
   
   return (
     <div className="ui-page-shell min-h-screen bg-[var(--theme-stage)] p-0 sm:p-2.5 lg:p-3 transition-colors">
+      <div data-role-hierarchy="school-levels" style={{ marginBottom: '0.75rem' }}>
+        <label htmlFor="school-role-select">Active Role (Level {activeRoleLevel}): </label>
+        <select
+          id="school-role-select"
+          value={activeRole}
+          onChange={(e) => handleRoleChange(e.target.value)}
+        >
+          <option value="admin">Admin (Level 100)</option>
+          <option value="principal">Principal (Level 70)</option>
+          <option value="teacher">Teacher (Level 40)</option>
+          <option value="student">Student (Level 20)</option>
+          <option value="parent">Parent (Level 10)</option>
+        </select>
+        <PermissionGate role={activeRole} minRole="admin">
+          <span data-admin-badge="true"> [Admin Level 100 Active]</span>
+        </PermissionGate>
+        <PermissionGate role={activeRole} permission="manage:system_and_backups">
+          <button type="button" disabled={!canRunBackups}>System Backup Controls</button>
+        </PermissionGate>
+      </div>
       <div className="ui-page-shell mx-auto flex min-h-[calc(100vh-1.5rem)] max-w-[1640px] rounded-none border-0 bg-[var(--theme-canvas)] shadow-2xl sm:rounded-[22px] sm:border sm:border-[var(--theme-border)]">
         <Sidebar
           activeView={activeView}

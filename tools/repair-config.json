@@ -1,0 +1,23 @@
+{
+  "projectRoot": ".",
+  "includeExtensions": [".ts", ".tsx", ".mts", ".cts"],
+  "excludeFiles": [".d.ts"],
+  "ignoreDirectories": ["node_modules", ".git", "dist", "build", "coverage", "repair-backups", "repair-reports", ".repair-backups"],
+  "maxAttemptsPerFile": 5,
+  "backupRoot": "repair-backups",
+  "reportDir": "repair-reports",
+  "verificationCommands": [
+    { "name": "lint", "cmd": "npm.cmd", "args": ["run", "lint"] },
+    { "name": "tsc", "cmd": "npx.cmd", "args": ["tsc", "--noEmit"] },
+    { "name": "build", "cmd": "npm.cmd", "args": ["run", "build"] }
+  ],
+  "safeRepairs": {
+    "removeEmptyImports": true,
+    "normalizeMalformedMultilineImports": true,
+    "consolidateDuplicateImports": true,
+    "fixTypeOnlyImports": true,
+    "restoreConfirmedMissingImports": true,
+    "correctConfirmedImportPaths": true,
+    "removeUnusedImports": false
+  }
+}

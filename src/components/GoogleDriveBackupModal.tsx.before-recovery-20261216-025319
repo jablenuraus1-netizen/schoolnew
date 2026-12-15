@@ -1,4 +1,0 @@
-// AUTO-GENERATED STUB — replace with real implementation
-import React from "react";
-export const GoogleDriveBackupModal: React.FC<any> = () => null;
-export default GoogleDriveBackupModal;
