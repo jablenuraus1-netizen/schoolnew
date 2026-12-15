@@ -445,7 +445,7 @@ export function TopBar({
                 onClick={onOpenDriveBackup}
                 aria-label={t('topbar.driveBackup')}
                 title={driveConnected ? t('topbar.driveConnected') : t('topbar.driveBackup')}
-                className="relative hidden h-9 w-9 items-center justify-center rounded-full border border-[var(--theme-border)] bg-[var(--theme-surface)] text-[var(--theme-text-muted)] transition-colors hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)] sm:flex"
+                className="relative hidden h-9 w-9 items-center justify-center rounded-full border border-[var(--theme-border)] bg-[var(--theme-surface)] text-[var(--theme-text-muted)] transition-colors hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)]"
               >
                 <Cloud className="h-4 w-4" aria-hidden="true" />
                 {driveConnected ? (
@@ -484,7 +484,7 @@ export function TopBar({
                   onClick={onSignOut}
                   title={`${userEmail} — ${t('topbar.signOut')}`}
                   aria-label={`${t('topbar.signOut')} (${userEmail})`}
-                  className="hidden h-9 w-9 items-center justify-center rounded-full border border-[var(--theme-border)] bg-[var(--theme-surface)] text-[var(--theme-text-muted)] transition-colors hover:bg-rose-500/12 hover:text-rose-500 sm:flex"
+                  className="flex h-12 w-12 sm:h-9 sm:w-9 items-center justify-center rounded-full border border-[var(--theme-border)] bg-[var(--theme-surface)] text-[var(--theme-text-muted)] transition-colors hover:bg-rose-500/12 hover:text-rose-500"
                 >
                   <LogOut className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -494,7 +494,7 @@ export function TopBar({
                   onClick={onSignIn}
                   title={t('topbar.signInGoogle')}
                   aria-label={t('topbar.signInGoogle')}
-                  className="hidden h-9 w-9 items-center justify-center rounded-full border border-[var(--theme-border)] bg-[var(--theme-surface)] text-[var(--theme-text-muted)] transition-colors hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)] sm:flex"
+                  className="flex h-12 w-12 sm:h-9 sm:w-9 items-center justify-center rounded-full border border-[var(--theme-border)] bg-[var(--theme-surface)] text-[var(--theme-text-muted)] transition-colors hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)]"
                 >
                   <LogIn className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -503,7 +503,7 @@ export function TopBar({
 
             {/* Avatar RK */}
             <div
-              className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white shadow-md ring-2 ring-[var(--theme-primary)]/50 transition-all select-none sm:flex"
+              className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white shadow-md ring-2 ring-[var(--theme-primary)]/50 transition-all select-none"
               style={{
                 background: 'linear-gradient(135deg, var(--theme-primary) 0%, var(--theme-secondary) 55%, var(--theme-tertiary) 100%)',
               }}
