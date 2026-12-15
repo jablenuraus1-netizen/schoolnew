@@ -144,6 +144,9 @@ driveConnected = false,
   isSignedIn = false,
   onOpenSettings,
   onSignOut,
+  activeRole,
+  activeRoleLevel,
+  onRoleChange,
 }: SidebarProps) {
   const currentRole: SchoolRole = activeRole ?? 'admin';
   const currentRoleLevel = activeRoleLevel ?? ROLE_LEVEL[currentRole];
