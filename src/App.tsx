@@ -136,7 +136,18 @@ import type {
   ViewKey,
 } from './types/school';
 
+import { useAuth } from './context/AuthContext';
+import { StudentPortal } from './portals/student/StudentPortal';
+import { ParentPortal } from './portals/parent/ParentPortal';
+import { StaffPortal } from './portals/staff/StaffPortal';
+
 export default function App() {
+  const { role, user: authUser } = useAuth();
+
+  if (role === 'student') return <StudentPortal />;
+  if (role === 'parent') return <ParentPortal />;
+  if (role === 'staff') return <StaffPortal />;
+
   const [activeView, setActiveView] = useState<ViewKey>('overview');
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);

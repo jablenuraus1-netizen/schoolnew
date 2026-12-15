@@ -15,12 +15,18 @@
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="theme-color" content="#070A12" />
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js').then(
+            (reg) => console.log('ServiceWorker registration successful with scope: ', reg.scope),
+            (err) => console.log('ServiceWorker registration failed: ', err)
+          );
+        });
+      }
+    </script>
   </head>
   <body class="bg-[var(--theme-canvas)] text-[var(--theme-text)] antialiased">
     <div id="root"></div>

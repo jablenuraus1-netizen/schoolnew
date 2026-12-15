@@ -1,0 +1,5886 @@
+{
+  "results": [
+    {
+      "lang": "EN",
+      "width": "320px",
+      "passed": "0/12",
+      "status": "FAIL (12)"
+    },
+    {
+      "lang": "EN",
+      "width": "375px",
+      "passed": "0/12",
+      "status": "FAIL (12)"
+    },
+    {
+      "lang": "EN",
+      "width": "430px",
+      "passed": "0/12",
+      "status": "FAIL (12)"
+    },
+    {
+      "lang": "EN",
+      "width": "768px",
+      "passed": "0/12",
+      "status": "FAIL (12)"
+    },
+    {
+      "lang": "EN",
+      "width": "1024px",
+      "passed": "0/12",
+      "status": "FAIL (12)"
+    },
+    {
+      "lang": "EN",
+      "width": "1366px",
+      "passed": "0/12",
+      "status": "FAIL (12)"
+    },
+    {
+      "lang": "EN",
+      "width": "1440px",
+      "passed": "0/12",
+      "status": "FAIL (12)"
+    },
+    {
+      "lang": "EN",
+      "width": "1920px",
+      "passed": "12/12",
+      "status": "PASS"
+    },
+    {
+      "lang": "BN",
+      "width": "320px",
+      "passed": "0/12",
+      "status": "FAIL (12)"
+    },
+    {
+      "lang": "BN",
+      "width": "375px",
+      "passed": "0/12",
+      "status": "FAIL (12)"
+    },
+    {
+      "lang": "BN",
+      "width": "430px",
+      "passed": "0/12",
+      "status": "FAIL (12)"
+    },
+    {
+      "lang": "BN",
+      "width": "768px",
+      "passed": "0/12",
+      "status": "FAIL (12)"
+    },
+    {
+      "lang": "BN",
+      "width": "1024px",
+      "passed": "0/12",
+      "status": "FAIL (12)"
+    },
+    {
+      "lang": "BN",
+      "width": "1366px",
+      "passed": "0/12",
+      "status": "FAIL (12)"
+    },
+    {
+      "lang": "BN",
+      "width": "1440px",
+      "passed": "0/12",
+      "status": "FAIL (12)"
+    },
+    {
+      "lang": "BN",
+      "width": "1920px",
+      "passed": "12/12",
+      "status": "PASS"
+    }
+  ],
+  "failingRows": [
+    {
+      "lang": "EN",
+      "width": "320px",
+      "view": "Overview",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 320,
+      "innerW": 320,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "EN",
+      "width": "320px",
+      "view": "Students",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 320,
+      "innerW": 320,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "EN",
+      "width": "320px",
+      "view": "Faculty",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 320,
+      "innerW": 320,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "EN",
+      "width": "320px",
+      "view": "Academics",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 320,
+      "innerW": 320,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "EN",
+      "width": "320px",
+      "view": "Finance",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 320,
+      "innerW": 320,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "EN",
+      "width": "320px",
+      "view": "Attendance",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 320,
+      "innerW": 320,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "EN",
+      "width": "320px",
+      "view": "Courses",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 320,
+      "innerW": 320,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "EN",
+      "width": "320px",
+      "view": "Exams",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 320,
+      "innerW": 320,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "EN",
+      "width": "320px",
+      "view": "Timetable",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 320,
+      "innerW": 320,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "EN",
+      "width": "320px",
+      "view": "Homework",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 320,
+      "innerW": 320,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "EN",
+      "width": "320px",
+      "view": "Reports",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 320,
+      "innerW": 320,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "EN",
+      "width": "320px",
+      "view": "Settings",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 320,
+      "innerW": 320,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "EN",
+      "width": "375px",
+      "view": "Overview",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 375,
+      "innerW": 375,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "EN",
+      "width": "375px",
+      "view": "Students",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 375,
+      "innerW": 375,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "EN",
+      "width": "375px",
+      "view": "Faculty",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 375,
+      "innerW": 375,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "EN",
+      "width": "375px",
+      "view": "Academics",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 375,
+      "innerW": 375,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "EN",
+      "width": "375px",
+      "view": "Finance",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 375,
+      "innerW": 375,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "EN",
+      "width": "375px",
+      "view": "Attendance",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 375,
+      "innerW": 375,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "EN",
+      "width": "375px",
+      "view": "Courses",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 375,
+      "innerW": 375,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "EN",
+      "width": "375px",
+      "view": "Exams",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 375,
+      "innerW": 375,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "EN",
+      "width": "375px",
+      "view": "Timetable",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 375,
+      "innerW": 375,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "EN",
+      "width": "375px",
+      "view": "Homework",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 375,
+      "innerW": 375,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "EN",
+      "width": "375px",
+      "view": "Reports",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 375,
+      "innerW": 375,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "EN",
+      "width": "375px",
+      "view": "Settings",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 375,
+      "innerW": 375,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "EN",
+      "width": "430px",
+      "view": "Overview",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 430,
+      "innerW": 430,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "EN",
+      "width": "430px",
+      "view": "Students",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 430,
+      "innerW": 430,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "EN",
+      "width": "430px",
+      "view": "Faculty",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 430,
+      "innerW": 430,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "EN",
+      "width": "430px",
+      "view": "Academics",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 430,
+      "innerW": 430,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "EN",
+      "width": "430px",
+      "view": "Finance",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 430,
+      "innerW": 430,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "EN",
+      "width": "430px",
+      "view": "Attendance",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 430,
+      "innerW": 430,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "EN",
+      "width": "430px",
+      "view": "Courses",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 430,
+      "innerW": 430,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "EN",
+      "width": "430px",
+      "view": "Exams",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 430,
+      "innerW": 430,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "EN",
+      "width": "430px",
+      "view": "Timetable",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 430,
+      "innerW": 430,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "EN",
+      "width": "430px",
+      "view": "Homework",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 430,
+      "innerW": 430,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "EN",
+      "width": "430px",
+      "view": "Reports",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 430,
+      "innerW": 430,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "EN",
+      "width": "430px",
+      "view": "Settings",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 430,
+      "innerW": 430,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "EN",
+      "width": "768px",
+      "view": "Overview",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 768,
+      "innerW": 768,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "EN",
+      "width": "768px",
+      "view": "Students",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 768,
+      "innerW": 768,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "EN",
+      "width": "768px",
+      "view": "Faculty",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 768,
+      "innerW": 768,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "EN",
+      "width": "768px",
+      "view": "Academics",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 768,
+      "innerW": 768,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "EN",
+      "width": "768px",
+      "view": "Finance",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 768,
+      "innerW": 768,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "EN",
+      "width": "768px",
+      "view": "Attendance",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 768,
+      "innerW": 768,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "EN",
+      "width": "768px",
+      "view": "Courses",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 768,
+      "innerW": 768,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "EN",
+      "width": "768px",
+      "view": "Exams",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 768,
+      "innerW": 768,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "EN",
+      "width": "768px",
+      "view": "Timetable",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 768,
+      "innerW": 768,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "EN",
+      "width": "768px",
+      "view": "Homework",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 768,
+      "innerW": 768,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "EN",
+      "width": "768px",
+      "view": "Reports",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 768,
+      "innerW": 768,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "EN",
+      "width": "768px",
+      "view": "Settings",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 768,
+      "innerW": 768,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "EN",
+      "width": "1024px",
+      "view": "Overview",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1024,
+      "innerW": 1024,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute -",
+          "right": 1025.5,
+          "left": 899.5
+        },
+        {
+          "tag": "TABLE",
+          "class": "w-full border-collapse text-le",
+          "right": 1105.90625,
+          "left": 307.25
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "EN",
+      "width": "1024px",
+      "view": "Students",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1024,
+      "innerW": 1024,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute -",
+          "right": 1025.5,
+          "left": 899.5
+        },
+        {
+          "tag": "TABLE",
+          "class": "w-full border-collapse text-le",
+          "right": 1105.90625,
+          "left": 307.25
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "EN",
+      "width": "1024px",
+      "view": "Faculty",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1024,
+      "innerW": 1024,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute -",
+          "right": 1025.5,
+          "left": 899.5
+        },
+        {
+          "tag": "TABLE",
+          "class": "w-full border-collapse text-le",
+          "right": 1105.90625,
+          "left": 307.25
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "EN",
+      "width": "1024px",
+      "view": "Academics",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1024,
+      "innerW": 1024,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute -",
+          "right": 1025.5,
+          "left": 899.5
+        },
+        {
+          "tag": "TABLE",
+          "class": "w-full border-collapse text-le",
+          "right": 1105.90625,
+          "left": 307.25
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "EN",
+      "width": "1024px",
+      "view": "Finance",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1024,
+      "innerW": 1024,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute -",
+          "right": 1025.5,
+          "left": 899.5
+        },
+        {
+          "tag": "TABLE",
+          "class": "w-full border-collapse text-le",
+          "right": 1105.90625,
+          "left": 307.25
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "EN",
+      "width": "1024px",
+      "view": "Attendance",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1024,
+      "innerW": 1024,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute -",
+          "right": 1025.5,
+          "left": 899.5
+        },
+        {
+          "tag": "TABLE",
+          "class": "w-full border-collapse text-le",
+          "right": 1105.90625,
+          "left": 307.25
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "EN",
+      "width": "1024px",
+      "view": "Courses",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1024,
+      "innerW": 1024,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute -",
+          "right": 1025.5,
+          "left": 899.5
+        },
+        {
+          "tag": "TABLE",
+          "class": "w-full border-collapse text-le",
+          "right": 1105.90625,
+          "left": 307.25
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "EN",
+      "width": "1024px",
+      "view": "Exams",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1024,
+      "innerW": 1024,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute -",
+          "right": 1025.5,
+          "left": 899.5
+        },
+        {
+          "tag": "TABLE",
+          "class": "w-full border-collapse text-le",
+          "right": 1105.90625,
+          "left": 307.25
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "EN",
+      "width": "1024px",
+      "view": "Timetable",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1024,
+      "innerW": 1024,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute -",
+          "right": 1025.5,
+          "left": 899.5
+        },
+        {
+          "tag": "TABLE",
+          "class": "w-full border-collapse text-le",
+          "right": 1105.90625,
+          "left": 307.25
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "EN",
+      "width": "1024px",
+      "view": "Homework",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1024,
+      "innerW": 1024,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute -",
+          "right": 1025.5,
+          "left": 899.5
+        },
+        {
+          "tag": "TABLE",
+          "class": "w-full border-collapse text-le",
+          "right": 1105.90625,
+          "left": 307.25
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "EN",
+      "width": "1024px",
+      "view": "Reports",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1024,
+      "innerW": 1024,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute -",
+          "right": 1025.5,
+          "left": 899.5
+        },
+        {
+          "tag": "TABLE",
+          "class": "w-full border-collapse text-le",
+          "right": 1105.90625,
+          "left": 307.25
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "EN",
+      "width": "1024px",
+      "view": "Settings",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1024,
+      "innerW": 1024,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute -",
+          "right": 1025.5,
+          "left": 899.5
+        },
+        {
+          "tag": "TABLE",
+          "class": "w-full border-collapse text-le",
+          "right": 1105.90625,
+          "left": 307.25
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "EN",
+      "width": "1366px",
+      "view": "Overview",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1366,
+      "innerW": 1366,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "EN",
+      "width": "1366px",
+      "view": "Students",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1366,
+      "innerW": 1366,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "EN",
+      "width": "1366px",
+      "view": "Faculty",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1366,
+      "innerW": 1366,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "EN",
+      "width": "1366px",
+      "view": "Academics",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1366,
+      "innerW": 1366,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "EN",
+      "width": "1366px",
+      "view": "Finance",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1366,
+      "innerW": 1366,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "EN",
+      "width": "1366px",
+      "view": "Attendance",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1366,
+      "innerW": 1366,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "EN",
+      "width": "1366px",
+      "view": "Courses",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1366,
+      "innerW": 1366,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "EN",
+      "width": "1366px",
+      "view": "Exams",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1366,
+      "innerW": 1366,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "EN",
+      "width": "1366px",
+      "view": "Timetable",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1366,
+      "innerW": 1366,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "EN",
+      "width": "1366px",
+      "view": "Homework",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1366,
+      "innerW": 1366,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "EN",
+      "width": "1366px",
+      "view": "Reports",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1366,
+      "innerW": 1366,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "EN",
+      "width": "1366px",
+      "view": "Settings",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1366,
+      "innerW": 1366,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "EN",
+      "width": "1440px",
+      "view": "Overview",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1440,
+      "innerW": 1440,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "EN",
+      "width": "1440px",
+      "view": "Students",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1440,
+      "innerW": 1440,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "EN",
+      "width": "1440px",
+      "view": "Faculty",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1440,
+      "innerW": 1440,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "EN",
+      "width": "1440px",
+      "view": "Academics",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1440,
+      "innerW": 1440,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "EN",
+      "width": "1440px",
+      "view": "Finance",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1440,
+      "innerW": 1440,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "EN",
+      "width": "1440px",
+      "view": "Attendance",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1440,
+      "innerW": 1440,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "EN",
+      "width": "1440px",
+      "view": "Courses",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1440,
+      "innerW": 1440,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "EN",
+      "width": "1440px",
+      "view": "Exams",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1440,
+      "innerW": 1440,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "EN",
+      "width": "1440px",
+      "view": "Timetable",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1440,
+      "innerW": 1440,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "EN",
+      "width": "1440px",
+      "view": "Homework",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1440,
+      "innerW": 1440,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "EN",
+      "width": "1440px",
+      "view": "Reports",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1440,
+      "innerW": 1440,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "EN",
+      "width": "1440px",
+      "view": "Settings",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1440,
+      "innerW": 1440,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "BN",
+      "width": "320px",
+      "view": "Overview",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 320,
+      "innerW": 320,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "BN",
+      "width": "320px",
+      "view": "Students",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 320,
+      "innerW": 320,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "BN",
+      "width": "320px",
+      "view": "Faculty",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 320,
+      "innerW": 320,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "BN",
+      "width": "320px",
+      "view": "Academics",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 320,
+      "innerW": 320,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "BN",
+      "width": "320px",
+      "view": "Finance",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 320,
+      "innerW": 320,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "BN",
+      "width": "320px",
+      "view": "Attendance",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 320,
+      "innerW": 320,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "BN",
+      "width": "320px",
+      "view": "Courses",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 320,
+      "innerW": 320,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "BN",
+      "width": "320px",
+      "view": "Exams",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 320,
+      "innerW": 320,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "BN",
+      "width": "320px",
+      "view": "Timetable",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 320,
+      "innerW": 320,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "BN",
+      "width": "320px",
+      "view": "Homework",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 320,
+      "innerW": 320,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "BN",
+      "width": "320px",
+      "view": "Reports",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 320,
+      "innerW": 320,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "BN",
+      "width": "320px",
+      "view": "Settings",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 320,
+      "innerW": 320,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "BN",
+      "width": "375px",
+      "view": "Overview",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 375,
+      "innerW": 375,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "BN",
+      "width": "375px",
+      "view": "Students",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 375,
+      "innerW": 375,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "BN",
+      "width": "375px",
+      "view": "Faculty",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 375,
+      "innerW": 375,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "BN",
+      "width": "375px",
+      "view": "Academics",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 375,
+      "innerW": 375,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "BN",
+      "width": "375px",
+      "view": "Finance",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 375,
+      "innerW": 375,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "BN",
+      "width": "375px",
+      "view": "Attendance",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 375,
+      "innerW": 375,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "BN",
+      "width": "375px",
+      "view": "Courses",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 375,
+      "innerW": 375,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "BN",
+      "width": "375px",
+      "view": "Exams",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 375,
+      "innerW": 375,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "BN",
+      "width": "375px",
+      "view": "Timetable",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 375,
+      "innerW": 375,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "BN",
+      "width": "375px",
+      "view": "Homework",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 375,
+      "innerW": 375,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "BN",
+      "width": "375px",
+      "view": "Reports",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 375,
+      "innerW": 375,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "BN",
+      "width": "375px",
+      "view": "Settings",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 375,
+      "innerW": 375,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "BN",
+      "width": "430px",
+      "view": "Overview",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 430,
+      "innerW": 430,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "BN",
+      "width": "430px",
+      "view": "Students",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 430,
+      "innerW": 430,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "BN",
+      "width": "430px",
+      "view": "Faculty",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 430,
+      "innerW": 430,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "BN",
+      "width": "430px",
+      "view": "Academics",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 430,
+      "innerW": 430,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "BN",
+      "width": "430px",
+      "view": "Finance",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 430,
+      "innerW": 430,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "BN",
+      "width": "430px",
+      "view": "Attendance",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 430,
+      "innerW": 430,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "BN",
+      "width": "430px",
+      "view": "Courses",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 430,
+      "innerW": 430,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "BN",
+      "width": "430px",
+      "view": "Exams",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 430,
+      "innerW": 430,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "BN",
+      "width": "430px",
+      "view": "Timetable",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 430,
+      "innerW": 430,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "BN",
+      "width": "430px",
+      "view": "Homework",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 430,
+      "innerW": 430,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "BN",
+      "width": "430px",
+      "view": "Reports",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 430,
+      "innerW": 430,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "BN",
+      "width": "430px",
+      "view": "Settings",
+      "passA": true,
+      "passB": false,
+      "passD": false,
+      "scrollW": 430,
+      "innerW": 430,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": [
+        {
+          "tag": "BUTTON",
+          "class": "shrink-0 rounded-xl transition",
+          "height": 31.5
+        },
+        {
+          "tag": "BUTTON",
+          "class": "block max-w-full truncate text",
+          "height": 36
+        },
+        {
+          "tag": "BUTTON",
+          "class": "flex h-12 w-12 shrink-0 items-",
+          "height": 42
+        }
+      ]
+    },
+    {
+      "lang": "BN",
+      "width": "768px",
+      "view": "Overview",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 768,
+      "innerW": 768,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "BN",
+      "width": "768px",
+      "view": "Students",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 768,
+      "innerW": 768,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "BN",
+      "width": "768px",
+      "view": "Faculty",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 768,
+      "innerW": 768,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "BN",
+      "width": "768px",
+      "view": "Academics",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 768,
+      "innerW": 768,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "BN",
+      "width": "768px",
+      "view": "Finance",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 768,
+      "innerW": 768,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "BN",
+      "width": "768px",
+      "view": "Attendance",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 768,
+      "innerW": 768,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "BN",
+      "width": "768px",
+      "view": "Courses",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 768,
+      "innerW": 768,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "BN",
+      "width": "768px",
+      "view": "Exams",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 768,
+      "innerW": 768,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "BN",
+      "width": "768px",
+      "view": "Timetable",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 768,
+      "innerW": 768,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "BN",
+      "width": "768px",
+      "view": "Homework",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 768,
+      "innerW": 768,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "BN",
+      "width": "768px",
+      "view": "Reports",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 768,
+      "innerW": 768,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "BN",
+      "width": "768px",
+      "view": "Settings",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 768,
+      "innerW": 768,
+      "overflowing": [
+        {
+          "tag": "ASIDE",
+          "class": "theme-floating-rail fixed inse",
+          "right": -32.899993896484375,
+          "left": -298.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "relative flex h-full min-h-0 f",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute i",
+          "right": -33.899993896484375,
+          "left": -297.8999938964844
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "BN",
+      "width": "1024px",
+      "view": "Overview",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1024,
+      "innerW": 1024,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute -",
+          "right": 1025.5,
+          "left": 899.5
+        },
+        {
+          "tag": "TABLE",
+          "class": "w-full border-collapse text-le",
+          "right": 1025.09375,
+          "left": 307.25
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "BN",
+      "width": "1024px",
+      "view": "Students",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1024,
+      "innerW": 1024,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute -",
+          "right": 1025.5,
+          "left": 899.5
+        },
+        {
+          "tag": "TABLE",
+          "class": "w-full border-collapse text-le",
+          "right": 1025.09375,
+          "left": 307.25
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "BN",
+      "width": "1024px",
+      "view": "Faculty",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1024,
+      "innerW": 1024,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute -",
+          "right": 1025.5,
+          "left": 899.5
+        },
+        {
+          "tag": "TABLE",
+          "class": "w-full border-collapse text-le",
+          "right": 1025.09375,
+          "left": 307.25
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "BN",
+      "width": "1024px",
+      "view": "Academics",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1024,
+      "innerW": 1024,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute -",
+          "right": 1025.5,
+          "left": 899.5
+        },
+        {
+          "tag": "TABLE",
+          "class": "w-full border-collapse text-le",
+          "right": 1025.09375,
+          "left": 307.25
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "BN",
+      "width": "1024px",
+      "view": "Finance",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1024,
+      "innerW": 1024,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute -",
+          "right": 1025.5,
+          "left": 899.5
+        },
+        {
+          "tag": "TABLE",
+          "class": "w-full border-collapse text-le",
+          "right": 1025.09375,
+          "left": 307.25
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "BN",
+      "width": "1024px",
+      "view": "Attendance",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1024,
+      "innerW": 1024,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute -",
+          "right": 1025.5,
+          "left": 899.5
+        },
+        {
+          "tag": "TABLE",
+          "class": "w-full border-collapse text-le",
+          "right": 1025.09375,
+          "left": 307.25
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "BN",
+      "width": "1024px",
+      "view": "Courses",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1024,
+      "innerW": 1024,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute -",
+          "right": 1025.5,
+          "left": 899.5
+        },
+        {
+          "tag": "TABLE",
+          "class": "w-full border-collapse text-le",
+          "right": 1025.09375,
+          "left": 307.25
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "BN",
+      "width": "1024px",
+      "view": "Exams",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1024,
+      "innerW": 1024,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute -",
+          "right": 1025.5,
+          "left": 899.5
+        },
+        {
+          "tag": "TABLE",
+          "class": "w-full border-collapse text-le",
+          "right": 1025.09375,
+          "left": 307.25
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "BN",
+      "width": "1024px",
+      "view": "Timetable",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1024,
+      "innerW": 1024,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute -",
+          "right": 1025.5,
+          "left": 899.5
+        },
+        {
+          "tag": "TABLE",
+          "class": "w-full border-collapse text-le",
+          "right": 1025.09375,
+          "left": 307.25
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "BN",
+      "width": "1024px",
+      "view": "Homework",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1024,
+      "innerW": 1024,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute -",
+          "right": 1025.5,
+          "left": 899.5
+        },
+        {
+          "tag": "TABLE",
+          "class": "w-full border-collapse text-le",
+          "right": 1025.09375,
+          "left": 307.25
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "BN",
+      "width": "1024px",
+      "view": "Reports",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1024,
+      "innerW": 1024,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute -",
+          "right": 1025.5,
+          "left": 899.5
+        },
+        {
+          "tag": "TABLE",
+          "class": "w-full border-collapse text-le",
+          "right": 1025.09375,
+          "left": 307.25
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "BN",
+      "width": "1024px",
+      "view": "Settings",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1024,
+      "innerW": 1024,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        },
+        {
+          "tag": "DIV",
+          "class": "pointer-events-none absolute -",
+          "right": 1025.5,
+          "left": 899.5
+        },
+        {
+          "tag": "TABLE",
+          "class": "w-full border-collapse text-le",
+          "right": 1025.09375,
+          "left": 307.25
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "BN",
+      "width": "1366px",
+      "view": "Overview",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1366,
+      "innerW": 1366,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "BN",
+      "width": "1366px",
+      "view": "Students",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1366,
+      "innerW": 1366,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "BN",
+      "width": "1366px",
+      "view": "Faculty",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1366,
+      "innerW": 1366,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "BN",
+      "width": "1366px",
+      "view": "Academics",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1366,
+      "innerW": 1366,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "BN",
+      "width": "1366px",
+      "view": "Finance",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1366,
+      "innerW": 1366,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "BN",
+      "width": "1366px",
+      "view": "Attendance",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1366,
+      "innerW": 1366,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "BN",
+      "width": "1366px",
+      "view": "Courses",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1366,
+      "innerW": 1366,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "BN",
+      "width": "1366px",
+      "view": "Exams",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1366,
+      "innerW": 1366,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "BN",
+      "width": "1366px",
+      "view": "Timetable",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1366,
+      "innerW": 1366,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "BN",
+      "width": "1366px",
+      "view": "Homework",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1366,
+      "innerW": 1366,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "BN",
+      "width": "1366px",
+      "view": "Reports",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1366,
+      "innerW": 1366,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "BN",
+      "width": "1366px",
+      "view": "Settings",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1366,
+      "innerW": 1366,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "BN",
+      "width": "1440px",
+      "view": "Overview",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1440,
+      "innerW": 1440,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "BN",
+      "width": "1440px",
+      "view": "Students",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1440,
+      "innerW": 1440,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "BN",
+      "width": "1440px",
+      "view": "Faculty",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1440,
+      "innerW": 1440,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "BN",
+      "width": "1440px",
+      "view": "Academics",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1440,
+      "innerW": 1440,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "BN",
+      "width": "1440px",
+      "view": "Finance",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1440,
+      "innerW": 1440,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "BN",
+      "width": "1440px",
+      "view": "Attendance",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1440,
+      "innerW": 1440,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "BN",
+      "width": "1440px",
+      "view": "Courses",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1440,
+      "innerW": 1440,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "BN",
+      "width": "1440px",
+      "view": "Exams",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1440,
+      "innerW": 1440,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "BN",
+      "width": "1440px",
+      "view": "Timetable",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1440,
+      "innerW": 1440,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "BN",
+      "width": "1440px",
+      "view": "Homework",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1440,
+      "innerW": 1440,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "BN",
+      "width": "1440px",
+      "view": "Reports",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1440,
+      "innerW": 1440,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        }
+      ],
+      "badTouch": []
+    },
+    {
+      "lang": "BN",
+      "width": "1440px",
+      "view": "Settings",
+      "passA": true,
+      "passB": false,
+      "passD": true,
+      "scrollW": 1440,
+      "innerW": 1440,
+      "overflowing": [
+        {
+          "tag": "DIV",
+          "class": "absolute -left-10 -top-12 h-36",
+          "right": 112.25,
+          "left": -13.75
+        }
+      ],
+      "badTouch": []
+    }
+  ]
+}
