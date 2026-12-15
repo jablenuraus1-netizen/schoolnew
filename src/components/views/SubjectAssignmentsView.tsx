@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { BookOpen, Link, MapPin, Plus, RotateCcw, Search, Users } from 'lucide-react';
+import { useLanguage } from '../../context/LanguageContext';
 import { PageLayout } from '../../layouts/PageLayout';
 import type { Department, FacultyMember, SubjectAssignment } from '../../types/school';
 import { Card } from '../Card';
@@ -7,7 +8,7 @@ import { DeleteConfirmModal } from '../DeleteConfirmModal';
 import { EntityFormModal } from '../EntityFormModal';
 import type { FieldConfig } from '../EntityFormModal';
 import { PageHeader } from '../PageHeader';
-import { StatCard } from '../StatCard';
+import { NeuralKpiGrid, StatCard } from '../StatCard';
 import { Table } from '../Table';
 import type { TableColumn } from '../Table';
 import { TableRowActions } from '../TableActionButtons';
@@ -36,18 +37,17 @@ const GRADE_LEVEL_OPTIONS: string[] = [
   'Grade 10',
   'Grade 11',
   'Grade 12',
-  'Grades 6–8',
-  'Grades 9–12',
-  'Grades 11–12',
+  'Grades 6-8',
+  'Grades 9-12',
 ];
 
 const DEPARTMENTS: Array<'All' | Department> = [
   'All',
   'STEM',
   'Humanities',
+  'Commerce',
   'Arts',
   'Athletics',
-  'Commerce',
 ];
 
 const DEPT_BADGE: Record<Department, string> = {
@@ -65,6 +65,8 @@ export function SubjectAssignmentsView({
   onUpdateAssignment,
   onDeleteAssignment,
 }: SubjectAssignmentsViewProps) {
+  const { b, n, localizeValue } = useLanguage();
+
   const [search, setSearch] = useState<string>('');
   const [departmentFilter, setDepartmentFilter] = useState<'All' | Department>('All');
   const [formOpen, setFormOpen] = useState<boolean>(false);
@@ -76,23 +78,43 @@ export function SubjectAssignmentsView({
     if (editingAssignment && !names.includes(editingAssignment.teacherName)) {
       names.unshift(editingAssignment.teacherName);
     }
-    return names.length > 0 ? names : ['Dr. Elena Rostova', 'Marcus Vance', 'Claire Whitaker'];
+    return names.length > 0 ? names : ['Dr. Anisur Rahman', 'Prof. Kamrul Islam', 'Farhana Sultana'];
   }, [faculty, editingAssignment]);
 
   const assignmentFields: Array<FieldConfig<AssignmentFormValues>> = useMemo(
     () => [
-      { key: 'teacherName', label: 'Faculty Instructor', type: 'select', options: teacherOptions },
-      { key: 'subject', label: 'Assigned Subject', type: 'text', placeholder: 'e.g. AP Calculus BC' },
-      { key: 'gradeLevel', label: 'Grade Level', type: 'select', options: GRADE_LEVEL_OPTIONS },
-      { key: 'room', label: 'Classroom / Lab', type: 'text', placeholder: 'e.g. Room B-204' },
+      {
+        key: 'teacherName',
+        label: b('Faculty Instructor', 'দায়িত্বপ্রাপ্ত শিক্ষক'),
+        type: 'select',
+        options: teacherOptions,
+      },
+      {
+        key: 'subject',
+        label: b('Assigned Subject', 'নির্ধারিত বিষয়'),
+        type: 'text',
+        placeholder: b('e.g. Higher Mathematics', 'যেমন: উচ্চতর গণিত'),
+      },
+      {
+        key: 'gradeLevel',
+        label: b('Grade Level', 'শ্রেণি স্তর'),
+        type: 'select',
+        options: GRADE_LEVEL_OPTIONS,
+      },
+      {
+        key: 'room',
+        label: b('Classroom / Lab', 'শ্রেণিকক্ষ / গবেষণাগার'),
+        type: 'text',
+        placeholder: b('e.g. Room B-204', 'যেমন: কক্ষ খ-২০৪'),
+      },
       {
         key: 'department',
-        label: 'Department',
+        label: b('Department', 'বিভাগ'),
         type: 'select',
-        options: ['STEM', 'Humanities', 'Arts', 'Athletics'],
+        options: ['STEM', 'Humanities', 'Commerce', 'Arts', 'Athletics'],
       },
     ],
-    [teacherOptions]
+    [teacherOptions, b]
   );
 
   const metrics = useMemo(() => {
@@ -132,7 +154,7 @@ export function SubjectAssignmentsView({
             department: editingAssignment.department,
           }
         : {
-            teacherName: teacherOptions[0] ?? 'Dr. Elena Rostova',
+            teacherName: teacherOptions[0] ?? 'Dr. Anisur Rahman',
             subject: '',
             gradeLevel: 'Grade 10',
             room: '',
@@ -144,7 +166,7 @@ export function SubjectAssignmentsView({
   const columns: Array<TableColumn<SubjectAssignment>> = [
     {
       key: 'teacher',
-      header: 'Instructor',
+      header: b('Instructor', 'শিক্ষক'),
       minWidth: '180px',
       sortable: true,
       sortValue: (item) => item.teacherName,
@@ -153,38 +175,44 @@ export function SubjectAssignmentsView({
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] text-[var(--accent-text)]">
             <Link className="h-4 w-4" aria-hidden="true" />
           </div>
-          <span className="font-medium text-[var(--text)] wrap-anywhere">{item.teacherName}</span>
+          <span className="font-medium text-[var(--text)] wrap-anywhere">
+            {localizeValue(item.teacherName)}
+          </span>
         </div>
       ),
     },
     {
       key: 'subject',
-      header: 'Subject & Grade',
+      header: b('Subject & Grade', 'বিষয় ও শ্রেণি'),
       minWidth: '180px',
       sortable: true,
       sortValue: (item) => item.subject,
       render: (item) => (
         <div>
-          <p className="m-0 font-semibold text-[var(--text)] wrap-anywhere">{item.subject}</p>
-          <p className="m-0 font-mono text-[12px] text-[var(--accent-text)] tabular-nums">{item.gradeLevel}</p>
+          <p className="m-0 font-semibold text-[var(--text)] wrap-anywhere">
+            {localizeValue(item.subject)}
+          </p>
+          <p className="m-0 font-mono text-[12px] text-[var(--accent-text)] tabular-nums">
+            {localizeValue(item.gradeLevel)}
+          </p>
         </div>
       ),
     },
     {
       key: 'room',
-      header: 'Room',
+      header: b('Room', 'কক্ষ'),
       sortable: true,
       sortValue: (item) => item.room,
       render: (item) => (
         <span className="inline-flex items-center gap-1.5 text-[var(--text-muted)]">
           <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          <span>{item.room}</span>
+          <span>{localizeValue(item.room)}</span>
         </span>
       ),
     },
     {
       key: 'department',
-      header: 'Department',
+      header: b('Department', 'বিভাগ'),
       align: 'right',
       sortable: true,
       sortValue: (item) => item.department,
@@ -192,18 +220,18 @@ export function SubjectAssignmentsView({
         <span
           className={`inline-flex items-center rounded-[var(--radius-sm)] px-2 py-0.5 text-[12px] font-medium ${DEPT_BADGE[item.department]}`}
         >
-          {item.department}
+          {localizeValue(item.department)}
         </span>
       ),
     },
     {
       key: 'actions',
-      header: 'Actions',
+      header: b('Actions', 'কার্যক্রম'),
       align: 'right',
       render: (item) => (
         <TableRowActions
           compact
-          entityLabel={item.subject}
+          entityLabel={localizeValue(item.subject)}
           onEdit={() => {
             setEditingAssignment(item);
             setFormOpen(true);
@@ -217,8 +245,11 @@ export function SubjectAssignmentsView({
   return (
     <PageLayout>
       <PageHeader
-        title="Subject Assignments"
-        subtitle="Link faculty instructors to courses, grade levels, and classroom laboratories"
+        title={b('Subject Assignments', 'বিষয় বণ্টন')}
+        subtitle={b(
+          'Link faculty instructors to courses, grade levels, and classroom laboratories',
+          'শিক্ষকদের সাথে কোর্স, শ্রেণি এবং শ্রেণিকক্ষ ও গবেষণাগার সংযুক্ত করুন'
+        )}
         actions={
           <button
             type="button"
@@ -226,42 +257,51 @@ export function SubjectAssignmentsView({
               setEditingAssignment(null);
               setFormOpen(true);
             }}
-            className="inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-[var(--on-accent)] hover:opacity-95"
+            className="inline-flex min-h-[48px] sm:h-10 sm:min-h-0 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-[var(--on-accent)] hover:opacity-95"
           >
             <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>Assign Subject</span>
+            <span>{b('Assign Subject', 'বিষয় বণ্টন করুন')}</span>
           </button>
         }
       />
 
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <NeuralKpiGrid totalNeurons={3}>
         <StatCard
-          label="Total Assignments"
+          neuronNumber={1}
+          label={b('Total Assignments', 'মোট বিষয় বণ্টন')}
           value={metrics.total}
+          line1={b('Mapped subjects', 'নির্ধারিত বিষয়সমূহ')}
+          line2={b('Show all assignments', 'সকল বণ্টন দেখুন')}
           icon={BookOpen}
-          tone="accent"
+          tone="teal"
           active={departmentFilter === 'All'}
           onClick={() => setDepartmentFilter('All')}
         />
         <StatCard
-          label="Assigned Instructors"
+          neuronNumber={2}
+          label={b('Assigned Instructors', 'নিয়োজিত শিক্ষক')}
           value={metrics.uniqueTeachers}
+          line1={b('Faculty leads', 'বিষয় শিক্ষকবৃন্দ')}
+          line2={b('Active room allocations', 'সক্রিয় কক্ষ বরাদ্দ')}
           icon={Users}
-          tone="success"
+          tone="violet"
         />
         <StatCard
-          label="STEM Offerings"
+          neuronNumber={3}
+          label={b('STEM Offerings', 'বিজ্ঞান ও প্রযুক্তি বিষয়')}
           value={metrics.stemCount}
-          caption="Click to filter STEM"
+          line1={b('STEM curriculum', 'বিজ্ঞান পাঠ্যক্রম')}
+          line2={b('Click to filter STEM', 'বিজ্ঞান বিভাগ দেখতে ক্লিক করুন')}
+          caption={b('Click to filter STEM', 'বিজ্ঞান বিভাগ')}
           icon={Link}
-          tone="accent"
+          tone="gold"
           active={departmentFilter === 'STEM'}
           onClick={() => setDepartmentFilter((prev) => (prev === 'STEM' ? 'All' : 'STEM'))}
         />
-      </section>
+      </NeuralKpiGrid>
 
       <Card>
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="relative flex-1">
             <Search
               className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
@@ -271,21 +311,24 @@ export function SubjectAssignmentsView({
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search teacher, subject, grade level, or room..."
-              aria-label="Search subject assignments"
-              className="theme-input h-10 w-full rounded-[var(--radius-sm)] pl-10 pr-4 text-[14px]"
+              placeholder={b(
+                'Search teacher, subject, grade level, or room...',
+                'শিক্ষক, বিষয়, শ্রেণি বা কক্ষ খুঁজুন...'
+              )}
+              aria-label={b('Search subject assignments', 'বিষয় বণ্টন অনুসন্ধান')}
+              className="theme-input min-h-[48px] sm:h-10 sm:min-h-0 w-full rounded-[var(--radius-sm)] pl-10 pr-4 text-base sm:text-[14px]"
             />
           </div>
 
           <select
-            aria-label="Filter assignments by department"
+            aria-label={b('Filter assignments by department', 'বিভাগ অনুযায়ী বিষয় বণ্টন ছাঁকুন')}
             value={departmentFilter}
             onChange={(e) => setDepartmentFilter(e.target.value as 'All' | Department)}
-            className="theme-input h-10 rounded-[var(--radius-sm)] px-3 text-[14px]"
+            className="theme-input min-h-[48px] sm:h-10 sm:min-h-0 w-full sm:w-auto rounded-[var(--radius-sm)] px-3 text-base sm:text-[14px]"
           >
             {DEPARTMENTS.map((dept) => (
               <option key={dept} value={dept}>
-                {dept === 'All' ? 'All Departments' : dept}
+                {dept === 'All' ? b('All Departments', 'সকল বিভাগ') : localizeValue(dept)}
               </option>
             ))}
           </select>
@@ -293,16 +336,19 @@ export function SubjectAssignmentsView({
 
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--text-muted)]">
           <span>
-            Showing {filteredAssignments.length} of {assignments.length} assignments
+            {b(
+              `Showing ${filteredAssignments.length} of ${assignments.length} assignments`,
+              `${n(assignments.length)}টির মধ্যে ${n(filteredAssignments.length)}টি বণ্টন প্রদর্শিত`
+            )}
           </span>
           {hasFilters ? (
             <button
               type="button"
               onClick={resetFilters}
-              className="inline-flex items-center gap-1 font-medium text-[var(--accent-text)] hover:underline"
+              className="inline-flex min-h-[40px] items-center gap-1 font-medium text-[var(--accent-text)] hover:underline"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Reset filters</span>
+              <span>{b('Reset filters', 'ফিল্টার মুছুন')}</span>
             </button>
           ) : null}
         </div>
@@ -312,34 +358,46 @@ export function SubjectAssignmentsView({
         data={filteredAssignments}
         columns={columns}
         getRowKey={(item) => item.id}
-        emptyTitle="No assignments found"
-        emptyMessage="Adjust your filter or link a faculty member to a subject and classroom."
+        emptyTitle={b('No assignments found', 'কোনো বিষয় বণ্টন পাওয়া যায়নি')}
+        emptyMessage={b(
+          'Adjust your filter or link a faculty member to a subject and classroom.',
+          'ফিল্টার পরিবর্তন করুন অথবা একজন শিক্ষককে বিষয় ও কক্ষে যুক্ত করুন।'
+        )}
         emptyAction={
           hasFilters ? (
             <button
               type="button"
               onClick={resetFilters}
-              className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2 text-[13px] font-medium text-[var(--text)] hover:border-[var(--accent)]"
+              className="min-h-[48px] sm:min-h-[38px] rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2 text-[13px] font-medium text-[var(--text)] hover:border-[var(--accent)]"
             >
-              Reset Filters
+              {b('Reset Filters', 'ফিল্টার মুছুন')}
             </button>
           ) : undefined
         }
-        mobileTitle={(item) => item.subject}
+        mobileTitle={(item) => localizeValue(item.subject)}
         mobileBadge={(item) => (
           <span
             className={`inline-flex items-center rounded-[var(--radius-sm)] px-2 py-0.5 text-[12px] font-medium ${DEPT_BADGE[item.department]}`}
           >
-            {item.department}
+            {localizeValue(item.department)}
           </span>
         )}
       />
 
       <EntityFormModal<AssignmentFormValues>
         open={formOpen}
-        title={editingAssignment ? 'Edit Subject Assignment' : 'New Subject Assignment'}
-        subtitle="Link a faculty instructor to a subject, grade band, and classroom"
-        submitLabel={editingAssignment ? 'Save Assignment' : 'Assign Subject'}
+        title={
+          editingAssignment
+            ? b('Edit Subject Assignment', 'বিষয় বণ্টন সম্পাদনা')
+            : b('New Subject Assignment', 'নতুন বিষয় বণ্টন')
+        }
+        subtitle={b(
+          'Link a faculty instructor to a subject, grade band, and classroom',
+          'শিক্ষক, বিষয়, শ্রেণি এবং শ্রেণিকক্ষ নির্ধারণ করুন'
+        )}
+        submitLabel={
+          editingAssignment ? b('Save Assignment', 'বণ্টন সংরক্ষণ') : b('Assign Subject', 'বিষয় বণ্টন করুন')
+        }
         fields={assignmentFields}
         initialValues={initialValues}
         onClose={() => {
@@ -371,16 +429,18 @@ export function SubjectAssignmentsView({
 
       <DeleteConfirmModal
         open={deletingAssignment !== null}
-        entityType="Subject Assignment"
+        entityType={b('Subject Assignment', 'বিষয় বণ্টন')}
         itemLabel={
-          deletingAssignment ? `${deletingAssignment.subject} (${deletingAssignment.teacherName})` : ''
+          deletingAssignment
+            ? `${localizeValue(deletingAssignment.subject)} (${localizeValue(deletingAssignment.teacherName)})`
+            : ''
         }
         onClose={() => setDeletingAssignment(null)}
         onConfirm={() => {
           if (deletingAssignment) {
             onDeleteAssignment(
               deletingAssignment.id,
-              `${deletingAssignment.subject} · ${deletingAssignment.teacherName}`
+              `${localizeValue(deletingAssignment.subject)} · ${localizeValue(deletingAssignment.teacherName)}`
             );
           }
         }}

@@ -5,15 +5,16 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        display: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
-        sans: ['"DM Sans"', 'system-ui', 'sans-serif'],
-        mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+        display: ['"Fraunces"', '"Noto Sans Bengali"', 'Georgia', 'serif'],
+        sans: ['"Plus Jakarta Sans"', '"Noto Sans Bengali"', 'system-ui', 'sans-serif'],
+        mono: ['"JetBrains Mono"', '"Noto Sans Bengali"', 'ui-monospace', 'monospace'],
       },
       colors: {
-        canvas: '#070b14',
-        surface: '#0d1322',
-        cyanAccent: '#00f0ff',
-        violetAccent: '#8b5cf6',
+        canvas: '#070A12',
+        surface: '#0E1322',
+        cyanAccent: '#00E5FF',
+        violetAccent: '#7C3AED',
+        goldAccent: '#F5C518',
         emeraldAccent: '#10b981',
       },
       keyframes: {

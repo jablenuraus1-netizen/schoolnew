@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import { Edit2, Eye, IdCard, Printer, Receipt, Trash2 } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 
 export interface LovelyActionButtonProps {
   onClick: () => void;
@@ -43,10 +44,12 @@ export function LovelyActionButton({
       title={title ?? ariaLabel}
       aria-label={ariaLabel}
       className={`inline-flex items-center justify-center gap-1.5 rounded-lg border text-xs font-medium transition-all duration-150 active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none ${
-        label ? 'h-[40px] px-3 sm:h-[36px] sm:px-2.5' : 'h-[40px] w-[40px] sm:h-[36px] sm:w-[36px]'
+        label
+          ? 'min-h-[48px] px-3.5 sm:min-h-[36px] sm:px-2.5'
+          : 'h-12 w-12 sm:h-9 sm:w-9'
       } ${TONE_MAP[tone]}`}
     >
-      <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+      <Icon className="h-4 w-4 sm:h-3.5 sm:w-3.5 shrink-0" aria-hidden="true" />
       {label ? <span className="whitespace-nowrap">{label}</span> : null}
     </button>
   );
@@ -73,6 +76,7 @@ export function TableRowActions({
   printLabel,
   compact = false,
 }: TableRowActionsProps) {
+  const { t, b } = useLanguage();
   const PrintIcon =
     printKind === 'id' ? IdCard : printKind === 'receipt' ? Receipt : Printer;
 
@@ -81,18 +85,18 @@ export function TableRowActions({
       {onView ? (
         <LovelyActionButton
           onClick={onView}
-          ariaLabel={`Inspect ${entityLabel}`}
-          title="View details"
+          ariaLabel={`${t('common.inspect')} ${entityLabel}`}
+          title={b('View details', 'বিস্তারিত দেখুন')}
           tone="neutral"
           icon={Eye}
-          label={compact ? undefined : 'View'}
+          label={compact ? undefined : t('common.view')}
         />
       ) : null}
       {onPrint ? (
         <LovelyActionButton
           onClick={onPrint}
-          ariaLabel={`Print ${printKind} for ${entityLabel}`}
-          title={printLabel ?? 'Print / Export PDF'}
+          ariaLabel={`${t('common.print')} ${entityLabel}`}
+          title={printLabel ?? b('Print / Export PDF', 'মুদ্রণ / পিডিএফ সংরক্ষণ')}
           tone="secondary"
           icon={PrintIcon}
           label={compact ? undefined : printLabel}
@@ -101,21 +105,19 @@ export function TableRowActions({
       {onEdit ? (
         <LovelyActionButton
           onClick={onEdit}
-          ariaLabel={`Edit ${entityLabel}`}
-          title="Edit record"
+          ariaLabel={`${t('common.edit')} ${entityLabel}`}
+          title={b('Edit record', 'তথ্য সম্পাদনা করুন')}
           tone="primary"
           icon={Edit2}
-          label={compact ? undefined : undefined}
         />
       ) : null}
       {onDelete ? (
         <LovelyActionButton
           onClick={onDelete}
-          ariaLabel={`Delete ${entityLabel}`}
-          title="Delete record"
+          ariaLabel={`${t('common.delete')} ${entityLabel}`}
+          title={b('Delete record', 'তথ্য মুছুন')}
           tone="danger"
           icon={Trash2}
-          label={compact ? undefined : undefined}
         />
       ) : null}
     </div>

@@ -1,6 +1,8 @@
 export type ThemeMode = 'dark' | 'light';
 
 export type ThemeId =
+  | 'neural-kpi-dark'
+  | 'neural-kpi-light'
   | 'studio-obsidian'
   | 'midnight-cyber'
   | 'sunset-terracotta'
@@ -49,10 +51,68 @@ export interface UiTheme {
   chartGrid: string;
 }
 
-export const THEME_STORAGE_KEY = 'oakridge-erp-ui-theme-v4';
-export const DEFAULT_THEME_ID: ThemeId = 'volcanic-ember';
+export const THEME_STORAGE_KEY = 'oakridge-erp-ui-theme-v5';
+export const DEFAULT_THEME_ID: ThemeId = 'neural-kpi-dark';
 
 export const UI_THEMES: readonly UiTheme[] = [
+  {
+    id: 'neural-kpi-dark',
+    name: 'Neural KPI Dark',
+    mode: 'dark',
+    tagline: 'Deep synapse obsidian #070A12, #0E1322 cards, electric teal #00E5FF, violet #7C3AED & gold #F5C518',
+    primaryName: 'Neural Teal',
+    primary: '#00E5FF',
+    primaryRgb: '0, 229, 255',
+    primaryText: '#00E5FF',
+    onPrimary: '#070A12',
+    secondaryName: 'Synapse Violet',
+    secondary: '#7C3AED',
+    secondaryRgb: '124, 58, 237',
+    secondaryText: '#A78BFA',
+    tertiary: '#F5C518',
+    stage: '#070A12',
+    canvas: '#070A12',
+    surface: '#0E1322',
+    surfaceAlt: '#141B30',
+    surfaceGlass: 'rgba(7, 10, 18, 0.92)',
+    surfaceHover: 'rgba(0, 229, 255, 0.08)',
+    border: 'rgba(255, 255, 255, 0.08)',
+    borderStrong: 'rgba(255, 255, 255, 0.16)',
+    textPrimary: '#FFFFFF',
+    textMuted: '#D6DCEB',
+    textSubtle: '#9AA3B8',
+    gridDot: 'rgba(0, 229, 255, 0.08)',
+    chartGrid: 'rgba(255, 255, 255, 0.06)',
+  },
+  {
+    id: 'neural-kpi-light',
+    name: 'Neural KPI Light',
+    mode: 'light',
+    tagline: 'Crisp clinical neural daylight with cyan pulse, deep violet & amber gold accents',
+    primaryName: 'Cyan Pulse',
+    primary: '#0099B8',
+    primaryRgb: '0, 153, 184',
+    primaryText: '#007791',
+    onPrimary: '#FFFFFF',
+    secondaryName: 'Synapse Violet',
+    secondary: '#7C3AED',
+    secondaryRgb: '124, 58, 237',
+    secondaryText: '#6D28D9',
+    tertiary: '#D97706',
+    stage: '#EEF3FA',
+    canvas: '#F6F9FD',
+    surface: '#FFFFFF',
+    surfaceAlt: '#F1F5FA',
+    surfaceGlass: 'rgba(255, 255, 255, 0.92)',
+    surfaceHover: 'rgba(0, 153, 184, 0.06)',
+    border: 'rgba(15, 23, 42, 0.09)',
+    borderStrong: 'rgba(15, 23, 42, 0.18)',
+    textPrimary: '#0B1221',
+    textMuted: '#334155',
+    textSubtle: '#64748B',
+    gridDot: 'rgba(0, 153, 184, 0.09)',
+    chartGrid: 'rgba(15, 23, 42, 0.06)',
+  },
   {
     id: 'studio-obsidian',
     name: 'Studio Obsidian',
@@ -525,26 +585,26 @@ export const UI_THEMES: readonly UiTheme[] = [
     primaryName: 'Molten Orange',
     primary: '#F97316',
     primaryRgb: '249, 115, 22',
-    primaryText: '#FED7AA',
-    onPrimary: '#240C02',
+    primaryText: '#FDBA74',
+    onPrimary: '#1A0702',
     secondaryName: 'Magma Rose',
     secondary: '#F43F5E',
     secondaryRgb: '244, 63, 94',
-    secondaryText: '#FECDD3',
-    tertiary: '#38BDF8',
-    stage: '#EAC5B4',
+    secondaryText: '#FDA4AF',
+    tertiary: '#FBBF24',
+    stage: '#0D0705',
     canvas: '#120A07',
-    surface: '#1E120E',
-    surfaceAlt: '#170D0A',
-    surfaceGlass: 'rgba(30, 18, 14, 0.84)',
-    surfaceHover: 'rgba(249, 115, 22, 0.08)',
-    border: 'rgba(249, 115, 22, 0.18)',
-    borderStrong: 'rgba(249, 115, 22, 0.34)',
+    surface: '#1F120E',
+    surfaceAlt: '#2A1812',
+    surfaceGlass: 'rgba(24, 13, 9, 0.94)',
+    surfaceHover: 'rgba(249, 115, 22, 0.10)',
+    border: 'rgba(249, 115, 22, 0.22)',
+    borderStrong: 'rgba(249, 115, 22, 0.42)',
     textPrimary: '#FFF7ED',
-    textMuted: '#F3DDD0',
-    textSubtle: '#B89684',
-    gridDot: 'rgba(249, 115, 22, 0.11)',
-    chartGrid: '#331E18',
+    textMuted: '#F5DFD1',
+    textSubtle: '#D6B4A3',
+    gridDot: 'rgba(249, 115, 22, 0.12)',
+    chartGrid: 'rgba(255, 200, 170, 0.08)',
   },
 ] as const;
 

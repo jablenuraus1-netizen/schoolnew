@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Building2, MapPin, RotateCcw, X } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 import { DEFAULT_SCHOOL_PROFILE } from '../lib/mediaStorage';
 import type { SchoolProfile } from '../types/school';
 import { NeuronButton } from './NeuronButton';
@@ -19,6 +20,7 @@ export function SchoolProfileModal({
   onClose,
   onSave,
 }: SchoolProfileModalProps) {
+  const { b, t } = useLanguage();
   const [form, setForm] = useState<SchoolProfile>(profile);
 
   useEffect(() => {
@@ -71,16 +73,16 @@ export function SchoolProfileModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="school-profile-title"
-      className="fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-center"
+      className="fixed inset-0 z-50 flex items-end justify-center p-2 sm:items-center sm:p-4"
     >
       <div
         onClick={onClose}
         className="ui-modal-backdrop fixed inset-0 bg-black/75 backdrop-blur-sm animate-fade-in motion-reduce:animate-none"
       />
 
-      <div className="ui-modal-panel theme-surface-card relative z-10 max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl p-5 shadow-2xl animate-fade-in-up sm:p-6 motion-reduce:animate-none">
+      <div className="ui-modal-panel theme-surface-card relative z-10 max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-2xl p-4 shadow-2xl animate-fade-in-up sm:p-6 motion-reduce:animate-none">
         <div className="flex items-start justify-between gap-4 border-b border-[var(--theme-border)] pb-4">
-          <div className="flex items-center gap-3 min-w-0">
+          <div className="flex min-w-0 items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[rgba(var(--theme-primary-rgb),0.14)] text-[var(--theme-primary-text)] ring-1 ring-[rgba(var(--theme-primary-rgb),0.3)]">
               <Building2 className="h-5 w-5" aria-hidden="true" />
             </div>
@@ -89,10 +91,13 @@ export function SchoolProfileModal({
                 id="school-profile-title"
                 className="font-display text-lg font-semibold text-[var(--theme-text)]"
               >
-                School Identity, Logo &amp; Location
+                {b('School Identity, Logo & Location', 'প্রতিষ্ঠানের পরিচয়, লোগো ও ঠিকানা')}
               </h2>
               <p className="text-xs text-[var(--theme-text-subtle)]">
-                Applied across the navigation shell, ID cards, fee receipts, payslips, and transcripts
+                {b(
+                  'Applied across the navigation shell, ID cards, fee receipts, payslips, and transcripts',
+                  'মেনু, পরিচয়পত্র, বেতন রসিদ, পে-স্লিপ ও নম্বরপত্রে প্রদর্শিত হয়'
+                )}
               </p>
             </div>
           </div>
@@ -100,8 +105,8 @@ export function SchoolProfileModal({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close school identity settings"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface-alt)] text-[var(--theme-text-subtle)] transition-colors hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)]"
+            aria-label={t('common.close')}
+            className="flex h-12 w-12 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface-alt)] text-[var(--theme-text-subtle)] transition-colors hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)]"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -109,98 +114,101 @@ export function SchoolProfileModal({
 
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
           <PhotoUploadField
-            label="Official School Crest / Logo"
+            label={b('Official School Crest / Logo', 'প্রতিষ্ঠানের লোগো বা প্রতীক')}
             value={form.logoDataUrl ?? ''}
             onChange={(logoDataUrl) => setForm((prev) => ({ ...prev, logoDataUrl }))}
             previewName={form.name}
             shape="logo"
-            helperText="Displayed in the sidebar lockup, campus overview, ID passes, receipts, and PDF printouts."
+            helperText={b(
+              'Displayed in the sidebar lockup, campus overview, ID passes, receipts, and PDF printouts.',
+              'সাইডবার, ক্যাম্পাস পরিচিতি, পরিচয়পত্র, রসিদ ও মুদ্রিত নথিতে প্রদর্শিত হবে।'
+            )}
           />
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label className="block text-xs font-medium text-[var(--theme-text-muted)]">
-                Institution Name
+                {b('Institution Name', 'প্রতিষ্ঠানের নাম')}
               </label>
               <input
                 type="text"
                 value={form.name}
                 onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}
-                className="theme-input mt-1.5 h-10 w-full rounded-xl px-3.5 text-sm"
+                className="theme-input mt-1.5 min-h-[48px] sm:h-10 sm:min-h-0 w-full rounded-xl px-3.5 text-base sm:text-sm"
                 required
               />
             </div>
 
             <div>
               <label className="block text-xs font-medium text-[var(--theme-text-muted)]">
-                School Registration Code
+                {b('School Registration Code', 'প্রতিষ্ঠান কোড / ইআইআইএন')}
               </label>
               <input
                 type="text"
                 value={form.schoolCode}
                 onChange={(e) => setForm((prev) => ({ ...prev, schoolCode: e.target.value }))}
-                className="theme-input mt-1.5 h-10 w-full rounded-xl px-3.5 font-mono text-sm"
+                className="theme-input mt-1.5 min-h-[48px] sm:h-10 sm:min-h-0 w-full rounded-xl px-3.5 font-mono text-base sm:text-sm"
               />
             </div>
           </div>
 
           <div>
             <label className="block text-xs font-medium text-[var(--theme-text-muted)]">
-              Campus Tagline / Accreditation Line
+              {b('Campus Tagline / Accreditation Line', 'প্রতিষ্ঠানের স্লোগান বা স্বীকৃতি বিবরণ')}
             </label>
             <input
               type="text"
               value={form.tagline}
               onChange={(e) => setForm((prev) => ({ ...prev, tagline: e.target.value }))}
-              className="theme-input mt-1.5 h-10 w-full rounded-xl px-3.5 text-sm"
+              className="theme-input mt-1.5 min-h-[48px] sm:h-10 sm:min-h-0 w-full rounded-xl px-3.5 text-base sm:text-sm"
             />
           </div>
 
           <div>
             <label className="flex items-center gap-1.5 text-xs font-medium text-[var(--theme-text-muted)]">
               <MapPin className="h-3.5 w-3.5 text-[var(--theme-primary-text)]" aria-hidden="true" />
-              <span>Campus Street Address / Location</span>
+              <span>{b('Campus Street Address / Location', 'ক্যাম্পাসের ঠিকানা')}</span>
             </label>
             <input
               type="text"
               value={form.address}
               onChange={(e) => setForm((prev) => ({ ...prev, address: e.target.value }))}
-              className="theme-input mt-1.5 h-10 w-full rounded-xl px-3.5 text-sm"
+              className="theme-input mt-1.5 min-h-[48px] sm:h-10 sm:min-h-0 w-full rounded-xl px-3.5 text-base sm:text-sm"
             />
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div>
               <label className="block text-xs font-medium text-[var(--theme-text-muted)]">
-                Campus Phone
+                {b('Campus Phone', 'ক্যাম্পাস ফোন')}
               </label>
               <input
                 type="text"
                 value={form.phone}
                 onChange={(e) => setForm((prev) => ({ ...prev, phone: e.target.value }))}
-                className="theme-input mt-1.5 h-10 w-full rounded-xl px-3.5 font-mono text-sm"
+                className="theme-input mt-1.5 min-h-[48px] sm:h-10 sm:min-h-0 w-full rounded-xl px-3.5 font-mono text-base sm:text-sm"
               />
             </div>
             <div>
               <label className="block text-xs font-medium text-[var(--theme-text-muted)]">
-                Registrar Email
+                {b('Registrar Email', 'দাপ্তরিক ইমেইল')}
               </label>
               <input
                 type="email"
                 value={form.email}
                 onChange={(e) => setForm((prev) => ({ ...prev, email: e.target.value }))}
-                className="theme-input mt-1.5 h-10 w-full rounded-xl px-3.5 text-sm"
+                className="theme-input mt-1.5 min-h-[48px] sm:h-10 sm:min-h-0 w-full rounded-xl px-3.5 text-base sm:text-sm"
               />
             </div>
             <div>
               <label className="block text-xs font-medium text-[var(--theme-text-muted)]">
-                Website
+                {b('Website', 'ওয়েবসাইট')}
               </label>
               <input
                 type="text"
                 value={form.website}
                 onChange={(e) => setForm((prev) => ({ ...prev, website: e.target.value }))}
-                className="theme-input mt-1.5 h-10 w-full rounded-xl px-3.5 text-sm"
+                className="theme-input mt-1.5 min-h-[48px] sm:h-10 sm:min-h-0 w-full rounded-xl px-3.5 text-base sm:text-sm"
               />
             </div>
           </div>
@@ -208,24 +216,24 @@ export function SchoolProfileModal({
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label className="block text-xs font-medium text-[var(--theme-text-muted)]">
-                Principal / Dean Signatory
+                {b('Principal / Headmaster Signatory', 'অধ্যক্ষ / প্রধান শিক্ষকের নাম')}
               </label>
               <input
                 type="text"
                 value={form.principalName}
                 onChange={(e) => setForm((prev) => ({ ...prev, principalName: e.target.value }))}
-                className="theme-input mt-1.5 h-10 w-full rounded-xl px-3.5 text-sm"
+                className="theme-input mt-1.5 min-h-[48px] sm:h-10 sm:min-h-0 w-full rounded-xl px-3.5 text-base sm:text-sm"
               />
             </div>
             <div>
               <label className="block text-xs font-medium text-[var(--theme-text-muted)]">
-                Academic Year
+                {b('Academic Session', 'শিক্ষাবর্ষ')}
               </label>
               <input
                 type="text"
                 value={form.academicYear}
                 onChange={(e) => setForm((prev) => ({ ...prev, academicYear: e.target.value }))}
-                className="theme-input mt-1.5 h-10 w-full rounded-xl px-3.5 font-mono text-sm"
+                className="theme-input mt-1.5 min-h-[48px] sm:h-10 sm:min-h-0 w-full rounded-xl px-3.5 font-mono text-base sm:text-sm"
               />
             </div>
           </div>
@@ -234,22 +242,22 @@ export function SchoolProfileModal({
             <button
               type="button"
               onClick={() => setForm(DEFAULT_SCHOOL_PROFILE)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface-alt)] px-3 py-2 text-xs font-medium text-[var(--theme-text-muted)] hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)]"
+              className="inline-flex min-h-[48px] sm:min-h-[38px] items-center gap-1.5 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface-alt)] px-3 py-2 text-xs font-medium text-[var(--theme-text-muted)] hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)]"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Restore Campus Defaults</span>
+              <span>{b('Restore Defaults', 'পূর্বাবস্থায় ফেরান')}</span>
             </button>
 
-            <div className="flex items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2.5">
               <button
                 type="button"
                 onClick={onClose}
-                className="min-h-[40px] rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface-alt)] px-4 py-2 text-sm font-medium text-[var(--theme-text-muted)] hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)]"
+                className="min-h-[48px] sm:min-h-[40px] rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface-alt)] px-4 py-2 text-sm font-medium text-[var(--theme-text-muted)] hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)]"
               >
-                Cancel
+                {t('common.cancel')}
               </button>
               <NeuronButton type="submit" variant="emerald" size="md">
-                Save Campus Identity
+                {b('Save Campus Identity', 'প্রতিষ্ঠানের তথ্য সংরক্ষণ')}
               </NeuronButton>
             </div>
           </div>

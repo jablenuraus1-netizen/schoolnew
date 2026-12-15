@@ -122,6 +122,26 @@
   animation: clarvoBarGrowX 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+@media (max-width: 639px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+    min-height: 48px;
+    scroll-margin-bottom: 112px;
+  }
+}
+
+.android-touch-target {
+  min-height: 48px;
+  min-width: 48px;
+}
+
+.ui-modal-panel {
+  max-height: 90dvh;
+  padding-bottom: calc(0.25rem + env(safe-area-inset-bottom));
+}
+
 @media (prefers-reduced-motion: reduce) {
   .accordion-folder-track,
   .clarvo-card-enter,

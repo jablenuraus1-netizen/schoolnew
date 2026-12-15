@@ -142,6 +142,8 @@ function sanitizeRecordFields<T extends object>(record: T): Record<string, unkno
   return output;
 }
 
+export type AppLanguage = 'en' | 'bn';
+
 export async function ensureUserWorkspace(user: User): Promise<void> {
   const userPath = `users/${user.uid}`;
   const privatePath = `users/${user.uid}/private/info`;
@@ -176,6 +178,48 @@ export async function ensureUserWorkspace(user: User): Promise<void> {
     }
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, privatePath);
+  }
+}
+
+export async function fetchUserLanguagePreference(
+  uid: string
+): Promise<AppLanguage | null> {
+  const prefPath = `users/${uid}/private/preferences`;
+  try {
+    const prefRef = doc(db, 'users', uid, 'private', 'preferences');
+    const snap = await getDoc(prefRef);
+    if (!snap.exists()) {
+      return null;
+    }
+    const lang = snap.data()?.['language'];
+    return lang === 'bn' || lang === 'en' ? lang : null;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.GET, prefPath);
+  }
+}
+
+export async function saveUserLanguagePreference(
+  uid: string,
+  language: AppLanguage
+): Promise<void> {
+  const prefPath = `users/${uid}/private/preferences`;
+  try {
+    const prefRef = doc(db, 'users', uid, 'private', 'preferences');
+    const snap = await getDoc(prefRef);
+    if (snap.exists()) {
+      await updateDoc(prefRef, {
+        language,
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      await setDoc(prefRef, {
+        uid,
+        language,
+        updatedAt: serverTimestamp(),
+      });
+    }
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, prefPath);
   }
 }
 

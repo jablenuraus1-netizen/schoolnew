@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Plus, RotateCcw, Search, ShieldCheck } from 'lucide-react';
+import { useLanguage } from '../../context/LanguageContext';
 import { PageLayout } from '../../layouts/PageLayout';
 import type { IncidentRecord, IncidentType } from '../../types/school';
 import { Card } from '../Card';
@@ -7,7 +8,7 @@ import { DeleteConfirmModal } from '../DeleteConfirmModal';
 import { EntityFormModal } from '../EntityFormModal';
 import type { FieldConfig } from '../EntityFormModal';
 import { PageHeader } from '../PageHeader';
-import { StatCard } from '../StatCard';
+import { NeuralKpiGrid, StatCard } from '../StatCard';
 import { Table } from '../Table';
 import type { TableColumn } from '../Table';
 import { TableRowActions } from '../TableActionButtons';
@@ -26,24 +27,6 @@ type IncidentFormValues = {
   reportedBy: string;
   description: string;
 };
-
-const INCIDENT_FIELDS: Array<FieldConfig<IncidentFormValues>> = [
-  { key: 'date', label: 'Incident Date', type: 'date' },
-  { key: 'studentName', label: 'Student Name', type: 'text', placeholder: 'e.g. Chloe Bennett' },
-  {
-    key: 'type',
-    label: 'Record Type',
-    type: 'select',
-    options: ['Positive', 'Warning'],
-  },
-  { key: 'reportedBy', label: 'Reported By', type: 'text', placeholder: 'e.g. Samuel Boateng' },
-  {
-    key: 'description',
-    label: 'Description',
-    type: 'textarea',
-    placeholder: 'Describe student conduct, commendation, or follow-up plan...',
-  },
-];
 
 const EMPTY_FORM: IncidentFormValues = {
   date: '2026-12-12',
@@ -64,11 +47,46 @@ export function BehaviorView({
   onUpdateIncident,
   onDeleteIncident,
 }: BehaviorViewProps) {
+  const { b, n, formatDhakaDate, localizeValue } = useLanguage();
   const [search, setSearch] = useState<string>('');
   const [typeFilter, setTypeFilter] = useState<'All' | IncidentType>('All');
   const [formOpen, setFormOpen] = useState<boolean>(false);
   const [editingIncident, setEditingIncident] = useState<IncidentRecord | null>(null);
   const [deletingIncident, setDeletingIncident] = useState<IncidentRecord | null>(null);
+
+  const incidentFields = useMemo<Array<FieldConfig<IncidentFormValues>>>(
+    () => [
+      { key: 'date', label: b('Incident Date', 'তারিখ'), type: 'date' },
+      {
+        key: 'studentName',
+        label: b('Student Name', 'শিক্ষার্থীর নাম'),
+        type: 'text',
+        placeholder: b('e.g. Mushfiqur Rahman', 'যেমন: মুশফিকুর রহমান'),
+      },
+      {
+        key: 'type',
+        label: b('Record Type', 'নথির ধরন'),
+        type: 'select',
+        options: ['Positive', 'Warning'],
+      },
+      {
+        key: 'reportedBy',
+        label: b('Reported By', 'প্রতিবেদনকারী শিক্ষক'),
+        type: 'text',
+        placeholder: b('e.g. Nazmul Huda', 'যেমন: নাজমুল হুদা'),
+      },
+      {
+        key: 'description',
+        label: b('Description', 'বিবরণ'),
+        type: 'textarea',
+        placeholder: b(
+          'Describe student conduct, commendation, or follow-up plan...',
+          'শিক্ষার্থীর আচরণ, প্রশংসাপত্র বা পরবর্তী পদক্ষেপের বিবরণ লিখুন...'
+        ),
+      },
+    ],
+    [b]
+  );
 
   const counts = useMemo(() => {
     const positive = incidents.filter((i) => i.type === 'Positive').length;
@@ -108,7 +126,7 @@ export function BehaviorView({
   const columns: Array<TableColumn<IncidentRecord>> = [
     {
       key: 'student',
-      header: 'Student & Reporter',
+      header: b('Student & Reporter', 'শিক্ষার্থী ও প্রতিবেদনকারী'),
       minWidth: '180px',
       sortable: true,
       sortValue: (item) => item.studentName,
@@ -116,34 +134,36 @@ export function BehaviorView({
         <div>
           <p className="m-0 font-semibold text-[var(--text)] wrap-anywhere">{item.studentName}</p>
           <p className="m-0 text-[12px] text-[var(--text-muted)] wrap-anywhere">
-            By {item.reportedBy}
+            {b('By', 'প্রতিবেদক:')} {item.reportedBy}
           </p>
         </div>
       ),
     },
     {
       key: 'date',
-      header: 'Date',
+      header: b('Date', 'তারিখ'),
       sortable: true,
       sortValue: (item) => item.date,
       render: (item) => (
         <span className="font-mono text-[12px] text-[var(--text-muted)] tabular-nums">
-          {item.date}
+          {formatDhakaDate(item.date)}
         </span>
       ),
     },
     {
       key: 'description',
-      header: 'Description',
+      header: b('Description', 'বিবরণ'),
       minWidth: '220px',
       wrap: true,
       render: (item) => (
-        <span className="text-[var(--text-muted)] wrap-anywhere">{item.description}</span>
+        <span className="text-[var(--text-muted)] wrap-anywhere">
+          {localizeValue(item.description)}
+        </span>
       ),
     },
     {
       key: 'type',
-      header: 'Type',
+      header: b('Type', 'ধরন'),
       align: 'right',
       sortable: true,
       sortValue: (item) => item.type,
@@ -151,13 +171,13 @@ export function BehaviorView({
         <span
           className={`inline-flex items-center rounded-[var(--radius-sm)] px-2 py-0.5 text-[12px] font-medium ${TYPE_BADGE[item.type]}`}
         >
-          {item.type}
+          {localizeValue(item.type)}
         </span>
       ),
     },
     {
       key: 'actions',
-      header: 'Actions',
+      header: b('Actions', 'কার্যক্রম'),
       align: 'right',
       render: (item) => (
         <TableRowActions
@@ -176,8 +196,11 @@ export function BehaviorView({
   return (
     <PageLayout>
       <PageHeader
-        title="Behavior & Student Conduct"
-        subtitle="Record positive merit commendations, conduct advisories, and faculty follow-up notes"
+        title={b('Behavior & Student Conduct', 'আচরণ ও শৃঙ্খলা নথি')}
+        subtitle={b(
+          'Record positive merit commendations, conduct advisories, and faculty follow-up notes',
+          'শিক্ষার্থীদের কৃতিত্ব প্রশংসা, শৃঙ্খলা সংক্রান্ত সতর্কতা এবং শিক্ষকের পর্যবেক্ষণ নথিভুক্ত করুন'
+        )}
         actions={
           <button
             type="button"
@@ -185,43 +208,52 @@ export function BehaviorView({
               setEditingIncident(null);
               setFormOpen(true);
             }}
-            className="inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-[var(--on-accent)] hover:opacity-95"
+            className="inline-flex min-h-[48px] sm:h-10 sm:min-h-0 shrink-0 items-center gap-2 whitespace-nowrap rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-[var(--on-accent)] hover:opacity-95"
           >
             <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>Log Record</span>
+            <span>{b('Log Record', 'নতুন নথি যোগ')}</span>
           </button>
         }
       />
 
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <NeuralKpiGrid totalNeurons={3}>
         <StatCard
-          label="Logged Entries"
-          value={counts.total}
+          neuronNumber={1}
+          label={b('Logged Entries', 'মোট আচরণ নথি')}
+          value={n(counts.total)}
+          line1={b('Conduct ledger', 'আচরণ খতিয়ান')}
+          line2={b('Show all entries', 'সকল নথি দেখুন')}
           icon={ShieldCheck}
-          tone="accent"
+          tone="teal"
           active={typeFilter === 'All'}
           onClick={() => setTypeFilter('All')}
         />
         <StatCard
-          label="Positive Recognition"
-          value={counts.positive}
+          neuronNumber={2}
+          label={b('Positive Recognition', 'প্রশংসামূলক নথি')}
+          value={n(counts.positive)}
+          line1={b('Commendations', 'কৃতিত্ব ও প্রশংসা')}
+          line2={b('Filter positive logs', 'প্রশংসামূলক নথি দেখুন')}
           icon={ShieldCheck}
-          tone="success"
+          tone="gold"
           active={typeFilter === 'Positive'}
           onClick={() => setTypeFilter((prev) => (prev === 'Positive' ? 'All' : 'Positive'))}
         />
         <StatCard
-          label="Conduct Warnings"
-          value={counts.warning}
+          neuronNumber={3}
+          label={b('Conduct Warnings', 'সতর্কতামূলক নথি')}
+          value={n(counts.warning)}
+          line1={b('Advisories issued', 'প্রদত্ত সতর্কতা')}
+          line2={b('Filter warnings', 'সতর্কতা নথি দেখুন')}
           icon={ShieldCheck}
-          tone="danger"
+          tone="violet"
           active={typeFilter === 'Warning'}
           onClick={() => setTypeFilter((prev) => (prev === 'Warning' ? 'All' : 'Warning'))}
         />
-      </section>
+      </NeuralKpiGrid>
 
       <Card>
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="relative flex-1">
             <Search
               className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
@@ -231,22 +263,22 @@ export function BehaviorView({
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search student, reporter, or notes..."
-              aria-label="Search behavior logs"
-              className="theme-input h-10 w-full rounded-[var(--radius-sm)] pl-10 pr-4 text-[14px]"
+              placeholder={b('Search student, reporter, or notes...', 'শিক্ষার্থী, শিক্ষক বা বিবরণ খুঁজুন...')}
+              aria-label={b('Search behavior logs', 'আচরণ নথি অনুসন্ধান')}
+              className="theme-input min-h-[48px] sm:h-10 sm:min-h-0 w-full rounded-[var(--radius-sm)] pl-10 pr-4 text-base sm:text-[14px]"
             />
           </div>
 
           <select
             id="behavior-type-filter"
-            aria-label="Filter incidents by type"
+            aria-label={b('Filter incidents by type', 'ধরন অনুযায়ী নথি ছাঁকুন')}
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value as 'All' | IncidentType)}
-            className="theme-input h-10 rounded-[var(--radius-sm)] px-3 text-[14px]"
+            className="theme-input min-h-[48px] sm:h-10 sm:min-h-0 w-full sm:w-auto rounded-[var(--radius-sm)] px-3 text-base sm:text-[14px]"
           >
             {(['All', 'Positive', 'Warning'] as const).map((type) => (
               <option key={type} value={type}>
-                {type === 'All' ? 'All Records' : type}
+                {type === 'All' ? b('All Records', 'সকল নথি') : localizeValue(type)}
               </option>
             ))}
           </select>
@@ -254,16 +286,19 @@ export function BehaviorView({
 
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--text-muted)]">
           <span>
-            Showing {filteredIncidents.length} of {incidents.length} conduct entries
+            {b(
+              `Showing ${filteredIncidents.length} of ${incidents.length} conduct entries`,
+              `${n(incidents.length)}টি নথির মধ্যে ${n(filteredIncidents.length)}টি প্রদর্শিত`
+            )}
           </span>
           {hasFilters ? (
             <button
               type="button"
               onClick={resetFilters}
-              className="inline-flex items-center gap-1 font-medium text-[var(--accent-text)] hover:underline"
+              className="inline-flex min-h-[40px] items-center gap-1 font-medium text-[var(--accent-text)] hover:underline"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Reset filters</span>
+              <span>{b('Reset filters', 'ছাঁকনি মুছুন')}</span>
             </button>
           ) : null}
         </div>
@@ -274,16 +309,19 @@ export function BehaviorView({
         columns={columns}
         getRowKey={(item) => item.id}
         emptyIcon={ShieldCheck}
-        emptyTitle="No conduct records found"
-        emptyMessage="Adjust the filter or log a positive recognition or warning."
+        emptyTitle={b('No conduct records found', 'কোনো আচরণ নথি পাওয়া যায়নি')}
+        emptyMessage={b(
+          'Adjust the filter or log a positive recognition or warning.',
+          'ছাঁকনি পরিবর্তন করুন অথবা নতুন প্রশংসা বা সতর্কতা নথিভুক্ত করুন।'
+        )}
         emptyAction={
           hasFilters ? (
             <button
               type="button"
               onClick={resetFilters}
-              className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2 text-[13px] font-medium text-[var(--text)] hover:border-[var(--accent)]"
+              className="min-h-[48px] sm:min-h-[38px] rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2 text-[13px] font-medium text-[var(--text)] hover:border-[var(--accent)]"
             >
-              Reset Filters
+              {b('Reset Filters', 'ছাঁকনি মুছুন')}
             </button>
           ) : undefined
         }
@@ -292,17 +330,24 @@ export function BehaviorView({
           <span
             className={`inline-flex items-center rounded-[var(--radius-sm)] px-2 py-0.5 text-[12px] font-medium ${TYPE_BADGE[item.type]}`}
           >
-            {item.type}
+            {localizeValue(item.type)}
           </span>
         )}
       />
 
       <EntityFormModal<IncidentFormValues>
         open={formOpen}
-        title={editingIncident ? 'Edit Conduct Record' : 'Log Conduct Record'}
-        subtitle="Positive student recognitions or behavioral warnings"
-        submitLabel={editingIncident ? 'Save Record' : 'Log Record'}
-        fields={INCIDENT_FIELDS}
+        title={
+          editingIncident
+            ? b('Edit Conduct Record', 'আচরণ নথি সম্পাদনা')
+            : b('Log Conduct Record', 'নতুন আচরণ নথি যোগ')
+        }
+        subtitle={b(
+          'Positive student recognitions or behavioral warnings',
+          'শিক্ষার্থীদের প্রশংসামূলক অর্জন অথবা শৃঙ্খলা সংক্রান্ত সতর্কতা'
+        )}
+        submitLabel={editingIncident ? b('Save Record', 'সংরক্ষণ করুন') : b('Log Record', 'নথি যোগ করুন')}
+        fields={incidentFields}
         initialValues={initialValues}
         onClose={() => {
           setFormOpen(false);
@@ -333,10 +378,10 @@ export function BehaviorView({
 
       <DeleteConfirmModal
         open={deletingIncident !== null}
-        entityType="Behavior Record"
+        entityType={b('Behavior Record', 'আচরণ নথি')}
         itemLabel={
           deletingIncident
-            ? `${deletingIncident.studentName} (${deletingIncident.date})`
+            ? `${deletingIncident.studentName} (${formatDhakaDate(deletingIncident.date)})`
             : ''
         }
         onClose={() => setDeletingIncident(null)}

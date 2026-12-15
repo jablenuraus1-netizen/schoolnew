@@ -22,6 +22,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { useLanguage } from '../../context/LanguageContext';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 import { PageLayout } from '../../layouts/PageLayout';
 import type { GradeBand, Student } from '../../types/school';
@@ -36,7 +37,7 @@ import {
   InteractiveLegend,
 } from '../InteractiveChart';
 import { PageHeader } from '../PageHeader';
-import { StatCard } from '../StatCard';
+import { NeuralKpiGrid, StatCard } from '../StatCard';
 import { Table } from '../Table';
 import type { TableColumn } from '../Table';
 import { TableRowActions } from '../TableActionButtons';
@@ -74,36 +75,6 @@ type NewAttendanceStudentForm = {
   participationScore: number;
 };
 
-const EDIT_FIELDS: Array<FieldConfig<AttendanceEditForm>> = [
-  {
-    key: 'presentStatus',
-    label: 'Today Check-In Status',
-    type: 'select',
-    options: ['Present', 'Absent'],
-  },
-  { key: 'attendanceRate', label: 'Term Attendance Rate (%)', type: 'number', min: 0, max: 100 },
-  { key: 'participationScore', label: 'Participation Score (%)', type: 'number', min: 0, max: 100 },
-  {
-    key: 'counselorNote',
-    label: 'Attendance Note',
-    type: 'textarea',
-    placeholder: 'Excused medical absence, late pass, or check-in note...',
-  },
-];
-
-const ADD_FIELDS: Array<FieldConfig<NewAttendanceStudentForm>> = [
-  { key: 'name', label: 'Student Name', type: 'text', placeholder: 'e.g. Jordan Mercer' },
-  { key: 'grade', label: 'Grade (6–12)', type: 'number', min: 6, max: 12 },
-  { key: 'homeroom', label: 'Homeroom', type: 'text', placeholder: 'e.g. Room B-205' },
-  {
-    key: 'presentStatus',
-    label: 'Today Check-In',
-    type: 'select',
-    options: ['Present', 'Absent'],
-  },
-  { key: 'participationScore', label: 'Participation Score (%)', type: 'number', min: 0, max: 100 },
-];
-
 interface CohortPoint {
   gradeNum: GradeBand;
   grade: string;
@@ -112,11 +83,11 @@ interface CohortPoint {
   detail: string;
 }
 
-const GRADES: GradeBand[] = [6, 7, 8, 9, 10, 11, 12];
+const BASE_GRADES: GradeBand[] = [6, 7, 8, 9, 10, 11, 12];
 
 function toGradeBand(num: number): GradeBand {
-  if (num === 6 || num === 7 || num === 8 || num === 9 || num === 10 || num === 11 || num === 12) {
-    return num;
+  if (num >= 1 && num <= 12) {
+    return Math.round(num) as GradeBand;
   }
   return 9;
 }
@@ -131,6 +102,7 @@ export function AttendanceView({
   onResetSampleData,
 }: AttendanceViewProps) {
   const prefersReducedMotion = usePrefersReducedMotion();
+  const { b, n, formatGrade, formatPercent, localizeValue } = useLanguage();
 
   const [search, setSearch] = useState<string>('');
   const [presenceFilter, setPresenceFilter] = useState<'All' | 'Present' | 'Absent'>('All');
@@ -140,6 +112,85 @@ export function AttendanceView({
   const [addOpen, setAddOpen] = useState<boolean>(false);
   const [editingStudent, setEditingStudent] = useState<Student | null>(null);
   const [deletingStudent, setDeletingStudent] = useState<Student | null>(null);
+
+  const grades = useMemo<GradeBand[]>(() => {
+    const set = new Set<GradeBand>(BASE_GRADES);
+    for (const s of students) set.add(s.grade);
+    return Array.from(set).sort((a, bVal) => a - bVal);
+  }, [students]);
+
+  const editFields = useMemo<Array<FieldConfig<AttendanceEditForm>>>(
+    () => [
+      {
+        key: 'presentStatus',
+        label: b('Today Check-In Status', 'আজকের উপস্থিতি অবস্থা'),
+        type: 'select',
+        options: ['Present', 'Absent'],
+      },
+      {
+        key: 'attendanceRate',
+        label: b('Term Attendance Rate (%)', 'সাময়িক উপস্থিতির হার (%)'),
+        type: 'number',
+        min: 0,
+        max: 100,
+      },
+      {
+        key: 'participationScore',
+        label: b('Participation Score (%)', 'শ্রেণিকক্ষ অংশগ্রহণ (%)'),
+        type: 'number',
+        min: 0,
+        max: 100,
+      },
+      {
+        key: 'counselorNote',
+        label: b('Attendance Note', 'উপস্থিতি সংক্রান্ত মন্তব্য'),
+        type: 'textarea',
+        placeholder: b(
+          'Excused medical absence, late pass, or check-in note...',
+          'চিকিৎসাজনিত অনুপস্থিতি, বিলম্ব অনুমতি বা মন্তব্য লিখুন...'
+        ),
+      },
+    ],
+    [b]
+  );
+
+  const addFields = useMemo<Array<FieldConfig<NewAttendanceStudentForm>>>(
+    () => [
+      {
+        key: 'name',
+        label: b('Student Name', 'শিক্ষার্থীর নাম'),
+        type: 'text',
+        placeholder: b('e.g. Nusrat Jahan', 'যেমন: নুসরাত জাহান'),
+      },
+      {
+        key: 'grade',
+        label: b('Grade (1–12)', 'শ্রেণি (১–১২)'),
+        type: 'number',
+        min: 1,
+        max: 12,
+      },
+      {
+        key: 'homeroom',
+        label: b('Homeroom', 'শ্রেণিকক্ষ ও শাখা'),
+        type: 'text',
+        placeholder: b('e.g. Room B-205', 'যেমন: কক্ষ খ-২০৫'),
+      },
+      {
+        key: 'presentStatus',
+        label: b('Today Check-In', 'আজকের উপস্থিতি'),
+        type: 'select',
+        options: ['Present', 'Absent'],
+      },
+      {
+        key: 'participationScore',
+        label: b('Participation Score (%)', 'অংশগ্রহণের নম্বর (%)'),
+        type: 'number',
+        min: 0,
+        max: 100,
+      },
+    ],
+    [b]
+  );
 
   const summary = useMemo(() => {
     const total = students.length;
@@ -173,15 +224,15 @@ export function AttendanceView({
   }, [students, search, presenceFilter, gradeFilter]);
 
   const cohortChartData: CohortPoint[] = useMemo(() => {
-    return GRADES.map((grade) => {
+    return grades.map((grade) => {
       const group = students.filter((s) => s.grade === grade);
       if (group.length === 0) {
         return {
           gradeNum: grade,
-          grade: `Gr ${grade}`,
+          grade: b(`Gr ${grade}`, `${n(grade)}ম`),
           presentRate: 0,
           participation: 0,
-          detail: 'No students enrolled',
+          detail: b('No students enrolled', 'কোনো শিক্ষার্থী ভর্তি নেই'),
         };
       }
       const presentCount = group.filter((s) => s.presentToday).length;
@@ -191,13 +242,16 @@ export function AttendanceView({
       );
       return {
         gradeNum: grade,
-        grade: `Gr ${grade}`,
+        grade: b(`Gr ${grade}`, `${n(grade)}ম`),
         presentRate,
         participation,
-        detail: `${presentCount}/${group.length} checked in today`,
+        detail: b(
+          `${presentCount}/${group.length} checked in today`,
+          `আজ ${n(presentCount)}/${n(group.length)} জন উপস্থিত`
+        ),
       };
     });
-  }, [students]);
+  }, [students, grades, b, n]);
 
   const toggleSeries = (key: string): void => {
     setHiddenSeries((prev) => {
@@ -242,7 +296,7 @@ export function AttendanceView({
   const columns: Array<TableColumn<Student>> = [
     {
       key: 'student',
-      header: 'Student',
+      header: b('Student', 'শিক্ষার্থী'),
       minWidth: '200px',
       sortable: true,
       sortValue: (s) => s.name,
@@ -252,7 +306,7 @@ export function AttendanceView({
           <div className="min-w-0">
             <p className="m-0 font-semibold text-[var(--text)] wrap-anywhere">{student.name}</p>
             <p className="m-0 font-mono text-[12px] text-[var(--text-muted)] tabular-nums">
-              {student.attendanceRate}% term rate
+              {formatPercent(student.attendanceRate)} {b('term rate', 'সাময়িক হার')}
             </p>
           </div>
         </div>
@@ -260,18 +314,18 @@ export function AttendanceView({
     },
     {
       key: 'placement',
-      header: 'Placement',
+      header: b('Placement', 'শ্রেণি ও শাখা'),
       sortable: true,
       sortValue: (s) => s.grade,
       render: (student) => (
         <span className="font-mono text-[12px] text-[var(--text-muted)] tabular-nums">
-          Grade {student.grade} · {student.homeroom}
+          {formatGrade(student.grade)} · {localizeValue(student.homeroom)}
         </span>
       ),
     },
     {
       key: 'checkin',
-      header: 'Check-In',
+      header: b('Check-In', 'হাজিরা'),
       sortable: true,
       sortValue: (s) => (s.presentToday ? 1 : 0),
       render: (student) => (
@@ -279,19 +333,19 @@ export function AttendanceView({
           type="button"
           onClick={() => onTogglePresent(student.id)}
           aria-pressed={student.presentToday}
-          className={`min-h-[34px] rounded-[var(--radius-sm)] px-3 py-1 text-[12px] font-semibold transition-colors ${
+          className={`min-h-[48px] sm:min-h-[36px] rounded-[var(--radius-sm)] px-3.5 py-1.5 text-[12px] font-semibold transition-colors ${
             student.presentToday
               ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-500/30 hover:bg-emerald-500/25'
               : 'bg-rose-500/15 text-rose-700 dark:text-rose-300 ring-1 ring-rose-500/30 hover:bg-rose-500/25'
           }`}
         >
-          {student.presentToday ? 'Present' : 'Absent'}
+          {student.presentToday ? b('Present', 'উপস্থিত') : b('Absent', 'অনুপস্থিত')}
         </button>
       ),
     },
     {
       key: 'participation',
-      header: 'Participation',
+      header: b('Participation', 'অংশগ্রহণ'),
       minWidth: '240px',
       mobileFullWidth: true,
       sortable: true,
@@ -300,42 +354,42 @@ export function AttendanceView({
         <div className="flex items-center gap-2">
           <button
             type="button"
-            aria-label={`Decrease participation for ${student.name}`}
+            aria-label={`${b('Decrease participation for', 'অংশগ্রহণ কমান')}: ${student.name}`}
             onClick={() =>
               onUpdateParticipation(student.id, Math.max(0, student.participationScore - 5))
             }
-            className="flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text-muted)] hover:text-[var(--text)] sm:h-[36px] sm:w-[36px]"
+            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text-muted)] hover:text-[var(--text)] sm:h-9 sm:w-9"
           >
-            <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+            <Minus className="h-4 w-4" aria-hidden="true" />
           </button>
           <input
             type="range"
             min={0}
             max={100}
             value={student.participationScore}
-            aria-label={`Participation slider for ${student.name}`}
+            aria-label={`${b('Participation slider for', 'অংশগ্রহণের মাত্রা')}: ${student.name}`}
             onChange={(e) => onUpdateParticipation(student.id, Number(e.target.value))}
-            className="h-2 min-w-[76px] flex-1 cursor-pointer accent-[var(--accent)]"
+            className="h-3 min-w-[76px] flex-1 cursor-pointer accent-[var(--accent)]"
           />
           <button
             type="button"
-            aria-label={`Increase participation for ${student.name}`}
+            aria-label={`${b('Increase participation for', 'অংশগ্রহণ বাড়ান')}: ${student.name}`}
             onClick={() =>
               onUpdateParticipation(student.id, Math.min(100, student.participationScore + 5))
             }
-            className="flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text-muted)] hover:text-[var(--text)] sm:h-[36px] sm:w-[36px]"
+            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text-muted)] hover:text-[var(--text)] sm:h-9 sm:w-9"
           >
-            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+            <Plus className="h-4 w-4" aria-hidden="true" />
           </button>
           <span className="w-12 shrink-0 text-right font-mono text-[12px] font-semibold text-[var(--accent-text)] tabular-nums">
-            {student.participationScore}%
+            {formatPercent(student.participationScore)}
           </span>
         </div>
       ),
     },
     {
       key: 'actions',
-      header: 'Actions',
+      header: b('Actions', 'কার্যক্রম'),
       align: 'right',
       render: (student) => (
         <TableRowActions
@@ -351,101 +405,126 @@ export function AttendanceView({
   return (
     <PageLayout>
       <PageHeader
-        title="Attendance & Live Roll Call"
-        subtitle="Real-time daily check-in tracking, participation scoring, and grade cohort presence curves"
+        title={b('Attendance & Live Roll Call', 'দৈনিক উপস্থিতি ও হাজিরা')}
+        subtitle={b(
+          'Real-time daily check-in tracking, participation scoring, and grade cohort presence curves',
+          'তাৎক্ষণিক দৈনিক হাজিরা গ্রহণ, শ্রেণিকক্ষ অংশগ্রহণ এবং শ্রেণিভিত্তিক উপস্থিতির হার পর্যবেক্ষণ'
+        )}
         actions={
-          <>
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={onResetSampleData}
-              className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] px-3 text-[14px] font-medium text-[var(--text)] hover:bg-[var(--surface-2)]"
+              className="inline-flex min-h-[48px] sm:h-10 sm:min-h-0 items-center gap-2 whitespace-nowrap rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] px-3 text-[14px] font-medium text-[var(--text)] hover:bg-[var(--surface-2)]"
             >
               <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Reset Roll Call</span>
+              <span>{b('Reset Roll Call', 'হাজিরা রিসেট')}</span>
             </button>
             <button
               type="button"
               onClick={() => setAddOpen(true)}
-              className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-[var(--on-accent)] hover:opacity-95"
+              className="inline-flex min-h-[48px] sm:h-10 sm:min-h-0 items-center gap-2 whitespace-nowrap rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-[var(--on-accent)] hover:opacity-95"
             >
               <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Add Entry</span>
+              <span>{b('Add Entry', 'নতুন এন্ট্রি')}</span>
             </button>
-          </>
+          </div>
         }
       />
 
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <NeuralKpiGrid totalNeurons={4}>
         <StatCard
-          label="Present Today"
-          value={`${summary.presentCount}/${summary.total}`}
-          caption="Filter present"
+          neuronNumber={1}
+          label={b('Present Today', 'আজকের উপস্থিতি')}
+          value={`${n(summary.presentCount)}/${n(summary.total)}`}
+          line1={b(
+            `${summary.livePresenceRate.toFixed(1)}% checked in`,
+            `${formatPercent(summary.livePresenceRate, 1)} উপস্থিত`
+          )}
+          line2={b('Filter present learners', 'উপস্থিত শিক্ষার্থী দেখুন')}
+          caption={b('Filter present', 'উপস্থিত')}
           icon={UserCheck}
-          tone="success"
+          tone="teal"
           active={presenceFilter === 'Present'}
           onClick={() =>
             setPresenceFilter((prev) => (prev === 'Present' ? 'All' : 'Present'))
           }
         />
         <StatCard
-          label="Live Presence Rate"
-          value={`${summary.livePresenceRate.toFixed(1)}%`}
+          neuronNumber={2}
+          label={b('Live Presence Rate', 'উপস্থিতির হার')}
+          value={formatPercent(summary.livePresenceRate, 1)}
+          line1={b('Homeroom pulse', 'শ্রেণিকক্ষ পর্যবেক্ষণ')}
+          line2={b('Daily attendance ratio', 'দৈনিক উপস্থিতির অনুপাত')}
           icon={Activity}
-          tone="accent"
+          tone="teal"
         />
         <StatCard
-          label="Avg Participation"
-          value={`${summary.avgParticipation.toFixed(1)}%`}
+          neuronNumber={3}
+          label={b('Avg Participation', 'গড় অংশগ্রহণ')}
+          value={formatPercent(summary.avgParticipation, 1)}
+          line1={b('Classroom engagement', 'শ্রেণিকক্ষ সক্রিয়তা')}
+          line2={b('Active term average', 'চলতি সাময়িকের গড়')}
           icon={Activity}
-          tone="accent"
+          tone="violet"
         />
         <StatCard
-          label="Absent Follow-Up"
+          neuronNumber={4}
+          label={b('Absent Follow-Up', 'অনুপস্থিত শিক্ষার্থী')}
           value={summary.absentCount}
-          caption="Filter absent"
+          line1={
+            summary.absentCount > 0
+              ? b('Requires check-in', 'খোঁজ নেওয়া প্রয়োজন')
+              : b('Full attendance', 'শতভাগ উপস্থিত')
+          }
+          line2={b('Filter absent roster', 'অনুপস্থিত তালিকা দেখুন')}
+          caption={b('Filter absent', 'অনুপস্থিত')}
           icon={UserX}
-          tone={summary.absentCount > 0 ? 'warning' : 'success'}
+          tone={summary.absentCount > 0 ? 'gold' : 'teal'}
           active={presenceFilter === 'Absent'}
           onClick={() =>
             setPresenceFilter((prev) => (prev === 'Absent' ? 'All' : 'Absent'))
           }
         />
-      </section>
+      </NeuralKpiGrid>
 
       <Card
-        title="Grade Cohort Live Snapshot"
-        subtitle="Live presence vs participation across grades 6–12 · Click any grade to filter roll call"
+        title={b('Grade Cohort Live Snapshot', 'শ্রেণিভিত্তিক উপস্থিতি ও অংশগ্রহণ')}
+        subtitle={b(
+          'Live presence vs participation across grades · Click any grade to filter roll call',
+          'সকল শ্রেণির উপস্থিতি ও অংশগ্রহণের তুলনা · তালিকা ছাঁকতে শ্রেণিতে ক্লিক করুন'
+        )}
         action={
           <div
             role="group"
-            aria-label="Attendance chart type"
+            aria-label={b('Attendance chart type', 'চার্টের ধরন')}
             className="inline-flex rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] p-0.5"
           >
             <button
               type="button"
               onClick={() => setChartType('area')}
               aria-pressed={chartType === 'area'}
-              className={`inline-flex h-8 items-center gap-1 rounded-[calc(var(--radius-sm)-2px)] px-2.5 text-[12px] font-medium transition-colors ${
+              className={`inline-flex min-h-[44px] sm:min-h-0 sm:h-8 items-center gap-1 rounded-[calc(var(--radius-sm)-2px)] px-3 text-[12px] font-medium transition-colors ${
                 chartType === 'area'
                   ? 'bg-[var(--accent)] text-[var(--on-accent)]'
                   : 'text-[var(--text-muted)] hover:text-[var(--text)]'
               }`}
             >
               <TrendingUp className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Area</span>
+              <span>{b('Area', 'ক্ষেত্র')}</span>
             </button>
             <button
               type="button"
               onClick={() => setChartType('bar')}
               aria-pressed={chartType === 'bar'}
-              className={`inline-flex h-8 items-center gap-1 rounded-[calc(var(--radius-sm)-2px)] px-2.5 text-[12px] font-medium transition-colors ${
+              className={`inline-flex min-h-[44px] sm:min-h-0 sm:h-8 items-center gap-1 rounded-[calc(var(--radius-sm)-2px)] px-3 text-[12px] font-medium transition-colors ${
                 chartType === 'bar'
                   ? 'bg-[var(--accent)] text-[var(--on-accent)]'
                   : 'text-[var(--text-muted)] hover:text-[var(--text)]'
               }`}
             >
               <BarChart3 className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Bars</span>
+              <span>{b('Bars', 'স্তম্ভ')}</span>
             </button>
           </div>
         }
@@ -453,20 +532,20 @@ export function AttendanceView({
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
           <InteractiveLegend
             items={[
-              { key: 'presentRate', label: 'Present Today %', color: 'var(--accent)' },
-              { key: 'participation', label: 'Participation %', color: 'var(--success)' },
+              { key: 'presentRate', label: b('Present Today %', 'আজকের উপস্থিতি %'), color: 'var(--accent)' },
+              { key: 'participation', label: b('Participation %', 'অংশগ্রহণ %'), color: 'var(--success)' },
             ]}
             hiddenKeys={hiddenSeries}
             onToggle={toggleSeries}
           />
         </div>
 
-        <div className="h-[230px] w-full">
-          <ResponsiveContainer width="100%" height={230}>
+        <div className="h-[235px] min-w-0 w-full">
+          <ResponsiveContainer width="100%" height={235}>
             {chartType === 'area' ? (
               <AreaChart
                 data={cohortChartData}
-                margin={{ top: 10, right: 12, left: -16, bottom: 0 }}
+                margin={{ top: 10, right: 8, left: 0, bottom: 0 }}
                 onClick={(state) => {
                   const lbl = state?.activeLabel;
                   const match = cohortChartData.find((c) => c.grade === String(lbl ?? ''));
@@ -491,24 +570,25 @@ export function AttendanceView({
                 <XAxis
                   dataKey="grade"
                   stroke="var(--text-muted)"
-                  tick={{ fill: 'var(--text-muted)', fontSize: 12 }}
+                  tick={{ fill: 'var(--text-muted)', fontSize: 11 }}
                   tickLine={false}
                   axisLine={false}
                 />
                 <YAxis
+                  width={42}
                   domain={[0, 100]}
                   stroke="var(--text-muted)"
-                  tick={{ fill: 'var(--text-muted)', fontSize: 12 }}
+                  tick={{ fill: 'var(--text-muted)', fontSize: 11 }}
                   tickLine={false}
                   axisLine={false}
-                  tickFormatter={(val: number) => `${val}%`}
+                  tickFormatter={(val: number) => formatPercent(val)}
                 />
                 <Tooltip
                   content={
                     <InteractiveChartTooltip
-                      valueFormatter={(val) => `${val}%`}
+                      valueFormatter={(val) => formatPercent(Number(val))}
                       subtitle={(p) => (typeof p.detail === 'string' ? p.detail : undefined)}
-                      hint="Click point to filter roster by grade"
+                      hint={b('Click point to filter roster by grade', 'শ্রেণি অনুযায়ী ছাঁকতে ক্লিক করুন')}
                     />
                   }
                 />
@@ -516,7 +596,7 @@ export function AttendanceView({
                   <Area
                     type="monotone"
                     dataKey="presentRate"
-                    name="Present Today"
+                    name={b('Present Today', 'আজকের উপস্থিতি')}
                     stroke="var(--accent)"
                     strokeWidth={2.2}
                     fill="url(#attPresenceGrad)"
@@ -529,7 +609,7 @@ export function AttendanceView({
                   <Area
                     type="monotone"
                     dataKey="participation"
-                    name="Participation"
+                    name={b('Participation', 'অংশগ্রহণ')}
                     stroke="var(--success)"
                     strokeWidth={2.2}
                     fill="url(#attPartGrad)"
@@ -542,7 +622,7 @@ export function AttendanceView({
             ) : (
               <BarChart
                 data={cohortChartData}
-                margin={{ top: 10, right: 12, left: -16, bottom: 0 }}
+                margin={{ top: 10, right: 8, left: 0, bottom: 0 }}
                 onClick={(state) => {
                   const lbl = state?.activeLabel;
                   const match = cohortChartData.find((c) => c.grade === String(lbl ?? ''));
@@ -557,32 +637,33 @@ export function AttendanceView({
                 <XAxis
                   dataKey="grade"
                   stroke="var(--text-muted)"
-                  tick={{ fill: 'var(--text-muted)', fontSize: 12 }}
+                  tick={{ fill: 'var(--text-muted)', fontSize: 11 }}
                   tickLine={false}
                   axisLine={false}
                 />
                 <YAxis
+                  width={42}
                   domain={[0, 100]}
                   stroke="var(--text-muted)"
-                  tick={{ fill: 'var(--text-muted)', fontSize: 12 }}
+                  tick={{ fill: 'var(--text-muted)', fontSize: 11 }}
                   tickLine={false}
                   axisLine={false}
-                  tickFormatter={(val: number) => `${val}%`}
+                  tickFormatter={(val: number) => formatPercent(val)}
                 />
                 <Tooltip
                   cursor={{ fill: 'var(--accent-soft)' }}
                   content={
                     <InteractiveChartTooltip
-                      valueFormatter={(val) => `${val}%`}
+                      valueFormatter={(val) => formatPercent(Number(val))}
                       subtitle={(p) => (typeof p.detail === 'string' ? p.detail : undefined)}
-                      hint="Click bar to filter roster by grade"
+                      hint={b('Click bar to filter roster by grade', 'শ্রেণি অনুযায়ী ছাঁকতে ক্লিক করুন')}
                     />
                   }
                 />
                 {!hiddenSeries.has('presentRate') ? (
                   <Bar
                     dataKey="presentRate"
-                    name="Present Today"
+                    name={b('Present Today', 'আজকের উপস্থিতি')}
                     radius={[5, 5, 0, 0]}
                     cursor="pointer"
                     isAnimationActive={!prefersReducedMotion}
@@ -602,7 +683,7 @@ export function AttendanceView({
                 {!hiddenSeries.has('participation') ? (
                   <Bar
                     dataKey="participation"
-                    name="Participation"
+                    name={b('Participation', 'অংশগ্রহণ')}
                     radius={[5, 5, 0, 0]}
                     cursor="pointer"
                     isAnimationActive={!prefersReducedMotion}
@@ -626,15 +707,15 @@ export function AttendanceView({
 
         {selectedCohort ? (
           <ChartDrilldownBanner
-            label={`Grade ${selectedCohort.gradeNum}`}
-            detail={`${selectedCohort.detail} · ${selectedCohort.presentRate}% present · ${selectedCohort.participation}% participation`}
+            label={formatGrade(selectedCohort.gradeNum)}
+            detail={`${selectedCohort.detail} · ${formatPercent(selectedCohort.presentRate)} ${b('present', 'উপস্থিত')} · ${formatPercent(selectedCohort.participation)} ${b('participation', 'অংশগ্রহণ')}`}
             onClear={() => setGradeFilter('All')}
           />
         ) : null}
       </Card>
 
       <Card>
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="relative flex-1">
             <Search
               className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
@@ -644,55 +725,58 @@ export function AttendanceView({
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Filter student or homeroom..."
-              aria-label="Filter attendance roster"
-              className="theme-input h-10 w-full rounded-[var(--radius-sm)] pl-10 pr-4 text-[14px]"
+              placeholder={b('Filter student or homeroom...', 'শিক্ষার্থী বা শ্রেণিকক্ষ খুঁজুন...')}
+              aria-label={b('Filter attendance roster', 'উপস্থিতি তালিকা অনুসন্ধান')}
+              className="theme-input min-h-[48px] sm:h-10 sm:min-h-0 w-full rounded-[var(--radius-sm)] pl-10 pr-4 text-base sm:text-[14px]"
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
             <select
-              aria-label="Filter attendance by grade"
+              aria-label={b('Filter attendance by grade', 'শ্রেণি অনুযায়ী উপস্থিতি ছাঁকুন')}
               value={gradeFilter === 'All' ? 'All' : String(gradeFilter)}
               onChange={(e) =>
                 setGradeFilter(e.target.value === 'All' ? 'All' : toGradeBand(Number(e.target.value)))
               }
-              className="theme-input h-10 rounded-[var(--radius-sm)] px-3 text-[14px]"
+              className="theme-input min-h-[48px] sm:h-10 sm:min-h-0 w-full sm:w-auto rounded-[var(--radius-sm)] px-3 text-base sm:text-[14px]"
             >
-              <option value="All">All Grades</option>
-              {GRADES.map((g) => (
+              <option value="All">{b('All Grades', 'সকল শ্রেণি')}</option>
+              {grades.map((g) => (
                 <option key={g} value={String(g)}>
-                  Grade {g}
+                  {formatGrade(g)}
                 </option>
               ))}
             </select>
 
             <select
-              aria-label="Filter attendance by status"
+              aria-label={b('Filter attendance by status', 'অবস্থা অনুযায়ী উপস্থিতি ছাঁকুন')}
               value={presenceFilter}
               onChange={(e) => setPresenceFilter(e.target.value as 'All' | 'Present' | 'Absent')}
-              className="theme-input h-10 rounded-[var(--radius-sm)] px-3 text-[14px]"
+              className="theme-input min-h-[48px] sm:h-10 sm:min-h-0 w-full sm:w-auto rounded-[var(--radius-sm)] px-3 text-base sm:text-[14px]"
             >
               {(['All', 'Present', 'Absent'] as const).map((status) => (
                 <option key={status} value={status}>
-                  {status === 'All' ? 'All Students' : status}
+                  {status === 'All' ? b('All Students', 'সকল শিক্ষার্থী') : localizeValue(status)}
                 </option>
               ))}
             </select>
           </div>
         </div>
 
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--text-muted)]">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--text-muted)]">
           <span className="tabular-nums">
-            Showing {filteredStudents.length} of {students.length} roll-call entries
+            {b(
+              `Showing ${filteredStudents.length} of ${students.length} roll-call entries`,
+              `${n(students.length)} জনের মধ্যে ${n(filteredStudents.length)}টি হাজিরা প্রদর্শিত`
+            )}
           </span>
           {hasActiveFilters ? (
             <button
               type="button"
               onClick={resetFilters}
-              className="font-medium text-[var(--accent-text)] hover:underline"
+              className="inline-flex min-h-[40px] items-center font-medium text-[var(--accent-text)] hover:underline"
             >
-              Reset filters
+              {b('Reset filters', 'ফিল্টার মুছুন')}
             </button>
           ) : null}
         </div>
@@ -702,16 +786,19 @@ export function AttendanceView({
         data={filteredStudents}
         columns={columns}
         getRowKey={(s) => s.id}
-        emptyTitle="No matching students"
-        emptyMessage="Adjust the search term, grade filter, or check-in status filter."
+        emptyTitle={b('No matching students', 'কোনো শিক্ষার্থী পাওয়া যায়নি')}
+        emptyMessage={b(
+          'Adjust the search term, grade filter, or check-in status filter.',
+          'অনুসন্ধান শব্দ, শ্রেণি বা উপস্থিতির ফিল্টার পরিবর্তন করুন।'
+        )}
         emptyAction={
           hasActiveFilters ? (
             <button
               type="button"
               onClick={resetFilters}
-              className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2 text-[14px] font-medium text-[var(--text)] hover:border-[var(--accent)]"
+              className="min-h-[48px] sm:min-h-[38px] rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2 text-[14px] font-medium text-[var(--text)] hover:border-[var(--accent)]"
             >
-              Clear Filters
+              {b('Clear Filters', 'সব ফিল্টার মুছুন')}
             </button>
           ) : undefined
         }
@@ -720,23 +807,23 @@ export function AttendanceView({
           <button
             type="button"
             onClick={() => onTogglePresent(s.id)}
-            className={`min-h-[32px] rounded-[var(--radius-sm)] px-2.5 py-0.5 text-[12px] font-semibold ${
+            className={`min-h-[40px] rounded-[var(--radius-sm)] px-3 py-1 text-[12px] font-semibold ${
               s.presentToday
                 ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                 : 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
             }`}
           >
-            {s.presentToday ? 'Present' : 'Absent'}
+            {s.presentToday ? b('Present', 'উপস্থিত') : b('Absent', 'অনুপস্থিত')}
           </button>
         )}
       />
 
       <EntityFormModal<NewAttendanceStudentForm>
         open={addOpen}
-        title="Add Attendance Roll-Call Entry"
-        subtitle="Add a student directly to today’s attendance ledger"
-        submitLabel="Add Entry"
-        fields={ADD_FIELDS}
+        title={b('Add Attendance Roll-Call Entry', 'নতুন হাজিরা এন্ট্রি যোগ করুন')}
+        subtitle={b('Add a student directly to today’s attendance ledger', 'আজকের হাজিরা খাতায় শিক্ষার্থী যুক্ত করুন')}
+        submitLabel={b('Add Entry', 'যোগ করুন')}
+        fields={addFields}
         initialValues={{
           name: '',
           grade: 9,
@@ -750,29 +837,32 @@ export function AttendanceView({
           const randomCode = Math.floor(200 + Math.random() * 790);
           onAddRollCallStudent({
             id: `stu-${Date.now()}`,
-            studentCode: `OAK-2026-${randomCode}`,
+            studentCode: `GEM-2026-${randomCode}`,
             name: values.name.trim(),
             grade: gradeBand,
             section: 'A',
             homeroom: values.homeroom.trim(),
             status: 'Active',
             district: 'Dhaka',
-            version: 'English',
-            gpa: 3.6,
+            version: 'Bangla',
+            gpa: 4.5,
             attendanceRate: values.presentStatus === 'Present' ? 96 : 84,
             presentToday: values.presentStatus === 'Present',
             participationScore: values.participationScore,
-            guardianName: 'Guardian on File',
-            guardianPhone: '(503) 555-0140',
-            guardianEmail: 'records@oakridgefamilies.org',
-            counselorNote: 'Added via daily attendance roll-call entry.',
+            guardianName: b('Guardian on File', 'নিবন্ধিত অভিভাবক'),
+            guardianPhone: '+880 1711-000140',
+            guardianEmail: 'records@gemrus.edu.bd',
+            counselorNote: b(
+              'Added via daily attendance roll-call entry.',
+              'দৈনিক হাজিরা তালিকা থেকে যুক্ত।'
+            ),
             subjects: [
               {
-                subject: 'Core Advisory',
+                subject: 'Mathematics',
                 department: 'STEM',
-                teacher: 'Dr. Elena Rostova',
+                teacher: 'Dr. Anisur Rahman',
                 score: values.participationScore,
-                letterGrade: 'A-',
+                letterGrade: 'A',
               },
             ],
           });
@@ -781,10 +871,17 @@ export function AttendanceView({
 
       <EntityFormModal<AttendanceEditForm>
         open={editingStudent !== null}
-        title={editingStudent ? `Edit Check-In · ${editingStudent.name}` : 'Edit Check-In'}
-        subtitle="Update check-in status, term rate, and attendance note"
-        submitLabel="Save Entry"
-        fields={EDIT_FIELDS}
+        title={
+          editingStudent
+            ? `${b('Edit Check-In', 'হাজিরা সম্পাদনা')} · ${editingStudent.name}`
+            : b('Edit Check-In', 'হাজিরা সম্পাদনা')
+        }
+        subtitle={b(
+          'Update check-in status, term rate, and attendance note',
+          'উপস্থিতি অবস্থা, হার এবং মন্তব্য হালনাগাদ করুন'
+        )}
+        submitLabel={b('Save Entry', 'সংরক্ষণ করুন')}
+        fields={editFields}
         initialValues={editInitialValues}
         onClose={() => setEditingStudent(null)}
         onSubmit={(values) => {
@@ -800,7 +897,7 @@ export function AttendanceView({
 
       <DeleteConfirmModal
         open={deletingStudent !== null}
-        entityType="Attendance Entry"
+        entityType={b('Attendance Entry', 'হাজিরার তথ্য')}
         itemLabel={deletingStudent ? deletingStudent.name : ''}
         onClose={() => setDeletingStudent(null)}
         onConfirm={() => {

@@ -187,10 +187,18 @@ export const DIRTY_DOZEN_PAYLOADS: DirtyDozenCase[] = [
       postedAt: 'Today',
     },
   },
+  {
+    name: '13. Cross-User Private Preferences Read Attempt',
+    collectionPath: 'users/uid-victim/private',
+    docId: 'preferences',
+    expectedResult: 'PERMISSION_DENIED',
+    auth: { uid: 'uid-attacker', email: 'attacker@example.com', emailVerified: true },
+    payload: {},
+  },
 ];
 
 export function verifyDirtyDozenSpecs(): void {
-  assert.equal(DIRTY_DOZEN_PAYLOADS.length, 12);
+  assert.equal(DIRTY_DOZEN_PAYLOADS.length, 13);
   const idPoisonCase = DIRTY_DOZEN_PAYLOADS[6];
   assert.equal(VALID_ID_REGEX.test(idPoisonCase.docId), false);
 }

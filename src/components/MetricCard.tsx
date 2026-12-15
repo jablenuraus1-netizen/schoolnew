@@ -1,4 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 import { useCountUp } from '../hooks/useCountUp';
 
 export type MetricAccent = 'cyan' | 'violet' | 'emerald';
@@ -34,6 +35,7 @@ export function MetricCard({
   accent,
   index,
 }: MetricCardProps) {
+  const { n } = useLanguage();
   const animatedValue = useCountUp(value, 500, decimals);
   const color = ACCENT_TONE[accent];
 
@@ -53,7 +55,7 @@ export function MetricCard({
             {title}
           </p>
           <p className="m-0 mt-2 font-display text-[24px] font-bold leading-[1.3] tracking-tight text-[var(--text)] tabular-nums wrap-anywhere">
-            {formattedValue}
+            {n(formattedValue)}
             {suffix}
           </p>
         </div>

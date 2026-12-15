@@ -10,6 +10,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { useLanguage } from '../../context/LanguageContext';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 import { PageLayout } from '../../layouts/PageLayout';
 import type { GradeBand, PrintDocumentPayload, Student, StudentStatus } from '../../types/school';
@@ -30,7 +31,7 @@ import {
   InteractiveLegend,
 } from '../InteractiveChart';
 import { PageHeader } from '../PageHeader';
-import { StatCard } from '../StatCard';
+import { NeuralKpiGrid, StatCard } from '../StatCard';
 import { Table } from '../Table';
 import type { TableColumn } from '../Table';
 import { TableRowActions } from '../TableActionButtons';
@@ -58,24 +59,8 @@ type StudentEditForm = {
   guardianPhone: string;
 };
 
-const EDIT_FIELDS: Array<FieldConfig<StudentEditForm>> = [
-  { key: 'photo', label: 'Student Portrait', type: 'photo', required: false },
-  { key: 'guardianPhoto', label: 'Guardian Portrait', type: 'photo', required: false },
-  { key: 'name', label: 'Student Name', type: 'text' },
-  { key: 'grade', label: 'Grade Level (6–12)', type: 'number', min: 6, max: 12 },
-  { key: 'homeroom', label: 'Homeroom', type: 'text' },
-  {
-    key: 'status',
-    label: 'Enrollment Status',
-    type: 'select',
-    options: ['Active', 'Probation', 'Graduated'],
-  },
-  { key: 'guardianName', label: 'Guardian Name', type: 'text' },
-  { key: 'guardianPhone', label: 'Guardian Phone', type: 'text' },
-];
-
 const STATUS_OPTIONS: StatusFilter[] = ['All', 'Active', 'Probation', 'Graduated'];
-const GRADE_OPTIONS: GradeBand[] = [6, 7, 8, 9, 10, 11, 12];
+const BASE_GRADES: GradeBand[] = [6, 7, 8, 9, 10, 11, 12];
 
 const STATUS_BADGE: Record<StudentStatus, string> = {
   Active: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-500/30',
@@ -84,8 +69,8 @@ const STATUS_BADGE: Record<StudentStatus, string> = {
 };
 
 function toGradeBand(num: number): GradeBand {
-  if (num === 6 || num === 7 || num === 8 || num === 9 || num === 10 || num === 11 || num === 12) {
-    return num;
+  if (num >= 1 && num <= 12) {
+    return Math.round(num) as GradeBand;
   }
   return 9;
 }
@@ -99,6 +84,7 @@ export function StudentsView({
   onPrintDocument,
 }: StudentsViewProps) {
   const prefersReducedMotion = usePrefersReducedMotion();
+  const { b, n, formatGrade, formatGPA, formatPercent, localizeValue } = useLanguage();
 
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [gradeFilter, setGradeFilter] = useState<GradeFilter>('All');
@@ -106,6 +92,47 @@ export function StudentsView({
   const [hiddenSeries, setHiddenSeries] = useState<Set<string>>(() => new Set());
   const [editingStudent, setEditingStudent] = useState<Student | null>(null);
   const [deletingStudent, setDeletingStudent] = useState<Student | null>(null);
+
+  const gradeOptions = useMemo<GradeBand[]>(() => {
+    const set = new Set<GradeBand>(BASE_GRADES);
+    for (const s of students) set.add(s.grade);
+    return Array.from(set).sort((a, bVal) => a - bVal);
+  }, [students]);
+
+  const editFields = useMemo<Array<FieldConfig<StudentEditForm>>>(
+    () => [
+      {
+        key: 'photo',
+        label: b('Student Portrait', 'শিক্ষার্থীর ছবি'),
+        type: 'photo',
+        required: false,
+      },
+      {
+        key: 'guardianPhoto',
+        label: b('Guardian Portrait', 'অভিভাবকের ছবি'),
+        type: 'photo',
+        required: false,
+      },
+      { key: 'name', label: b('Student Name', 'শিক্ষার্থীর নাম'), type: 'text' },
+      {
+        key: 'grade',
+        label: b('Grade Level (1–12)', 'শ্রেণি (১–১২)'),
+        type: 'number',
+        min: 1,
+        max: 12,
+      },
+      { key: 'homeroom', label: b('Homeroom / Section', 'শ্রেণিকক্ষ ও শাখা'), type: 'text' },
+      {
+        key: 'status',
+        label: b('Enrollment Status', 'ভর্তি অবস্থা'),
+        type: 'select',
+        options: ['Active', 'Probation', 'Graduated'],
+      },
+      { key: 'guardianName', label: b('Guardian Name', 'অভিভাবকের নাম'), type: 'text' },
+      { key: 'guardianPhone', label: b('Guardian Phone', 'অভিভাবকের মোবাইল নম্বর'), type: 'text' },
+    ],
+    [b]
+  );
 
   const filteredStudents = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -133,7 +160,7 @@ export function StudentsView({
   }, [students]);
 
   const cohortBreakdown = useMemo(() => {
-    return GRADE_OPTIONS.map((grade) => {
+    return gradeOptions.map((grade) => {
       const group = students.filter((s) => s.grade === grade);
       const meanGpa =
         group.length > 0
@@ -145,13 +172,16 @@ export function StudentsView({
           : 0;
       return {
         gradeNum: grade,
-        grade: `Gr ${grade}`,
+        grade: b(`Gr ${grade}`, `${n(grade)}ম`),
         enrolled: group.length,
         meanGpa,
-        detail: `${group.length} learner${group.length === 1 ? '' : 's'} · ${meanGpa.toFixed(2)} GPA · ${avgAttendance}% attendance`,
+        detail: b(
+          `${group.length} learner${group.length === 1 ? '' : 's'} · ${meanGpa.toFixed(2)} GPA · ${avgAttendance}% attendance`,
+          `${n(group.length)} জন শিক্ষার্থী · জিপিএ ${formatGPA(meanGpa)} · উপস্থিতি ${formatPercent(avgAttendance)}`
+        ),
       };
     });
-  }, [students]);
+  }, [students, gradeOptions, b, n, formatGPA, formatPercent]);
 
   const toggleSeries = (key: string): void => {
     setHiddenSeries((prev) => {
@@ -209,8 +239,8 @@ export function StudentsView({
   const columns: Array<TableColumn<Student>> = [
     {
       key: 'student',
-      header: 'Student',
-      minWidth: '220px',
+      header: b('Student', 'শিক্ষার্থী'),
+      minWidth: '210px',
       sortable: true,
       sortValue: (s) => s.name,
       render: (student) => (
@@ -219,7 +249,7 @@ export function StudentsView({
           <div className="min-w-0">
             <p className="m-0 font-semibold text-[var(--text)] wrap-anywhere">{student.name}</p>
             <p className="m-0 font-mono text-[12px] text-[var(--text-muted)] tabular-nums">
-              {student.studentCode}
+              {n(student.studentCode)}
             </p>
           </div>
         </div>
@@ -227,21 +257,25 @@ export function StudentsView({
     },
     {
       key: 'placement',
-      header: 'Placement',
+      header: b('Placement', 'শ্রেণি ও শাখা'),
       minWidth: '140px',
       sortable: true,
       sortValue: (s) => s.grade,
       render: (student) => (
         <div>
-          <p className="m-0 font-medium text-[var(--text)] tabular-nums">Grade {student.grade}</p>
-          <p className="m-0 text-[12px] text-[var(--text-muted)]">{student.homeroom}</p>
+          <p className="m-0 font-medium text-[var(--text)] tabular-nums">
+            {formatGrade(student.grade)}
+          </p>
+          <p className="m-0 text-[12px] text-[var(--text-muted)]">
+            {localizeValue(student.homeroom)}
+          </p>
         </div>
       ),
     },
     {
       key: 'guardian',
-      header: 'Guardian',
-      minWidth: '190px',
+      header: b('Guardian', 'অভিভাবক'),
+      minWidth: '185px',
       sortable: true,
       sortValue: (s) => s.guardianName,
       render: (student) => (
@@ -255,7 +289,7 @@ export function StudentsView({
           <div className="min-w-0">
             <p className="m-0 text-[var(--text)] wrap-anywhere">{student.guardianName}</p>
             <p className="m-0 font-mono text-[12px] text-[var(--text-muted)] tabular-nums">
-              {student.guardianPhone}
+              {n(student.guardianPhone)}
             </p>
           </div>
         </div>
@@ -263,22 +297,24 @@ export function StudentsView({
     },
     {
       key: 'performance',
-      header: 'GPA / Attendance',
+      header: b('GPA / Attendance', 'জিপিএ ও উপস্থিতি'),
       align: 'right',
       sortable: true,
       sortValue: (s) => s.gpa,
       render: (student) => (
         <div className="tabular-nums">
-          <p className="m-0 font-mono font-semibold text-[var(--text)]">{student.gpa.toFixed(2)} GPA</p>
+          <p className="m-0 font-mono font-semibold text-[var(--text)]">
+            {b(`${student.gpa.toFixed(2)} GPA`, `জিপিএ ${formatGPA(student.gpa)}`)}
+          </p>
           <p className="m-0 font-mono text-[12px] text-[var(--accent-text)]">
-            {student.attendanceRate}% present
+            {formatPercent(student.attendanceRate)} {b('present', 'উপস্থিত')}
           </p>
         </div>
       ),
     },
     {
       key: 'status',
-      header: 'Status',
+      header: b('Status', 'অবস্থা'),
       align: 'right',
       sortable: true,
       sortValue: (s) => s.status,
@@ -286,13 +322,13 @@ export function StudentsView({
         <span
           className={`inline-flex items-center rounded-[var(--radius-sm)] px-2 py-0.5 text-[12px] font-medium ${STATUS_BADGE[student.status]}`}
         >
-          {student.status}
+          {localizeValue(student.status)}
         </span>
       ),
     },
     {
       key: 'actions',
-      header: 'Actions',
+      header: b('Actions', 'কার্যক্রম'),
       align: 'right',
       render: (student) => (
         <TableRowActions
@@ -309,16 +345,16 @@ export function StudentsView({
                     guardianPhotoId: guardianPhotoKey(student.id),
                     personName: student.name,
                     codeOrId: student.studentCode,
-                    departmentOrGrade: `Grade ${student.grade} · ${student.homeroom}`,
-                    subtitle: `Guardian: ${student.guardianName}`,
+                    departmentOrGrade: `${formatGrade(student.grade)} · ${localizeValue(student.homeroom)}`,
+                    subtitle: `${b('Guardian', 'অভিভাবক')}: ${student.guardianName}`,
                     validThru: '2027-06-30',
-                    secondaryLine: `Guardian Phone: ${student.guardianPhone}`,
-                    tertiaryLine: `Status: ${student.status}`,
+                    secondaryLine: `${b('Guardian Phone', 'অভিভাবকের ফোন')}: ${student.guardianPhone}`,
+                    tertiaryLine: `${b('Status', 'অবস্থা')}: ${localizeValue(student.status)}`,
                   })
               : undefined
           }
           printKind="id"
-          printLabel="ID Card"
+          printLabel={b('ID Card', 'পরিচয়পত্র')}
           onEdit={() => setEditingStudent(student)}
           onDelete={() => setDeletingStudent(student)}
         />
@@ -329,69 +365,84 @@ export function StudentsView({
   return (
     <PageLayout>
       <PageHeader
-        title="Student Directory"
-        subtitle="Manage learner enrollments, guardian contacts, photo portraits, and printable ID passes"
+        title={b('Student Directory', 'শিক্ষার্থী তালিকা')}
+        subtitle={b(
+          'Manage learner enrollments, guardian contacts, photo portraits, and printable ID passes',
+          'শিক্ষার্থীর ভর্তি, অভিভাবকের যোগাযোগ, ছবি এবং মুদ্রণযোগ্য পরিচয়পত্র ব্যবস্থাপনা'
+        )}
         actions={
           <button
             type="button"
             onClick={onOpenAddModal}
-            className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-[var(--on-accent)] hover:opacity-95"
+            className="inline-flex min-h-[48px] sm:h-10 sm:min-h-0 items-center justify-center gap-2 whitespace-nowrap rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-[var(--on-accent)] hover:opacity-95"
           >
             <UserPlus className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>Add Student</span>
+            <span>{b('Add Student', 'নতুন শিক্ষার্থী')}</span>
           </button>
         }
       />
 
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <NeuralKpiGrid totalNeurons={3}>
         <StatCard
-          label="Total Enrolled"
+          neuronNumber={1}
+          label={b('Total Enrolled', 'মোট ভর্তিকৃত')}
           value={stats.total}
-          caption="Show all students"
+          line1={b('Active roster', 'সক্রিয় তালিকা')}
+          line2={b('Show all students', 'সকল শিক্ষার্থী দেখুন')}
+          caption={b('Show all students', 'সকল শিক্ষার্থী দেখুন')}
           icon={Users}
-          tone="accent"
+          tone="teal"
           active={statusFilter === 'All' && gradeFilter === 'All'}
           onClick={handleResetFilters}
         />
         <StatCard
-          label="Active Standing"
+          neuronNumber={2}
+          label={b('Active Standing', 'নিয়মিত শিক্ষার্থী')}
           value={stats.active}
-          caption={`${stats.probation} probation · Filter active`}
+          line1={b(`${stats.probation} probation`, `${n(stats.probation)} জন শিক্ষানবিশ`)}
+          line2={b('Filter active cohort', 'নিয়মিতদের দেখুন')}
+          caption={b(`${stats.probation} probation · Filter active`, `${n(stats.probation)} জন শিক্ষানবিশ`)}
           icon={UserCheck}
-          tone="success"
+          tone="teal"
           active={statusFilter === 'Active'}
           onClick={() => setStatusFilter((prev) => (prev === 'Active' ? 'All' : 'Active'))}
         />
         <StatCard
-          label="Campus Mean GPA"
-          value={stats.avgGpa.toFixed(2)}
-          caption="Filter probation"
+          neuronNumber={3}
+          label={b('Campus Mean GPA', 'গড় জিপিএ (৫.০০ স্কেল)')}
+          value={formatGPA(stats.avgGpa)}
+          line1={b(`${stats.probation} probation watch`, `${n(stats.probation)} জন পর্যবেক্ষণে`)}
+          line2={b('Filter probation list', 'শিক্ষানবিশ তালিকা দেখুন')}
+          caption={b('Filter probation', 'শিক্ষানবিশ দেখুন')}
           icon={GraduationCap}
-          tone={stats.probation > 0 ? 'warning' : 'accent'}
+          tone={stats.probation > 0 ? 'gold' : 'violet'}
           active={statusFilter === 'Probation'}
           onClick={() => setStatusFilter((prev) => (prev === 'Probation' ? 'All' : 'Probation'))}
         />
-      </section>
+      </NeuralKpiGrid>
 
       <Card
-        title="Enrollment & Mean GPA by Grade"
-        subtitle="Click any grade cohort bar to filter the directory table below"
+        title={b('Enrollment & Mean GPA by Grade', 'শ্রেণিভিত্তিক ভর্তি ও গড় জিপিএ')}
+        subtitle={b(
+          'Click any grade cohort bar to filter the directory table below',
+          'নিচের তালিকা ছাঁকতে যেকোনো শ্রেণির স্তম্ভে ক্লিক করুন'
+        )}
         action={
           <InteractiveLegend
             items={[
-              { key: 'enrolled', label: 'Enrolled Count', color: 'var(--accent)' },
-              { key: 'meanGpa', label: 'Mean GPA', color: 'var(--success)' },
+              { key: 'enrolled', label: b('Enrolled Count', 'শিক্ষার্থী সংখ্যা'), color: 'var(--accent)' },
+              { key: 'meanGpa', label: b('Mean GPA', 'গড় জিপিএ'), color: 'var(--success)' },
             ]}
             hiddenKeys={hiddenSeries}
             onToggle={toggleSeries}
           />
         }
       >
-        <div className="h-[210px] w-full">
-          <ResponsiveContainer width="100%" height={210}>
+        <div className="h-[220px] min-w-0 w-full">
+          <ResponsiveContainer width="100%" height={220}>
             <BarChart
               data={cohortBreakdown}
-              margin={{ top: 10, right: 12, left: -16, bottom: 0 }}
+              margin={{ top: 10, right: 6, left: 0, bottom: 0 }}
               onClick={(state) => {
                 const match = cohortBreakdown.find((c) => c.grade === String(state?.activeLabel ?? ''));
                 if (match) {
@@ -403,37 +454,46 @@ export function StudentsView({
               <XAxis
                 dataKey="grade"
                 stroke="var(--text-muted)"
-                tick={{ fill: 'var(--text-muted)', fontSize: 12 }}
+                tick={{ fill: 'var(--text-muted)', fontSize: 11 }}
                 tickLine={false}
                 axisLine={false}
               />
               <YAxis
                 yAxisId="left"
+                width={32}
                 allowDecimals={false}
                 stroke="var(--text-muted)"
-                tick={{ fill: 'var(--text-muted)', fontSize: 12 }}
+                tick={{ fill: 'var(--text-muted)', fontSize: 11 }}
                 tickLine={false}
                 axisLine={false}
+                tickFormatter={(v: number) => n(v)}
               />
               <YAxis
                 yAxisId="right"
+                width={36}
                 orientation="right"
-                domain={[0, 4.2]}
+                domain={[0, 5.2]}
                 hide={hiddenSeries.has('meanGpa')}
                 stroke="var(--text-muted)"
                 tick={{ fill: 'var(--text-muted)', fontSize: 11 }}
                 tickLine={false}
                 axisLine={false}
+                tickFormatter={(v: number) => n(v)}
               />
               <Tooltip
                 cursor={{ fill: 'var(--accent-soft)' }}
                 content={
                   <InteractiveChartTooltip
                     valueFormatter={(val, item) =>
-                      item.dataKey === 'meanGpa' ? `${Number(val).toFixed(2)} GPA` : `${val} students`
+                      item.dataKey === 'meanGpa'
+                        ? b(`${Number(val).toFixed(2)} GPA`, `জিপিএ ${formatGPA(Number(val))}`)
+                        : b(`${val} students`, `${n(val)} জন শিক্ষার্থী`)
                     }
                     subtitle={(p) => (typeof p.detail === 'string' ? p.detail : undefined)}
-                    hint="Click bar to filter Student Directory by grade"
+                    hint={b(
+                      'Click bar to filter Student Directory by grade',
+                      'শ্রেণি অনুযায়ী তালিকা দেখতে ক্লিক করুন'
+                    )}
                   />
                 }
               />
@@ -441,7 +501,7 @@ export function StudentsView({
                 <Bar
                   yAxisId="left"
                   dataKey="enrolled"
-                  name="Enrolled"
+                  name={b('Enrolled', 'ভর্তিকৃত')}
                   radius={[5, 5, 0, 0]}
                   cursor="pointer"
                   isAnimationActive={!prefersReducedMotion}
@@ -462,7 +522,7 @@ export function StudentsView({
                 <Bar
                   yAxisId="right"
                   dataKey="meanGpa"
-                  name="Mean GPA"
+                  name={b('Mean GPA', 'গড় জিপিএ')}
                   radius={[5, 5, 0, 0]}
                   cursor="pointer"
                   isAnimationActive={!prefersReducedMotion}
@@ -485,7 +545,7 @@ export function StudentsView({
 
         {selectedCohort ? (
           <ChartDrilldownBanner
-            label={`Grade ${selectedCohort.gradeNum}`}
+            label={formatGrade(selectedCohort.gradeNum)}
             detail={selectedCohort.detail}
             onClear={() => setGradeFilter('All')}
           />
@@ -493,7 +553,7 @@ export function StudentsView({
       </Card>
 
       <Card>
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="relative flex-1">
             <Search
               className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
@@ -503,53 +563,59 @@ export function StudentsView({
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search student, ID, homeroom, or guardian..."
-              aria-label="Search students"
-              className="theme-input h-10 w-full rounded-[var(--radius-sm)] pl-10 pr-4 text-[14px]"
+              placeholder={b(
+                'Search student, ID, homeroom, or guardian...',
+                'শিক্ষার্থীর নাম, কোড, কক্ষ বা অভিভাবক খুঁজুন...'
+              )}
+              aria-label={b('Search students', 'শিক্ষার্থী অনুসন্ধান')}
+              className="theme-input min-h-[48px] sm:h-10 sm:min-h-0 w-full rounded-[var(--radius-sm)] pl-10 pr-4 text-base sm:text-[14px]"
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
             <select
-              aria-label="Filter by grade level"
+              aria-label={b('Filter by grade level', 'শ্রেণি অনুযায়ী ছাঁকুন')}
               value={gradeFilter === 'All' ? 'All' : String(gradeFilter)}
               onChange={(e) => handleGradeChange(e.target.value)}
-              className="theme-input h-10 rounded-[var(--radius-sm)] px-3 text-[14px]"
+              className="theme-input min-h-[48px] sm:h-10 sm:min-h-0 w-full sm:w-auto rounded-[var(--radius-sm)] px-3 text-base sm:text-[14px]"
             >
-              <option value="All">All Grades</option>
-              {GRADE_OPTIONS.map((grade) => (
+              <option value="All">{b('All Grades', 'সকল শ্রেণি')}</option>
+              {gradeOptions.map((grade) => (
                 <option key={grade} value={String(grade)}>
-                  Grade {grade}
+                  {formatGrade(grade)}
                 </option>
               ))}
             </select>
 
             <select
-              aria-label="Filter by student status"
+              aria-label={b('Filter by student status', 'অবস্থা অনুযায়ী ছাঁকুন')}
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
-              className="theme-input h-10 rounded-[var(--radius-sm)] px-3 text-[14px]"
+              className="theme-input min-h-[48px] sm:h-10 sm:min-h-0 w-full sm:w-auto rounded-[var(--radius-sm)] px-3 text-base sm:text-[14px]"
             >
               {STATUS_OPTIONS.map((status) => (
                 <option key={status} value={status}>
-                  {status === 'All' ? 'All Statuses' : status}
+                  {status === 'All' ? b('All Statuses', 'সকল অবস্থা') : localizeValue(status)}
                 </option>
               ))}
             </select>
           </div>
         </div>
 
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--text-muted)]">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--text-muted)]">
           <span className="tabular-nums">
-            Showing {filteredStudents.length} of {students.length} students
+            {b(
+              `Showing ${filteredStudents.length} of ${students.length} students`,
+              `${n(students.length)} জনের মধ্যে ${n(filteredStudents.length)} জন শিক্ষার্থী প্রদর্শিত`
+            )}
           </span>
           {(searchQuery || gradeFilter !== 'All' || statusFilter !== 'All') ? (
             <button
               type="button"
               onClick={handleResetFilters}
-              className="font-medium text-[var(--accent-text)] hover:underline"
+              className="inline-flex min-h-[40px] items-center font-medium text-[var(--accent-text)] hover:underline"
             >
-              Reset filters
+              {b('Reset filters', 'ফিল্টার মুছুন')}
             </button>
           ) : null}
         </div>
@@ -560,15 +626,18 @@ export function StudentsView({
         columns={columns}
         getRowKey={(s) => s.id}
         onRowClick={(student) => onSelectStudent(student)}
-        emptyTitle="No matching student records"
-        emptyMessage="Adjust your search term, grade band, or enrollment status filter."
+        emptyTitle={b('No matching student records', 'কোনো শিক্ষার্থীর তথ্য পাওয়া যায়নি')}
+        emptyMessage={b(
+          'Adjust your search term, grade band, or enrollment status filter.',
+          'অনুসন্ধান শব্দ, শ্রেণি অথবা অবস্থার ফিল্টার পরিবর্তন করে আবার চেষ্টা করুন।'
+        )}
         emptyAction={
           <button
             type="button"
             onClick={handleResetFilters}
-            className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2 text-[14px] font-medium text-[var(--text)] hover:border-[var(--accent)]"
+            className="min-h-[48px] sm:min-h-[38px] rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2 text-[14px] font-medium text-[var(--text)] hover:border-[var(--accent)]"
           >
-            Clear Filters
+            {b('Clear Filters', 'সব ফিল্টার মুছুন')}
           </button>
         }
         mobileTitle={(s) => s.name}
@@ -576,17 +645,17 @@ export function StudentsView({
           <span
             className={`inline-flex items-center rounded-[var(--radius-sm)] px-2 py-0.5 text-[12px] font-medium ${STATUS_BADGE[s.status]}`}
           >
-            {s.status}
+            {localizeValue(s.status)}
           </span>
         )}
       />
 
       <EntityFormModal<StudentEditForm>
         open={editingStudent !== null}
-        title="Edit Student Record"
-        subtitle={editingStudent ? editingStudent.studentCode : undefined}
-        submitLabel="Save Changes"
-        fields={EDIT_FIELDS}
+        title={b('Edit Student Record', 'শিক্ষার্থীর তথ্য সম্পাদনা')}
+        subtitle={editingStudent ? n(editingStudent.studentCode) : undefined}
+        submitLabel={b('Save Changes', 'পরিবর্তন সংরক্ষণ')}
+        fields={editFields}
         initialValues={editInitialValues}
         onClose={() => setEditingStudent(null)}
         onSubmit={(values) => {
@@ -612,8 +681,8 @@ export function StudentsView({
 
       <DeleteConfirmModal
         open={deletingStudent !== null}
-        entityType="Student"
-        itemLabel={deletingStudent ? `${deletingStudent.name} (${deletingStudent.studentCode})` : ''}
+        entityType={b('Student', 'শিক্ষার্থী')}
+        itemLabel={deletingStudent ? `${deletingStudent.name} (${n(deletingStudent.studentCode)})` : ''}
         onClose={() => setDeletingStudent(null)}
         onConfirm={() => {
           if (deletingStudent) {

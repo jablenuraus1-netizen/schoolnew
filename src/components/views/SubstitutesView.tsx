@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Banknote, CalendarCheck, Plus, RotateCcw, Search, UserCheck } from 'lucide-react';
+import { useLanguage } from '../../context/LanguageContext';
 import { PageLayout } from '../../layouts/PageLayout';
 import {
   getEntityPhoto,
@@ -17,7 +18,7 @@ import { EntityAvatar } from '../EntityAvatar';
 import { EntityFormModal } from '../EntityFormModal';
 import type { FieldConfig } from '../EntityFormModal';
 import { PageHeader } from '../PageHeader';
-import { StatCard } from '../StatCard';
+import { NeuralKpiGrid, StatCard } from '../StatCard';
 import { Table } from '../Table';
 import type { TableColumn } from '../Table';
 import { TableRowActions } from '../TableActionButtons';
@@ -43,57 +44,13 @@ type SubFormValues = {
   assignedRoom: string;
 };
 
-const SUB_FIELDS: Array<FieldConfig<SubFormValues>> = [
-  {
-    key: 'photo',
-    label: 'Substitute Portrait',
-    type: 'photo',
-    required: false,
-    placeholder: 'Photo appears on faculty rosters and temporary campus ID pass',
-  },
-  { key: 'name', label: 'Full Name', type: 'text', placeholder: 'e.g. Caroline Okafor' },
-  { key: 'phone', label: 'Phone Number', type: 'text', placeholder: '(503) 555-0312' },
-  { key: 'email', label: 'Email Address', type: 'text', placeholder: 'name@oakridge.edu' },
-  {
-    key: 'subjects',
-    label: 'Certified Subjects (comma separated)',
-    type: 'array',
-    placeholder: 'AP Calculus BC, Algebra II',
-  },
-  { key: 'dailyRate', label: 'Daily Coverage Rate (USD)', type: 'number', min: 100, max: 2000 },
-  {
-    key: 'credentials',
-    label: 'License / Credentials',
-    type: 'text',
-    placeholder: 'M.Ed. Secondary Math · Licensed',
-  },
-  {
-    key: 'status',
-    label: 'Availability Status',
-    type: 'select',
-    options: ['Available', 'Assigned', 'On Leave'],
-  },
-  {
-    key: 'coveringFor',
-    label: 'Covering For',
-    type: 'text',
-    placeholder: 'Faculty member name or On Standby',
-  },
-  {
-    key: 'assignedRoom',
-    label: 'Assigned Room',
-    type: 'text',
-    placeholder: 'Room B-204 or Unassigned',
-  },
-];
-
 const EMPTY_FORM: SubFormValues = {
   photo: '',
   name: '',
   phone: '',
   email: '',
   subjects: [],
-  dailyRate: 250,
+  dailyRate: 1500,
   credentials: '',
   status: 'Available',
   coveringFor: 'On Standby',
@@ -113,11 +70,86 @@ export function SubstitutesView({
   onDeleteSubstitute,
   onPrintDocument,
 }: SubstitutesViewProps) {
+  const { b, n, formatCurrency, localizeValue } = useLanguage();
   const [search, setSearch] = useState<string>('');
   const [statusFilter, setStatusFilter] = useState<'All' | SubstituteStatus>('All');
   const [formOpen, setFormOpen] = useState<boolean>(false);
   const [editingSub, setEditingSub] = useState<SubstituteTeacher | null>(null);
   const [deletingSub, setDeletingSub] = useState<SubstituteTeacher | null>(null);
+
+  const subFields = useMemo<Array<FieldConfig<SubFormValues>>>(
+    () => [
+      {
+        key: 'photo',
+        label: b('Substitute Portrait', 'বদলি শিক্ষকের ছবি'),
+        type: 'photo',
+        required: false,
+        placeholder: b(
+          'Photo appears on faculty rosters and temporary campus ID pass',
+          'শিক্ষক তালিকা ও অস্থায়ী ক্যাম্পাস পরিচয়পত্রে ছবি প্রদর্শিত হবে'
+        ),
+      },
+      {
+        key: 'name',
+        label: b('Full Name', 'পূর্ণ নাম'),
+        type: 'text',
+        placeholder: b('e.g. Rafiq Uddin', 'যেমন: রফিক উদ্দিন'),
+      },
+      {
+        key: 'phone',
+        label: b('Phone Number', 'মোবাইল নম্বর'),
+        type: 'text',
+        placeholder: '+880 1711-000312',
+      },
+      {
+        key: 'email',
+        label: b('Email Address', 'ইমেইল ঠিকানা'),
+        type: 'text',
+        placeholder: 'sub@gemrus.edu.bd',
+      },
+      {
+        key: 'subjects',
+        label: b('Certified Subjects (comma separated)', 'পাঠদানের বিষয়সমূহ (কমা দিয়ে পৃথক করুন)'),
+        type: 'array',
+        placeholder: b('Higher Mathematics, Physics', 'উচ্চতর গণিত, পদার্থবিজ্ঞান'),
+      },
+      {
+        key: 'dailyRate',
+        label: b('Daily Coverage Rate (BDT ৳)', 'দৈনিক সম্মানী (টাকা ৳)'),
+        type: 'number',
+        min: 500,
+        max: 20000,
+      },
+      {
+        key: 'credentials',
+        label: b('License / Credentials', 'শিক্ষাগত যোগ্যতা ও সনদ'),
+        type: 'text',
+        placeholder: b(
+          'M.Sc. Applied Math · Dhaka University',
+          'এম.এসসি (ফলিত গণিত) · ঢাকা বিশ্ববিদ্যালয়'
+        ),
+      },
+      {
+        key: 'status',
+        label: b('Availability Status', 'উপস্থিতি অবস্থা'),
+        type: 'select',
+        options: ['Available', 'Assigned', 'On Leave'],
+      },
+      {
+        key: 'coveringFor',
+        label: b('Covering For', 'যাঁর পরিবর্তে ক্লাস নিচ্ছেন'),
+        type: 'text',
+        placeholder: b('Faculty member name or On Standby', 'শিক্ষকের নাম বা প্রস্তুত অবস্থায়'),
+      },
+      {
+        key: 'assignedRoom',
+        label: b('Assigned Room', 'নির্ধারিত কক্ষ'),
+        type: 'text',
+        placeholder: b('Room B-204 or Unassigned', 'কক্ষ বি-২০৪ বা অনির্ধারিত'),
+      },
+    ],
+    [b]
+  );
 
   const metrics = useMemo(() => {
     const availableCount = substitutes.filter((s) => s.status === 'Available').length;
@@ -185,7 +217,7 @@ export function SubstitutesView({
   const columns: Array<TableColumn<SubstituteTeacher>> = [
     {
       key: 'educator',
-      header: 'Substitute Educator',
+      header: b('Substitute Educator', 'বদলি শিক্ষক'),
       minWidth: '220px',
       sortable: true,
       sortValue: (sub) => sub.name,
@@ -195,7 +227,7 @@ export function SubstitutesView({
           <div className="min-w-0">
             <p className="m-0 font-semibold text-[var(--text)] wrap-anywhere">{sub.name}</p>
             <p className="m-0 text-[12px] text-[var(--text-muted)] wrap-anywhere">
-              {sub.credentials} · {sub.phone}
+              {localizeValue(sub.credentials)} · {n(sub.phone)}
             </p>
           </div>
         </div>
@@ -203,13 +235,13 @@ export function SubstitutesView({
     },
     {
       key: 'subjects',
-      header: 'Subjects',
+      header: b('Subjects', 'বিষয়সমূহ'),
       minWidth: '180px',
       wrap: true,
       render: (sub) => (
         <div>
           <p className="m-0 text-[12px] font-medium text-[var(--text)] wrap-anywhere">
-            {sub.subjects.join(' · ')}
+            {sub.subjects.map((subj) => localizeValue(subj)).join(' · ')}
           </p>
           <p className="m-0 text-[12px] text-[var(--text-muted)] wrap-anywhere">{sub.email}</p>
         </div>
@@ -217,31 +249,36 @@ export function SubstitutesView({
     },
     {
       key: 'coverage',
-      header: 'Coverage & Room',
+      header: b('Coverage & Room', 'দায়িত্ব ও কক্ষ'),
       sortable: true,
       sortValue: (sub) => sub.coveringFor,
       render: (sub) => (
         <div>
-          <p className="m-0 text-[14px] font-medium text-[var(--text)]">{sub.coveringFor}</p>
-          <p className="m-0 text-[12px] text-[var(--text-muted)]">{sub.assignedRoom}</p>
+          <p className="m-0 text-[14px] font-medium text-[var(--text)]">
+            {localizeValue(sub.coveringFor)}
+          </p>
+          <p className="m-0 text-[12px] text-[var(--text-muted)]">
+            {localizeValue(sub.assignedRoom)}
+          </p>
         </div>
       ),
     },
     {
       key: 'rate',
-      header: 'Daily Rate',
+      header: b('Daily Rate', 'দৈনিক সম্মানী'),
       align: 'right',
       sortable: true,
       sortValue: (sub) => sub.dailyRate,
       render: (sub) => (
         <span className="font-mono font-semibold text-[var(--text)] tabular-nums">
-          ${sub.dailyRate}/day
+          {formatCurrency(sub.dailyRate)}
+          {b('/day', '/দিন')}
         </span>
       ),
     },
     {
       key: 'status',
-      header: 'Status',
+      header: b('Status', 'অবস্থা'),
       align: 'right',
       sortable: true,
       sortValue: (sub) => sub.status,
@@ -249,20 +286,20 @@ export function SubstitutesView({
         <span
           className={`inline-flex items-center rounded-[var(--radius-sm)] px-2 py-0.5 text-[12px] font-medium ${STATUS_BADGE[sub.status]}`}
         >
-          {sub.status}
+          {localizeValue(sub.status)}
         </span>
       ),
     },
     {
       key: 'actions',
-      header: 'Actions',
+      header: b('Actions', 'কার্যক্রম'),
       align: 'right',
       render: (sub) => (
         <TableRowActions
           entityLabel={sub.name}
           onPrint={onPrintDocument ? () => printSubId(sub) : undefined}
           printKind="id"
-          printLabel="ID"
+          printLabel={b('ID', 'আইডি')}
           onEdit={() => {
             setEditingSub(sub);
             setFormOpen(true);
@@ -276,8 +313,11 @@ export function SubstitutesView({
   return (
     <PageLayout>
       <PageHeader
-        title="Substitute Educators Pool"
-        subtitle="Track on-call educators, subject certifications, room dispatch assignments, and temporary campus ID passes"
+        title={b('Substitute Educators Pool', 'বদলি শিক্ষকমণ্ডলী')}
+        subtitle={b(
+          'Track on-call educators, subject certifications, room dispatch assignments, and temporary campus ID passes',
+          'তাৎক্ষণিক পাঠদানের জন্য প্রস্তুত শিক্ষক, বিষয়ভিত্তিক যোগ্যতা, কক্ষ বণ্টন এবং অস্থায়ী পরিচয়পত্র পরিচালনা করুন'
+        )}
         actions={
           <button
             type="button"
@@ -285,43 +325,52 @@ export function SubstitutesView({
               setEditingSub(null);
               setFormOpen(true);
             }}
-            className="inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-[var(--on-accent)] hover:opacity-95"
+            className="inline-flex min-h-[48px] sm:h-10 sm:min-h-0 shrink-0 items-center gap-2 whitespace-nowrap rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-[var(--on-accent)] hover:opacity-95"
           >
             <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>Add Substitute</span>
+            <span>{b('Add Substitute', 'বদলি শিক্ষক যোগ')}</span>
           </button>
         }
       />
 
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <NeuralKpiGrid totalNeurons={3}>
         <StatCard
-          label="Ready for Dispatch"
-          value={metrics.availableCount}
+          neuronNumber={1}
+          label={b('Ready for Dispatch', 'পাঠদানের জন্য প্রস্তুত')}
+          value={n(metrics.availableCount)}
+          line1={b('Standby roster', 'প্রস্তুত তালিকা')}
+          line2={b('Filter available', 'উপলব্ধ শিক্ষক দেখুন')}
           icon={UserCheck}
-          tone="success"
+          tone="teal"
           active={statusFilter === 'Available'}
           onClick={() => setStatusFilter((prev) => (prev === 'Available' ? 'All' : 'Available'))}
         />
         <StatCard
-          label="Active Assignments"
-          value={metrics.assignedCount}
+          neuronNumber={2}
+          label={b('Active Assignments', 'চলমান দায়িত্ব')}
+          value={n(metrics.assignedCount)}
+          line1={b('Covering rooms', 'শ্রেণিকক্ষ পরিচালনা')}
+          line2={b('Filter assigned', 'নিয়োজিত শিক্ষক দেখুন')}
           icon={CalendarCheck}
-          tone="accent"
+          tone="violet"
           active={statusFilter === 'Assigned'}
           onClick={() => setStatusFilter((prev) => (prev === 'Assigned' ? 'All' : 'Assigned'))}
         />
         <StatCard
-          label="Mean Daily Stipend"
-          value={`$${metrics.avgRate}/day`}
+          neuronNumber={3}
+          label={b('Mean Daily Stipend', 'গড় দৈনিক সম্মানী')}
+          value={`${formatCurrency(metrics.avgRate)}${b('/day', '/দিন')}`}
+          line1={b('Compensation tier', 'সম্মানী হার')}
+          line2={b('Show all substitutes', 'সকল বদলি শিক্ষক দেখুন')}
           icon={Banknote}
-          tone="accent"
+          tone="gold"
           active={statusFilter === 'All'}
           onClick={() => setStatusFilter('All')}
         />
-      </section>
+      </NeuralKpiGrid>
 
       <Card>
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="relative flex-1">
             <Search
               className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
@@ -331,38 +380,44 @@ export function SubstitutesView({
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search substitute, subject, credential, or room..."
-              aria-label="Search substitute teachers"
-              className="theme-input h-10 w-full rounded-[var(--radius-sm)] pl-10 pr-4 text-[14px]"
+              placeholder={b(
+                'Search substitute, subject, credential, or room...',
+                'বদলি শিক্ষক, বিষয়, যোগ্যতা বা কক্ষ খুঁজুন...'
+              )}
+              aria-label={b('Search substitute teachers', 'বদলি শিক্ষক অনুসন্ধান')}
+              className="theme-input min-h-[48px] sm:h-10 sm:min-h-0 w-full rounded-[var(--radius-sm)] pl-10 pr-4 text-base sm:text-[14px]"
             />
           </div>
 
           <select
             id="sub-status-select"
-            aria-label="Filter substitute status"
+            aria-label={b('Filter substitute status', 'অবস্থা অনুযায়ী বদলি শিক্ষক ছাঁকুন')}
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as 'All' | SubstituteStatus)}
-            className="theme-input h-10 rounded-[var(--radius-sm)] px-3 text-[14px]"
+            className="theme-input min-h-[48px] sm:h-10 sm:min-h-0 w-full sm:w-auto rounded-[var(--radius-sm)] px-3 text-base sm:text-[14px]"
           >
-            <option value="All">All Statuses</option>
-            <option value="Available">Available</option>
-            <option value="Assigned">Assigned</option>
-            <option value="On Leave">On Leave</option>
+            <option value="All">{b('All Statuses', 'সকল অবস্থা')}</option>
+            <option value="Available">{localizeValue('Available')}</option>
+            <option value="Assigned">{localizeValue('Assigned')}</option>
+            <option value="On Leave">{localizeValue('On Leave')}</option>
           </select>
         </div>
 
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--text-muted)]">
           <span>
-            Showing {filteredSubs.length} of {substitutes.length} substitutes
+            {b(
+              `Showing ${filteredSubs.length} of ${substitutes.length} substitutes`,
+              `${n(substitutes.length)} জনের মধ্যে ${n(filteredSubs.length)} জন বদলি শিক্ষক প্রদর্শিত`
+            )}
           </span>
           {hasFilters ? (
             <button
               type="button"
               onClick={resetFilters}
-              className="inline-flex items-center gap-1 font-medium text-[var(--accent-text)] hover:underline"
+              className="inline-flex min-h-[40px] items-center gap-1 font-medium text-[var(--accent-text)] hover:underline"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Reset filters</span>
+              <span>{b('Reset filters', 'ছাঁকনি মুছুন')}</span>
             </button>
           ) : null}
         </div>
@@ -372,16 +427,19 @@ export function SubstitutesView({
         data={filteredSubs}
         columns={columns}
         getRowKey={(sub) => sub.id}
-        emptyTitle="No substitute teachers match filter"
-        emptyMessage="Change the availability dropdown or add an on-call educator."
+        emptyTitle={b('No substitute teachers match filter', 'কোনো বদলি শিক্ষক পাওয়া যায়নি')}
+        emptyMessage={b(
+          'Change the availability dropdown or add an on-call educator.',
+          'অবস্থা ছাঁকনি পরিবর্তন করুন অথবা নতুন বদলি শিক্ষক যোগ করুন।'
+        )}
         emptyAction={
           hasFilters ? (
             <button
               type="button"
               onClick={resetFilters}
-              className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2 text-[13px] font-medium text-[var(--text)] hover:border-[var(--accent)]"
+              className="min-h-[48px] sm:min-h-[38px] rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2 text-[13px] font-medium text-[var(--text)] hover:border-[var(--accent)]"
             >
-              Reset Filters
+              {b('Reset Filters', 'ছাঁকনি মুছুন')}
             </button>
           ) : undefined
         }
@@ -390,24 +448,31 @@ export function SubstitutesView({
           <span
             className={`inline-flex items-center rounded-[var(--radius-sm)] px-2 py-0.5 text-[12px] font-medium ${STATUS_BADGE[sub.status]}`}
           >
-            {sub.status}
+            {localizeValue(sub.status)}
           </span>
         )}
       />
 
       <EntityFormModal<SubFormValues>
         open={formOpen}
-        title={editingSub ? 'Edit Substitute Educator' : 'Add Substitute Teacher'}
-        subtitle="Manage substitute coverage, certified subjects, and daily stipend"
-        submitLabel={editingSub ? 'Save Substitute' : 'Add Substitute'}
-        fields={SUB_FIELDS}
+        title={
+          editingSub
+            ? b('Edit Substitute Educator', 'বদলি শিক্ষকের তথ্য সম্পাদনা')
+            : b('Add Substitute Teacher', 'নতুন বদলি শিক্ষক যোগ')
+        }
+        subtitle={b(
+          'Manage substitute coverage, certified subjects, and daily stipend',
+          'পাঠদানের দায়িত্ব, বিষয়ভিত্তিক দক্ষতা ও দৈনিক সম্মানী নির্ধারণ করুন'
+        )}
+        submitLabel={editingSub ? b('Save Substitute', 'সংরক্ষণ করুন') : b('Add Substitute', 'যোগ করুন')}
+        fields={subFields}
         initialValues={initialValues}
         onClose={() => {
           setFormOpen(false);
           setEditingSub(null);
         }}
         onSubmit={(values) => {
-          const subjects = values.subjects.length > 0 ? values.subjects : ['General Studies'];
+          const subjects = values.subjects.length > 0 ? values.subjects : ['General Science'];
           const nextId = editingSub ? editingSub.id : `sub-${Date.now()}`;
           if (values.photo) saveEntityPhoto(nextId, values.photo);
           else removeEntityPhoto(nextId);
@@ -444,7 +509,7 @@ export function SubstitutesView({
 
       <DeleteConfirmModal
         open={deletingSub !== null}
-        entityType="Substitute Teacher"
+        entityType={b('Substitute Teacher', 'বদলি শিক্ষক')}
         itemLabel={deletingSub ? deletingSub.name : ''}
         onClose={() => setDeletingSub(null)}
         onConfirm={() => {

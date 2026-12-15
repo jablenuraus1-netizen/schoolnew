@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Check, Moon, Palette, Sun, X } from 'lucide-react';
+import { Check, Languages, Moon, Palette, Sun, X } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 import { UI_THEMES } from '../data/themes';
 import type { ThemeId, ThemeMode, UiTheme } from '../data/themes';
 
@@ -19,6 +20,7 @@ export function ThemePickerModal({
   onClose,
 }: ThemePickerModalProps) {
   const [filter, setFilter] = useState<ThemeFilter>('all');
+  const { lang, setLanguage, t, n, localizeValue } = useLanguage();
 
   useEffect(() => {
     if (!open) {
@@ -71,16 +73,16 @@ export function ThemePickerModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="theme-picker-title"
-      className="fixed inset-0 z-50 flex items-end justify-center p-3 sm:items-center sm:p-5"
+      className="fixed inset-0 z-50 flex items-end justify-center p-2 sm:items-center sm:p-5"
     >
       <div
         onClick={onClose}
         className="ui-modal-backdrop fixed inset-0 bg-black/75 backdrop-blur-sm animate-fade-in motion-reduce:animate-none"
       />
 
-      <div className="ui-modal-panel theme-surface-card relative z-10 max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl p-5 shadow-2xl animate-fade-in-up sm:p-6 motion-reduce:animate-none">
-        <div className="flex flex-col gap-4 border-b border-[var(--theme-border)] pb-4 sm:flex-row sm:items-start sm:justify-between">
-          <div className="min-w-0">
+      <div className="ui-modal-panel theme-surface-card relative z-10 max-h-[90dvh] w-full max-w-4xl overflow-y-auto rounded-2xl p-4 shadow-2xl animate-fade-in-up sm:p-6 motion-reduce:animate-none">
+        <div className="flex items-start justify-between gap-3 border-b border-[var(--theme-border)] pb-4">
+          <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2.5">
               <div
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ring-1"
@@ -96,7 +98,7 @@ export function ThemePickerModal({
                 id="theme-picker-title"
                 className="font-display text-lg font-semibold text-[var(--theme-text)]"
               >
-                Colored UI Themes
+                {t('prefs.title')}
               </h2>
               <span
                 className="rounded-md px-2 py-0.5 font-mono text-xs font-semibold tabular-nums"
@@ -105,73 +107,129 @@ export function ThemePickerModal({
                   color: activeTheme.primaryText,
                 }}
               >
-                {filteredThemes.length} of {UI_THEMES.length}
+                {t('prefs.countOf', { shown: n(filteredThemes.length), total: n(UI_THEMES.length) })}
               </span>
             </div>
-            <p className="mt-1 text-xs text-[var(--theme-text-subtle)]">
-              Select a curated dark or light studio palette with Floating Glass Pill accents.
-            </p>
+            <p className="mt-1 text-xs text-[var(--theme-text-subtle)]">{t('prefs.subtitle')}</p>
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close theme selector"
-            className="flex h-10 w-10 shrink-0 items-center justify-center self-end rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface-alt)] text-[var(--theme-text-subtle)] transition-colors hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] sm:self-start motion-reduce:transition-none"
+            aria-label={t('common.close')}
+            className="flex h-12 w-12 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface-alt)] text-[var(--theme-text-subtle)] transition-colors hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
 
+        {/* Language Switcher Section in Settings/Preferences Modal */}
         <div className="mt-4 flex flex-col gap-3 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface-alt)] p-3.5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-start gap-3">
+            <span
+              className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ring-1"
+              style={{
+                backgroundColor: `rgba(${activeTheme.secondaryRgb}, 0.16)`,
+                color: activeTheme.secondaryText,
+                borderColor: `rgba(${activeTheme.secondaryRgb}, 0.35)`,
+              }}
+            >
+              <Languages className="h-4 w-4" aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <p className="font-display text-sm font-semibold text-[var(--theme-text)]">
+                {t('prefs.languageTitle')}
+              </p>
+              <p className="mt-0.5 text-xs text-[var(--theme-text-subtle)]">
+                {t('prefs.languageDesc')}
+              </p>
+            </div>
+          </div>
+
           <div
             role="group"
-            aria-label="Filter themes by brightness mode"
-            className="inline-flex w-fit flex-wrap items-center gap-1 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-1"
+            aria-label={t('lang.label')}
+            className="inline-flex w-full shrink-0 items-center gap-1 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-1 sm:w-auto"
+          >
+            <button
+              type="button"
+              onClick={() => setLanguage('en')}
+              aria-pressed={lang === 'en'}
+              className={`min-h-[48px] sm:min-h-[38px] flex-1 sm:flex-none rounded-lg px-4 text-xs font-semibold transition-all ${
+                lang === 'en'
+                  ? 'theme-segment-active'
+                  : 'text-[var(--theme-text-subtle)] hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)]'
+              }`}
+            >
+              English (EN)
+            </button>
+            <button
+              type="button"
+              onClick={() => setLanguage('bn')}
+              aria-pressed={lang === 'bn'}
+              className={`min-h-[48px] sm:min-h-[38px] flex-1 sm:flex-none rounded-lg px-4 text-xs font-semibold transition-all ${
+                lang === 'bn'
+                  ? 'theme-segment-active'
+                  : 'text-[var(--theme-text-subtle)] hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)]'
+              }`}
+            >
+              বাংলা (BD)
+            </button>
+          </div>
+        </div>
+
+        {/* Theme Brightness Filters & Active Color Readout */}
+        <div className="mt-3 flex flex-col gap-3 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface-alt)] p-3.5 sm:flex-row sm:items-center sm:justify-between">
+          <div
+            role="group"
+            aria-label={t('common.filter')}
+            className="inline-flex w-full flex-wrap items-center gap-1 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-1 sm:w-fit"
           >
             <button
               type="button"
               onClick={() => setFilter('all')}
               aria-pressed={filter === 'all'}
-              className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] ${
+              className={`min-h-[48px] sm:min-h-[34px] flex-1 sm:flex-none whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] ${
                 filter === 'all'
                   ? 'theme-segment-active font-semibold'
                   : 'text-[var(--theme-text-subtle)] hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)]'
               }`}
             >
-              All ({UI_THEMES.length})
+              {t('common.all')} ({n(UI_THEMES.length)})
             </button>
             <button
               type="button"
               onClick={() => setFilter('dark')}
               aria-pressed={filter === 'dark'}
-              className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] ${
+              className={`min-h-[48px] sm:min-h-[34px] flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] ${
                 filter === 'dark'
                   ? 'theme-segment-active font-semibold'
                   : 'text-[var(--theme-text-subtle)] hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)]'
               }`}
             >
               <Moon className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Dark ({darkCount})</span>
+              <span>{t('prefs.dark', { count: n(darkCount) })}</span>
             </button>
             <button
               type="button"
               onClick={() => setFilter('light')}
               aria-pressed={filter === 'light'}
-              className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] ${
+              className={`min-h-[48px] sm:min-h-[34px] flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] ${
                 filter === 'light'
                   ? 'theme-segment-active font-semibold'
                   : 'text-[var(--theme-text-subtle)] hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)]'
               }`}
             >
               <Sun className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Light ({lightCount})</span>
+              <span>{t('prefs.light', { count: n(lightCount) })}</span>
             </button>
           </div>
 
           <div className="flex flex-wrap items-center gap-4 text-xs">
             <div className="flex items-center gap-2">
-              <span className="font-medium text-[var(--theme-text-subtle)]">Primary:</span>
+              <span className="font-medium text-[var(--theme-text-subtle)]">
+                {t('prefs.primary')}
+              </span>
               <span
                 className="inline-flex h-4 w-4 rounded-md ring-1 ring-black/15 dark:ring-white/25"
                 style={{ backgroundColor: activeTheme.primary }}
@@ -182,7 +240,9 @@ export function ThemePickerModal({
               </span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="font-medium text-[var(--theme-text-subtle)]">Secondary:</span>
+              <span className="font-medium text-[var(--theme-text-subtle)]">
+                {t('prefs.secondary')}
+              </span>
               <span
                 className="inline-flex h-4 w-4 rounded-md ring-1 ring-black/15 dark:ring-white/25"
                 style={{ backgroundColor: activeTheme.secondary }}
@@ -205,7 +265,7 @@ export function ThemePickerModal({
                 type="button"
                 onClick={() => onSelectTheme(theme.id)}
                 aria-pressed={isSelected}
-                className={`group relative flex flex-col justify-between rounded-2xl border p-3 text-left transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${
+                className={`group relative flex min-h-[120px] flex-col justify-between rounded-2xl border p-3 text-left transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${
                   isSelected
                     ? 'bg-[var(--theme-surface-alt)]'
                     : 'border-[var(--theme-border)] bg-[var(--theme-surface)] hover:border-[var(--theme-border-strong)]'
@@ -264,7 +324,7 @@ export function ThemePickerModal({
                             color: theme.primaryText,
                           }}
                         >
-                          {theme.mode === 'dark' ? 'Dark' : 'Light'}
+                          {theme.mode === 'dark' ? t('prefs.modeDark') : t('prefs.modeLight')}
                         </span>
                       </div>
 
@@ -295,7 +355,7 @@ export function ThemePickerModal({
 
                   {isSelected ? (
                     <span
-                      className="absolute right-1.5 bottom-1.5 flex h-5 w-5 items-center justify-center rounded-full shadow"
+                      className="absolute bottom-1.5 right-1.5 flex h-5 w-5 items-center justify-center rounded-full shadow"
                       style={{
                         backgroundColor: theme.primary,
                         color: theme.onPrimary,
@@ -309,7 +369,7 @@ export function ThemePickerModal({
                 <div>
                   <div className="flex items-center justify-between gap-2">
                     <p className="truncate font-display text-sm font-semibold text-[var(--theme-text)]">
-                      {theme.name}
+                      {localizeValue(theme.name)}
                     </p>
                   </div>
                   <div className="mt-2 flex items-center justify-between gap-2 text-xs">
@@ -320,7 +380,7 @@ export function ThemePickerModal({
                         aria-hidden="true"
                       />
                       <span className="truncate text-[var(--theme-text-subtle)]">
-                        Primary
+                        {t('prefs.primary').replace(':', '')}
                       </span>
                     </div>
                     <div className="flex min-w-0 items-center gap-1.5">
@@ -330,7 +390,7 @@ export function ThemePickerModal({
                         aria-hidden="true"
                       />
                       <span className="truncate text-[var(--theme-text-subtle)]">
-                        Secondary
+                        {t('prefs.secondary').replace(':', '')}
                       </span>
                     </div>
                   </div>

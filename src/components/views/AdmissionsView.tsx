@@ -10,6 +10,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { useLanguage } from '../../context/LanguageContext';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 import { PageLayout } from '../../layouts/PageLayout';
 import type {
@@ -23,7 +24,7 @@ import { EntityFormModal } from '../EntityFormModal';
 import type { FieldConfig } from '../EntityFormModal';
 import { ChartDrilldownBanner, InteractiveChartTooltip } from '../InteractiveChart';
 import { PageHeader } from '../PageHeader';
-import { StatCard } from '../StatCard';
+import { NeuralKpiGrid, StatCard } from '../StatCard';
 import { Table } from '../Table';
 import type { TableColumn } from '../Table';
 import { TableRowActions } from '../TableActionButtons';
@@ -42,19 +43,6 @@ type AdmissionFormValues = {
   appliedDate: string;
   status: AdmissionStatus;
 };
-
-const ADMISSION_FIELDS: Array<FieldConfig<AdmissionFormValues>> = [
-  { key: 'applicantName', label: 'Applicant Name', type: 'text', placeholder: 'e.g. Elena Rostova Jr.' },
-  { key: 'gradeApplied', label: 'Grade Applied (6–12)', type: 'number', min: 6, max: 12 },
-  { key: 'guardianName', label: 'Guardian Name', type: 'text', placeholder: 'e.g. Henrik Lindstrom' },
-  { key: 'appliedDate', label: 'Application Date', type: 'date' },
-  {
-    key: 'status',
-    label: 'Admission Status',
-    type: 'select',
-    options: ['Applied', 'Waitlisted', 'Enrolled', 'Rejected'],
-  },
-];
 
 const EMPTY_FORM: AdmissionFormValues = {
   applicantName: '',
@@ -83,8 +71,8 @@ const STAGE_COLOR: Record<AdmissionStatus, string> = {
 };
 
 function toGradeBand(num: number): GradeBand {
-  if (num === 6 || num === 7 || num === 8 || num === 9 || num === 10 || num === 11 || num === 12) {
-    return num;
+  if (num >= 1 && num <= 12 && Number.isInteger(num)) {
+    return num as GradeBand;
   }
   return 9;
 }
@@ -96,6 +84,7 @@ export function AdmissionsView({
   onDeleteAdmission,
 }: AdmissionsViewProps) {
   const prefersReducedMotion = usePrefersReducedMotion();
+  const { b, n, formatGrade, formatDhakaDate, localizeValue } = useLanguage();
 
   const [search, setSearch] = useState<string>('');
   const [statusFilter, setStatusFilter] = useState<'All' | AdmissionStatus>('All');
@@ -103,29 +92,76 @@ export function AdmissionsView({
   const [editingApp, setEditingApp] = useState<AdmissionApplication | null>(null);
   const [deletingApp, setDeletingApp] = useState<AdmissionApplication | null>(null);
 
+  const admissionFields = useMemo<Array<FieldConfig<AdmissionFormValues>>>(
+    () => [
+      {
+        key: 'applicantName',
+        label: b('Applicant Name', 'আবেদনকারীর নাম'),
+        type: 'text',
+        placeholder: b('e.g. Fahim Faisal', 'যেমন: ফাহিম ফয়সাল'),
+      },
+      {
+        key: 'gradeApplied',
+        label: b('Grade Applied (1–12)', 'আবেদিত শ্রেণি (১–১২)'),
+        type: 'number',
+        min: 1,
+        max: 12,
+      },
+      {
+        key: 'guardianName',
+        label: b('Guardian Name', 'অভিভাবকের নাম'),
+        type: 'text',
+        placeholder: b('e.g. Monirul Faisal', 'যেমন: মনিরুল ফয়সাল'),
+      },
+      { key: 'appliedDate', label: b('Application Date', 'আবেদনের তারিখ'), type: 'date' },
+      {
+        key: 'status',
+        label: b('Admission Status', 'ভর্তি অবস্থা'),
+        type: 'select',
+        options: ['Applied', 'Under Review', 'Waitlisted', 'Approved', 'Enrolled', 'Rejected'],
+      },
+    ],
+    [b]
+  );
+
   const stageCounts = useMemo(() => {
-    const applied = admissions.filter((a) => a.status === 'Applied').length;
+    const applied = admissions.filter(
+      (a) => a.status === 'Applied' || a.status === 'Under Review'
+    ).length;
     const waitlisted = admissions.filter((a) => a.status === 'Waitlisted').length;
-    const enrolled = admissions.filter((a) => a.status === 'Enrolled').length;
+    const enrolled = admissions.filter(
+      (a) => a.status === 'Enrolled' || a.status === 'Approved'
+    ).length;
     const rejected = admissions.filter((a) => a.status === 'Rejected').length;
     return { total: admissions.length, applied, waitlisted, enrolled, rejected };
   }, [admissions]);
 
   const funnelChartData = useMemo(() => {
-    const stages: AdmissionStatus[] = ['Applied', 'Waitlisted', 'Enrolled', 'Rejected'];
+    const stages: AdmissionStatus[] = [
+      'Applied',
+      'Under Review',
+      'Waitlisted',
+      'Approved',
+      'Enrolled',
+      'Rejected',
+    ];
     return stages.map((stage) => {
       const group = admissions.filter((a) => a.status === stage);
-      const gradeSummary = Array.from(new Set(group.map((a) => `G${a.gradeApplied}`))).join(', ');
+      const gradeSummary = Array.from(new Set(group.map((a) => formatGrade(a.gradeApplied)))).join(', ');
       return {
         stage,
+        label: localizeValue(stage),
         count: group.length,
         detail:
           group.length > 0
-            ? `${group.length} applicant${group.length === 1 ? '' : 's'} (${gradeSummary})`
-            : 'No applications in this stage',
+            ? b(
+                `${group.length} applicant${group.length === 1 ? '' : 's'} (${gradeSummary})`,
+                `${n(group.length)} জন আবেদনকারী (${gradeSummary})`
+              )
+            : b('No applications in this stage', 'এই ধাপে কোনো আবেদন নেই'),
       };
     });
-  }, [admissions]);
+  }, [admissions, formatGrade, localizeValue, b, n]);
 
   const filteredApps = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -167,7 +203,7 @@ export function AdmissionsView({
   const columns: Array<TableColumn<AdmissionApplication>> = [
     {
       key: 'applicant',
-      header: 'Applicant',
+      header: b('Applicant', 'আবেদনকারী'),
       minWidth: '180px',
       sortable: true,
       sortValue: (a) => a.applicantName,
@@ -177,34 +213,34 @@ export function AdmissionsView({
     },
     {
       key: 'gradeApplied',
-      header: 'Grade Applied',
+      header: b('Grade Applied', 'আবেদিত শ্রেণি'),
       sortable: true,
       sortValue: (a) => a.gradeApplied,
       render: (app) => (
-        <span className="text-[var(--text-muted)] tabular-nums">Grade {app.gradeApplied}</span>
+        <span className="text-[var(--text-muted)] tabular-nums">{formatGrade(app.gradeApplied)}</span>
       ),
     },
     {
       key: 'guardian',
-      header: 'Guardian',
+      header: b('Guardian', 'অভিভাবক'),
       sortable: true,
       sortValue: (a) => a.guardianName,
       render: (app) => <span className="text-[var(--text-muted)] wrap-anywhere">{app.guardianName}</span>,
     },
     {
       key: 'appliedDate',
-      header: 'Applied Date',
+      header: b('Applied Date', 'আবেদনের তারিখ'),
       sortable: true,
       sortValue: (a) => a.appliedDate,
       render: (app) => (
         <span className="font-mono text-[12px] text-[var(--text-muted)] tabular-nums">
-          {app.appliedDate}
+          {formatDhakaDate(app.appliedDate)}
         </span>
       ),
     },
     {
       key: 'status',
-      header: 'Status',
+      header: b('Status', 'অবস্থা'),
       align: 'right',
       sortable: true,
       sortValue: (a) => a.status,
@@ -212,13 +248,13 @@ export function AdmissionsView({
         <span
           className={`inline-flex items-center rounded-[var(--radius-sm)] px-2 py-0.5 text-[12px] font-medium ${STATUS_BADGE[app.status]}`}
         >
-          {app.status}
+          {localizeValue(app.status)}
         </span>
       ),
     },
     {
       key: 'actions',
-      header: 'Actions',
+      header: b('Actions', 'কার্যক্রম'),
       align: 'right',
       render: (app) => (
         <TableRowActions
@@ -237,8 +273,11 @@ export function AdmissionsView({
   return (
     <PageLayout>
       <PageHeader
-        title="Admissions Pipeline"
-        subtitle="Manage prospective learner applications, waitlists, and intake confirmations"
+        title={b('Admissions Pipeline', 'ভর্তি কার্যক্রম ও আবেদন তালিকা')}
+        subtitle={b(
+          'Manage prospective learner applications, waitlists, and intake confirmations',
+          'নতুন শিক্ষার্থীর ভর্তি আবেদন, অপেক্ষমাণ তালিকা এবং ভর্তি নিশ্চিতকরণ পরিচালনা করুন'
+        )}
         actions={
           <button
             type="button"
@@ -246,64 +285,79 @@ export function AdmissionsView({
               setEditingApp(null);
               setFormOpen(true);
             }}
-            className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-[var(--on-accent)] hover:opacity-95"
+            className="inline-flex min-h-[48px] sm:h-10 sm:min-h-0 items-center gap-2 whitespace-nowrap rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-[var(--on-accent)] hover:opacity-95"
           >
             <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>Add Applicant</span>
+            <span>{b('Add Applicant', 'নতুন আবেদন যোগ')}</span>
           </button>
         }
       />
 
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <NeuralKpiGrid totalNeurons={4}>
         <StatCard
-          label="Total Applicants"
-          value={stageCounts.total}
-          caption="Show all"
+          neuronNumber={1}
+          label={b('Total Applicants', 'মোট আবেদনকারী')}
+          value={n(stageCounts.total)}
+          line1={b('Intake pipeline', 'ভর্তি প্রক্রিয়া')}
+          line2={b('Show all applicants', 'সকল আবেদনকারী দেখুন')}
+          caption={b('Show all', 'সকল')}
           icon={FileText}
-          tone="accent"
+          tone="teal"
           active={statusFilter === 'All'}
           onClick={resetFilters}
         />
         <StatCard
-          label="New Applied"
-          value={stageCounts.applied}
-          caption="Filter applied"
+          neuronNumber={2}
+          label={b('Pending Review', 'পর্যালোচনাধীন আবেদন')}
+          value={n(stageCounts.applied)}
+          line1={b('Applied & review', 'নতুন ও যাচাইকৃত আবেদন')}
+          line2={b('Filter applied stage', 'আবেদিত ধাপ দেখুন')}
+          caption={b('Filter applied', 'আবেদিত')}
           icon={Clock}
-          tone="accent"
+          tone="violet"
           active={statusFilter === 'Applied'}
           onClick={() => setStatusFilter((p) => (p === 'Applied' ? 'All' : 'Applied'))}
         />
         <StatCard
-          label="Waitlisted"
-          value={stageCounts.waitlisted}
-          caption="Filter waitlist"
+          neuronNumber={3}
+          label={b('Waitlisted', 'অপেক্ষমাণ তালিকা')}
+          value={n(stageCounts.waitlisted)}
+          line1={b('Seat hold queue', 'আসন অপেক্ষা তালিকা')}
+          line2={b('Filter waitlist', 'অপেক্ষমাণ দেখুন')}
+          caption={b('Filter waitlist', 'অপেক্ষমাণ')}
           icon={Hourglass}
-          tone="warning"
+          tone="gold"
           active={statusFilter === 'Waitlisted'}
           onClick={() => setStatusFilter((p) => (p === 'Waitlisted' ? 'All' : 'Waitlisted'))}
         />
         <StatCard
-          label="Enrolled Confirmed"
-          value={stageCounts.enrolled}
-          caption="Filter enrolled"
+          neuronNumber={4}
+          label={b('Approved & Enrolled', 'অনুমোদিত ও ভর্তিকৃত')}
+          value={n(stageCounts.enrolled)}
+          line1={b('Accepted offers', 'গৃহীত ভর্তি আবেদন')}
+          line2={b('Filter approved', 'অনুমোদিত দেখুন')}
+          caption={b('Filter approved', 'অনুমোদিত')}
           icon={UserCheck}
-          tone="success"
-          active={statusFilter === 'Enrolled'}
-          onClick={() => setStatusFilter((p) => (p === 'Enrolled' ? 'All' : 'Enrolled'))}
+          tone="teal"
+          active={statusFilter === 'Approved'}
+          onClick={() => setStatusFilter((p) => (p === 'Approved' ? 'All' : 'Approved'))}
         />
-      </section>
+      </NeuralKpiGrid>
 
       <Card
-        title="Intake Funnel Distribution"
-        subtitle="Click any admissions stage bar to filter applicant records below"
+        title={b('Intake Funnel Distribution', 'ভর্তি ধাপভিত্তিক পরিসংখ্যান')}
+        subtitle={b(
+          'Click any admissions stage bar to filter applicant records below',
+          'নিচের আবেদন তালিকা ছাঁকতে যেকোনো ধাপের স্তম্ভে ক্লিক করুন'
+        )}
       >
-        <div className="h-[195px] w-full">
-          <ResponsiveContainer width="100%" height={195}>
+        <div className="h-[205px] min-w-0 w-full">
+          <ResponsiveContainer width="100%" height={205}>
             <BarChart
               data={funnelChartData}
-              margin={{ top: 10, right: 12, left: -16, bottom: 0 }}
+              margin={{ top: 10, right: 8, left: 0, bottom: 0 }}
               onClick={(state) => {
-                const match = funnelChartData.find((f) => f.stage === String(state?.activeLabel ?? ''));
+                const match = funnelChartData.find((f) => f.label === String(state?.activeLabel ?? ''));
                 if (match) {
                   setStatusFilter((prev) => (prev === match.stage ? 'All' : match.stage));
                 }
@@ -311,32 +365,39 @@ export function AdmissionsView({
             >
               <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false} />
               <XAxis
-                dataKey="stage"
+                dataKey="label"
                 stroke="var(--text-muted)"
-                tick={{ fill: 'var(--text-muted)', fontSize: 12 }}
+                tick={{ fill: 'var(--text-muted)', fontSize: 11 }}
                 tickLine={false}
                 axisLine={false}
               />
               <YAxis
+                width={34}
                 allowDecimals={false}
                 stroke="var(--text-muted)"
                 tick={{ fill: 'var(--text-muted)', fontSize: 12 }}
                 tickLine={false}
                 axisLine={false}
+                tickFormatter={(v: number) => n(v)}
               />
               <Tooltip
                 cursor={{ fill: 'var(--accent-soft)' }}
                 content={
                   <InteractiveChartTooltip
-                    valueFormatter={(val) => `${val} applicant${Number(val) === 1 ? '' : 's'}`}
+                    valueFormatter={(val) =>
+                      b(
+                        `${val} applicant${Number(val) === 1 ? '' : 's'}`,
+                        `${n(val)} জন আবেদনকারী`
+                      )
+                    }
                     subtitle={(p) => (typeof p.detail === 'string' ? p.detail : undefined)}
-                    hint="Click stage bar to filter pipeline table"
+                    hint={b('Click stage bar to filter pipeline table', 'আবেদন ছাঁকতে ক্লিক করুন')}
                   />
                 }
               />
               <Bar
                 dataKey="count"
-                name="Applicants"
+                name={b('Applicants', 'আবেদনকারী')}
                 radius={[6, 6, 0, 0]}
                 cursor="pointer"
                 isAnimationActive={!prefersReducedMotion}
@@ -356,7 +417,7 @@ export function AdmissionsView({
 
         {selectedStage ? (
           <ChartDrilldownBanner
-            label={`${selectedStage.stage} Stage`}
+            label={selectedStage.label}
             detail={selectedStage.detail}
             onClear={() => setStatusFilter('All')}
           />
@@ -364,7 +425,7 @@ export function AdmissionsView({
       </Card>
 
       <Card>
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="relative flex-1">
             <Search
               className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
@@ -374,38 +435,43 @@ export function AdmissionsView({
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search applicant or guardian name..."
-              aria-label="Search admissions applications"
-              className="theme-input h-10 w-full rounded-[var(--radius-sm)] pl-10 pr-4 text-[14px]"
+              placeholder={b('Search applicant or guardian name...', 'আবেদনকারী বা অভিভাবকের নাম খুঁজুন...')}
+              aria-label={b('Search admissions applications', 'ভর্তি আবেদন অনুসন্ধান')}
+              className="theme-input min-h-[48px] sm:h-10 sm:min-h-0 w-full rounded-[var(--radius-sm)] pl-10 pr-4 text-base sm:text-[14px]"
             />
           </div>
 
           <select
             id="admissions-status-filter"
-            aria-label="Filter applications by status"
+            aria-label={b('Filter applications by status', 'অবস্থা অনুযায়ী আবেদন ছাঁকুন')}
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as 'All' | AdmissionStatus)}
-            className="theme-input h-10 rounded-[var(--radius-sm)] px-3 text-[14px]"
+            className="theme-input min-h-[48px] sm:h-10 sm:min-h-0 w-full sm:w-auto rounded-[var(--radius-sm)] px-3 text-base sm:text-[14px]"
           >
-            {(['All', 'Applied', 'Waitlisted', 'Enrolled', 'Rejected'] as const).map((status) => (
-              <option key={status} value={status}>
-                {status === 'All' ? 'All Applications' : status}
-              </option>
-            ))}
+            {(['All', 'Applied', 'Under Review', 'Waitlisted', 'Approved', 'Enrolled', 'Rejected'] as const).map(
+              (status) => (
+                <option key={status} value={status}>
+                  {status === 'All' ? b('All Applications', 'সকল আবেদন') : localizeValue(status)}
+                </option>
+              )
+            )}
           </select>
         </div>
 
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--text-muted)]">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--text-muted)]">
           <span className="tabular-nums">
-            Showing {filteredApps.length} of {admissions.length} applications
+            {b(
+              `Showing ${filteredApps.length} of ${admissions.length} applications`,
+              `${n(admissions.length)}টি আবেদনের মধ্যে ${n(filteredApps.length)}টি প্রদর্শিত`
+            )}
           </span>
           {hasActiveFilters ? (
             <button
               type="button"
               onClick={resetFilters}
-              className="font-medium text-[var(--accent-text)] hover:underline"
+              className="inline-flex min-h-[40px] items-center font-medium text-[var(--accent-text)] hover:underline"
             >
-              Reset filters
+              {b('Reset filters', 'ছাঁকনি মুছুন')}
             </button>
           ) : null}
         </div>
@@ -415,16 +481,19 @@ export function AdmissionsView({
         data={filteredApps}
         columns={columns}
         getRowKey={(app) => app.id}
-        emptyTitle="No applications found"
-        emptyMessage="Adjust the status filter or add a new prospective student application."
+        emptyTitle={b('No applications found', 'কোনো আবেদন পাওয়া যায়নি')}
+        emptyMessage={b(
+          'Adjust the status filter or add a new prospective student application.',
+          'অবস্থা ছাঁকনি পরিবর্তন করুন অথবা নতুন ভর্তি আবেদন যোগ করুন।'
+        )}
         emptyAction={
           hasActiveFilters ? (
             <button
               type="button"
               onClick={resetFilters}
-              className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2 text-[14px] font-medium text-[var(--text)] hover:border-[var(--accent)]"
+              className="min-h-[48px] sm:min-h-[38px] rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2 text-[14px] font-medium text-[var(--text)] hover:border-[var(--accent)]"
             >
-              Clear Filters
+              {b('Clear Filters', 'সব ছাঁকনি মুছুন')}
             </button>
           ) : undefined
         }
@@ -433,17 +502,17 @@ export function AdmissionsView({
           <span
             className={`inline-flex items-center rounded-[var(--radius-sm)] px-2 py-0.5 text-[12px] font-medium ${STATUS_BADGE[app.status]}`}
           >
-            {app.status}
+            {localizeValue(app.status)}
           </span>
         )}
       />
 
       <EntityFormModal<AdmissionFormValues>
         open={formOpen}
-        title={editingApp ? 'Update Application' : 'New Admission Application'}
-        subtitle="Prospective student intake and enrollment decision"
-        submitLabel={editingApp ? 'Save Application' : 'Add Applicant'}
-        fields={ADMISSION_FIELDS}
+        title={editingApp ? b('Update Application', 'ভর্তি আবেদন হালনাগাদ') : b('New Admission Application', 'নতুন ভর্তি আবেদন')}
+        subtitle={b('Prospective student intake and enrollment decision', 'নতুন শিক্ষার্থীর আবেদন ও ভর্তি সিদ্ধান্ত')}
+        submitLabel={editingApp ? b('Save Application', 'সংরক্ষণ করুন') : b('Add Applicant', 'আবেদন যোগ করুন')}
+        fields={admissionFields}
         initialValues={initialValues}
         onClose={() => {
           setFormOpen(false);
@@ -474,9 +543,9 @@ export function AdmissionsView({
 
       <DeleteConfirmModal
         open={deletingApp !== null}
-        entityType="Application"
+        entityType={b('Application', 'ভর্তি আবেদন')}
         itemLabel={
-          deletingApp ? `${deletingApp.applicantName} (Grade ${deletingApp.gradeApplied})` : ''
+          deletingApp ? `${deletingApp.applicantName} (${formatGrade(deletingApp.gradeApplied)})` : ''
         }
         onClose={() => setDeletingApp(null)}
         onConfirm={() => {

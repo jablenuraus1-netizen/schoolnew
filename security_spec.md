@@ -3,9 +3,9 @@
 ## 1. Data Invariants
 1. **Default-Deny Safety Net**: Every unspecified path in `/databases/{database}/documents` rejects all reads and writes.
 2. **Workspace Ownership & Verified Identity**: Every user workspace lives under `/users/{userId}`. All subcollection writes require `request.auth != null`, `request.auth.token.email_verified == true`, `request.auth.uid == userId`, and parent existence (`exists(/databases/$(database)/documents/users/$(userId))`).
-3. **PII Isolation**: User email is isolated in `/users/{userId}/private/info` (`isOwner(userId)` only). Student guardian emails/phones, medical records, and HR payroll reside exclusively inside `/users/{userId}/...` subcollections gated by `isOwner(userId)` (or `isAdmin()`), never exposed via blanket `isSignedIn()` reads.
+3. **PII Isolation**: User email is isolated in `/users/{userId}/private/info` and user language preferences in `/users/{userId}/private/preferences` (`isOwner(userId)` only). Student guardian emails/phones, medical records, and HR payroll reside exclusively inside `/users/{userId}/...` subcollections gated by `isOwner(userId)` (or `isAdmin()`), never exposed via blanket `isSignedIn()` reads.
 4. **Immutable Ownership & Server Timestamps**: Every document requires `ownerId == request.auth.uid` on create, `incoming().ownerId == existing().ownerId` and `incoming().createdAt == existing().createdAt` on update, and `incoming().createdAt == request.time` / `incoming().updatedAt == request.time`.
-5. **Path Hardening & Bounded Payloads**: Every document ID must match `^[a-zA-Z0-9_-]{1,128}$`. Every string and list has explicit upper/lower bounds synced with `firebase-blueprint.json`.
+5. **Path Hardening & Bounded Payloads**: Every document ID must match `^[a-zA-Z0-9_-]{1,128}$`. Every string and list has explicit upper/lower bounds synced with `firebase-blueprint.json` (grades `1..12`, Bangladesh GPA `0..5.0`).
 6. **Terminal State Locking**: Finalized statuses (`Graduated` students, `Paid` invoices, `Published` exams, `Enrolled`/`Rejected` admissions) cannot be mutated by non-admin users once settled unless overridden by `isAdmin()`.
 7. **Query Enforcement**: Every `allow list` rule evaluates `isOwner(userId) && resource.data.ownerId == request.auth.uid` so list queries cannot scrape across tenants.
 

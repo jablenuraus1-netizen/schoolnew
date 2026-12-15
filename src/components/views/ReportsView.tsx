@@ -10,6 +10,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { useLanguage } from '../../context/LanguageContext';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 import { PageLayout } from '../../layouts/PageLayout';
 import type { PrintDocumentPayload, ReportCard, ReportStatus, Student } from '../../types/school';
@@ -20,7 +21,7 @@ import { EntityFormModal } from '../EntityFormModal';
 import type { FieldConfig } from '../EntityFormModal';
 import { ChartDrilldownBanner, InteractiveChartTooltip } from '../InteractiveChart';
 import { PageHeader } from '../PageHeader';
-import { StatCard } from '../StatCard';
+import { NeuralKpiGrid, StatCard } from '../StatCard';
 import { Table } from '../Table';
 import type { TableColumn } from '../Table';
 import { TableRowActions } from '../TableActionButtons';
@@ -56,34 +57,14 @@ type ReportFormValues = {
   remarks: string;
 };
 
-type GpaTier = 'All' | 'Honors (3.80+)' | 'Merit (3.50-3.79)' | 'Standard (<3.50)';
-
-const REPORT_FIELDS: Array<FieldConfig<ReportFormValues>> = [
-  { key: 'studentName', label: 'Student Name', type: 'text', placeholder: 'e.g. Maya Patel' },
-  { key: 'term', label: 'Academic Term', type: 'text', placeholder: 'Fall Semester 2026' },
-  { key: 'gpa', label: 'Term GPA (0.00–4.00)', type: 'number', min: 0, max: 4.5, step: 0.01 },
-  { key: 'averageScore', label: 'Average Score (%)', type: 'number', min: 0, max: 100 },
-  { key: 'rank', label: 'Cohort Standing / Rank', type: 'text', placeholder: 'e.g. Top 5%' },
-  {
-    key: 'status',
-    label: 'Publication Status',
-    type: 'select',
-    options: ['Draft', 'Published'],
-  },
-  {
-    key: 'remarks',
-    label: 'Advisor Remarks',
-    type: 'textarea',
-    placeholder: 'Summary of mastery, conduct, and term honors...',
-  },
-];
+type GpaTierKey = 'All' | 'Honors' | 'Merit' | 'Standard';
 
 const EMPTY_FORM: ReportFormValues = {
   studentName: '',
-  term: 'Fall Semester 2026',
-  gpa: 3.6,
-  averageScore: 90,
-  rank: 'Top 15%',
+  term: 'First Term 2026',
+  gpa: 4.5,
+  averageScore: 86,
+  rank: 'Top 10%',
   status: 'Draft',
   remarks: '',
 };
@@ -95,10 +76,10 @@ const STATUS_BADGE: Record<ReportStatus, string> = {
   Draft: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 ring-1 ring-amber-500/30',
 };
 
-function getGpaTier(gpa: number): Exclude<GpaTier, 'All'> {
-  if (gpa >= 3.8) return 'Honors (3.80+)';
-  if (gpa >= 3.5) return 'Merit (3.50-3.79)';
-  return 'Standard (<3.50)';
+function getGpaTier(gpa: number): Exclude<GpaTierKey, 'All'> {
+  if (gpa >= 4.5) return 'Honors';
+  if (gpa >= 4.0) return 'Merit';
+  return 'Standard';
 }
 
 export function ReportsView({
@@ -110,13 +91,68 @@ export function ReportsView({
   onPrintDocument,
 }: ReportsViewProps) {
   const prefersReducedMotion = usePrefersReducedMotion();
+  const { t, b, n, formatGPA, formatPercent, localizeValue } = useLanguage();
 
   const [search, setSearch] = useState<string>('');
   const [statusFilter, setStatusFilter] = useState<'All' | ReportStatus>('All');
-  const [tierFilter, setTierFilter] = useState<GpaTier>('All');
+  const [tierFilter, setTierFilter] = useState<GpaTierKey>('All');
   const [formOpen, setFormOpen] = useState<boolean>(false);
   const [editingReport, setEditingReport] = useState<ReportCard | null>(null);
   const [deletingReport, setDeletingReport] = useState<ReportCard | null>(null);
+
+  const reportFields = useMemo<Array<FieldConfig<ReportFormValues>>>(
+    () => [
+      {
+        key: 'studentName',
+        label: b('Student Name', 'শিক্ষার্থীর নাম'),
+        type: 'text',
+        placeholder: b('e.g. Tanvir Ahmed', 'যেমন: তানভীর আহমেদ'),
+      },
+      {
+        key: 'term',
+        label: b('Academic Term', 'সাময়িক পরীক্ষা'),
+        type: 'text',
+        placeholder: b('First Term 2026', 'প্রথম সাময়িক ২০২৬'),
+      },
+      {
+        key: 'gpa',
+        label: b('Term GPA (0.00–5.00)', 'সাময়িক জিপিএ (০.০০–৫.০০)'),
+        type: 'number',
+        min: 0,
+        max: 5,
+        step: 0.01,
+      },
+      {
+        key: 'averageScore',
+        label: b('Average Score (%)', 'গড় নম্বর (%)'),
+        type: 'number',
+        min: 0,
+        max: 100,
+      },
+      {
+        key: 'rank',
+        label: b('Cohort Standing / Rank', 'মেধাক্রম'),
+        type: 'text',
+        placeholder: b('e.g. Top 5%', 'যেমন: শীর্ষ ৫%'),
+      },
+      {
+        key: 'status',
+        label: b('Publication Status', 'প্রকাশের অবস্থা'),
+        type: 'select',
+        options: ['Draft', 'Published'],
+      },
+      {
+        key: 'remarks',
+        label: b('Advisor Remarks', 'শ্রেণি শিক্ষকের মন্তব্য'),
+        type: 'textarea',
+        placeholder: b(
+          'Summary of mastery, conduct, and term honors...',
+          'পড়াশোনায় অগ্রগতি, আচরণ এবং ফলাফল সংক্রান্ত মন্তব্য...'
+        ),
+      },
+    ],
+    [b]
+  );
 
   const studentByName = useMemo(() => {
     const map = new Map<string, Student>();
@@ -130,31 +166,44 @@ export function ReportsView({
     const count = reports.length;
     const avgGpa = count > 0 ? reports.reduce((s, r) => s + r.gpa, 0) / count : 0;
     const publishedCount = reports.filter((r) => r.status === 'Published').length;
-    const honorCount = reports.filter((r) => r.gpa >= 3.5).length;
+    const honorCount = reports.filter((r) => r.gpa >= 4.5).length;
     return { count, avgGpa, publishedCount, honorCount };
   }, [reports]);
 
+  const tierLabels: Record<Exclude<GpaTierKey, 'All'>, string> = useMemo(
+    () => ({
+      Honors: b('Honors (4.50+)', 'গৌরব (৪.৫০+)'),
+      Merit: b('Merit (4.00–4.49)', 'মেধা (৪.০০–৪.৪৯)'),
+      Standard: b('Standard (<4.00)', 'সাধারণ (<৪.০০)'),
+    }),
+    [b]
+  );
+
   const tierChartData = useMemo(() => {
-    const tiers: Array<{ tier: Exclude<GpaTier, 'All'>; color: string }> = [
-      { tier: 'Honors (3.80+)', color: 'var(--success)' },
-      { tier: 'Merit (3.50-3.79)', color: 'var(--accent)' },
-      { tier: 'Standard (<3.50)', color: 'var(--warning)' },
+    const tiers: Array<{ key: Exclude<GpaTierKey, 'All'>; color: string }> = [
+      { key: 'Honors', color: 'var(--success)' },
+      { key: 'Merit', color: 'var(--accent)' },
+      { key: 'Standard', color: 'var(--warning)' },
     ];
-    return tiers.map(({ tier, color }) => {
-      const group = reports.filter((r) => getGpaTier(r.gpa) === tier);
+    return tiers.map(({ key, color }) => {
+      const group = reports.filter((r) => getGpaTier(r.gpa) === key);
       const meanScore =
         group.length > 0
           ? Math.round(group.reduce((s, r) => s + r.averageScore, 0) / group.length)
           : 0;
       return {
-        tier,
+        tierKey: key,
+        tier: tierLabels[key],
         color,
         count: group.length,
         meanScore,
-        detail: `${group.length} transcript${group.length === 1 ? '' : 's'} · ${meanScore}% avg score`,
+        detail: b(
+          `${group.length} transcript${group.length === 1 ? '' : 's'} · ${meanScore}% avg score`,
+          `${n(group.length)}টি নম্বরপত্র · গড় নম্বর ${formatPercent(meanScore)}`
+        ),
       };
     });
-  }, [reports]);
+  }, [reports, tierLabels, b, n, formatPercent]);
 
   const filteredReports = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -180,7 +229,10 @@ export function ReportsView({
     search.trim().length > 0 || statusFilter !== 'All' || tierFilter !== 'All';
 
   const selectedTier = useMemo(
-    () => (tierFilter === 'All' ? null : tierChartData.find((t) => t.tier === tierFilter) ?? null),
+    () =>
+      tierFilter === 'All'
+        ? null
+        : tierChartData.find((item) => item.tierKey === tierFilter) ?? null,
     [tierChartData, tierFilter]
   );
 
@@ -199,7 +251,7 @@ export function ReportsView({
   const columns: Array<TableColumn<ReportCard>> = [
     {
       key: 'student',
-      header: 'Student & Remarks',
+      header: b('Student & Remarks', 'শিক্ষার্থী ও মন্তব্য'),
       minWidth: '240px',
       wrap: true,
       sortable: true,
@@ -216,7 +268,9 @@ export function ReportsView({
             />
             <div className="min-w-0">
               <p className="m-0 font-semibold text-[var(--text)] wrap-anywhere">{rep.studentName}</p>
-              <p className="m-0 text-[12px] text-[var(--text-muted)] wrap-anywhere">{rep.remarks}</p>
+              <p className="m-0 text-[12px] text-[var(--text-muted)] wrap-anywhere">
+                {localizeValue(rep.remarks)}
+              </p>
             </div>
           </div>
         );
@@ -224,36 +278,44 @@ export function ReportsView({
     },
     {
       key: 'term',
-      header: 'Term',
+      header: b('Term', 'সাময়িক'),
       sortable: true,
       sortValue: (r) => r.term,
-      render: (rep) => <span className="text-[var(--text-muted)]">{rep.term}</span>,
+      render: (rep) => (
+        <span className="text-[var(--text-muted)]">{localizeValue(rep.term)}</span>
+      ),
     },
     {
       key: 'gpa',
-      header: 'GPA / Avg',
+      header: b('GPA / Avg', 'জিপিএ ও গড়'),
       align: 'right',
       sortable: true,
       sortValue: (r) => r.gpa,
       render: (rep) => (
         <div className="tabular-nums">
-          <p className="m-0 font-mono font-semibold text-[var(--accent-text)]">{rep.gpa.toFixed(2)} GPA</p>
-          <p className="m-0 font-mono text-[12px] text-[var(--text-muted)]">{rep.averageScore}% avg</p>
+          <p className="m-0 font-mono font-semibold text-[var(--accent-text)]">
+            {b(`${rep.gpa.toFixed(2)} GPA`, `জিপিএ ${formatGPA(rep.gpa)}`)}
+          </p>
+          <p className="m-0 font-mono text-[12px] text-[var(--text-muted)]">
+            {formatPercent(rep.averageScore)} {b('avg', 'গড়')}
+          </p>
         </div>
       ),
     },
     {
       key: 'rank',
-      header: 'Standing',
+      header: b('Standing', 'মেধাক্রম'),
       sortable: true,
       sortValue: (r) => r.rank,
       render: (rep) => (
-        <span className="text-[12px] font-semibold text-[var(--success)]">{rep.rank}</span>
+        <span className="text-[12px] font-semibold text-[var(--success)]">
+          {localizeValue(rep.rank)}
+        </span>
       ),
     },
     {
       key: 'status',
-      header: 'Status',
+      header: b('Status', 'অবস্থা'),
       align: 'right',
       sortable: true,
       sortValue: (r) => r.status,
@@ -261,13 +323,13 @@ export function ReportsView({
         <span
           className={`inline-flex items-center rounded-[var(--radius-sm)] px-2 py-0.5 text-[12px] font-medium ${STATUS_BADGE[rep.status]}`}
         >
-          {rep.status}
+          {localizeValue(rep.status)}
         </span>
       ),
     },
     {
       key: 'actions',
-      header: 'Actions',
+      header: b('Actions', 'কার্যক্রম'),
       align: 'right',
       render: (rep) => {
         const matchedStudent = studentByName.get(rep.studentName.toLowerCase());
@@ -286,7 +348,7 @@ export function ReportsView({
                 : undefined
             }
             printKind="print"
-            printLabel="PDF"
+            printLabel={b('Transcript', 'নম্বরপত্র')}
             onEdit={() => {
               setEditingReport(rep);
               setFormOpen(true);
@@ -301,8 +363,11 @@ export function ReportsView({
   return (
     <PageLayout>
       <PageHeader
-        title="Report Cards & Transcripts"
-        subtitle="Review term GPA averages, honor roll standings, and print signed official PDF transcripts"
+        title={b('Report Cards & Transcripts', 'প্রগতিপত্র ও নম্বরপত্র')}
+        subtitle={b(
+          'Review term GPA averages, honor roll standings, and print signed official transcripts',
+          'সাময়িক জিপিএ (৫.০০ স্কেল), মেধা তালিকা এবং স্বাক্ষরিত নম্বরপত্র পর্যালোচনা ও মুদ্রণ'
+        )}
         actions={
           <button
             type="button"
@@ -310,59 +375,69 @@ export function ReportsView({
               setEditingReport(null);
               setFormOpen(true);
             }}
-            className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-[var(--on-accent)] hover:opacity-95"
+            className="inline-flex min-h-[48px] sm:h-10 sm:min-h-0 items-center justify-center gap-2 whitespace-nowrap rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-[var(--on-accent)] hover:opacity-95"
           >
             <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>Add Report Card</span>
+            <span>{b('Add Report Card', 'নতুন নম্বরপত্র')}</span>
           </button>
         }
       />
 
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <NeuralKpiGrid totalNeurons={3}>
         <StatCard
-          label="Mean Term GPA"
-          value={summary.avgGpa.toFixed(2)}
-          caption="Show all transcripts"
+          neuronNumber={1}
+          label={b('Mean Term GPA', 'সাময়িক গড় জিপিএ')}
+          value={formatGPA(summary.avgGpa)}
+          line1={b('Academic standing (5.00 scale)', 'শিক্ষামূলক মান (৫.০০ স্কেল)')}
+          line2={b('Show all transcripts', 'সকল নম্বরপত্র দেখুন')}
+          caption={b('Show all transcripts', 'সকল নম্বরপত্র')}
           icon={GraduationCap}
-          tone="accent"
+          tone="teal"
           active={!hasActiveFilters}
           onClick={resetFilters}
         />
         <StatCard
-          label="Honor Roll (>= 3.50)"
+          neuronNumber={2}
+          label={b('Honor Roll (GPA >= 4.50)', 'মেধাবী তালিকা (জিপিএ >= ৪.৫০)')}
           value={summary.honorCount}
-          caption="Filter 3.80+ Honors"
+          line1={b('High honors cohort', 'শীর্ষ মেধাবী শিক্ষার্থী')}
+          line2={b('Filter 4.50+ Honors', '৪.৫০+ জিপিএ ছাঁকুন')}
+          caption={b('Filter 4.50+ Honors', '৪.৫০+ জিপিএ')}
           icon={Award}
-          tone="success"
-          active={tierFilter === 'Honors (3.80+)'}
-          onClick={() =>
-            setTierFilter((p) => (p === 'Honors (3.80+)' ? 'All' : 'Honors (3.80+)'))
-          }
+          tone="gold"
+          active={tierFilter === 'Honors'}
+          onClick={() => setTierFilter((p) => (p === 'Honors' ? 'All' : 'Honors'))}
         />
         <StatCard
-          label="Published Transcripts"
-          value={`${summary.publishedCount}/${summary.count}`}
-          caption="Filter Published"
+          neuronNumber={3}
+          label={b('Published Transcripts', 'প্রকাশিত নম্বরপত্র')}
+          value={`${n(summary.publishedCount)}/${n(summary.count)}`}
+          line1={b('Verified & signed', 'যাচাইকৃত ও স্বাক্ষরিত')}
+          line2={b('Filter Published', 'প্রকাশিতগুলো দেখুন')}
+          caption={b('Filter Published', 'প্রকাশিত')}
           icon={FileCheck}
-          tone="accent"
+          tone="violet"
           active={statusFilter === 'Published'}
           onClick={() => setStatusFilter((p) => (p === 'Published' ? 'All' : 'Published'))}
         />
-      </section>
+      </NeuralKpiGrid>
 
       <Card
-        title="Academic Standing Tiers"
-        subtitle="Click any GPA tier bar to filter report cards below"
+        title={b('Academic Standing Tiers', 'জিপিএ স্তরভিত্তিক বিভাজন')}
+        subtitle={b(
+          'Click any GPA tier bar to filter report cards below',
+          'নিচের নম্বরপত্র ছাঁকতে যেকোনো স্তরে ক্লিক করুন'
+        )}
       >
-        <div className="h-[195px] w-full">
-          <ResponsiveContainer width="100%" height={195}>
+        <div className="h-[205px] min-w-0 w-full">
+          <ResponsiveContainer width="100%" height={205}>
             <BarChart
               data={tierChartData}
-              margin={{ top: 10, right: 12, left: -16, bottom: 0 }}
+              margin={{ top: 10, right: 8, left: 0, bottom: 0 }}
               onClick={(state) => {
-                const match = tierChartData.find((t) => t.tier === String(state?.activeLabel ?? ''));
+                const match = tierChartData.find((item) => item.tier === String(state?.activeLabel ?? ''));
                 if (match) {
-                  setTierFilter((prev) => (prev === match.tier ? 'All' : match.tier));
+                  setTierFilter((prev) => (prev === match.tierKey ? 'All' : match.tierKey));
                 }
               }}
             >
@@ -370,30 +445,34 @@ export function ReportsView({
               <XAxis
                 dataKey="tier"
                 stroke="var(--text-muted)"
-                tick={{ fill: 'var(--text-muted)', fontSize: 12 }}
+                tick={{ fill: 'var(--text-muted)', fontSize: 11 }}
                 tickLine={false}
                 axisLine={false}
               />
               <YAxis
+                width={34}
                 allowDecimals={false}
                 stroke="var(--text-muted)"
-                tick={{ fill: 'var(--text-muted)', fontSize: 12 }}
+                tick={{ fill: 'var(--text-muted)', fontSize: 11 }}
                 tickLine={false}
                 axisLine={false}
+                tickFormatter={(v: number) => n(v)}
               />
               <Tooltip
                 cursor={{ fill: 'var(--accent-soft)' }}
                 content={
                   <InteractiveChartTooltip
-                    valueFormatter={(val) => `${val} scholar${Number(val) === 1 ? '' : 's'}`}
+                    valueFormatter={(val) =>
+                      b(`${val} scholar${Number(val) === 1 ? '' : 's'}`, `${n(val)} জন শিক্ষার্থী`)
+                    }
                     subtitle={(p) => (typeof p.detail === 'string' ? p.detail : undefined)}
-                    hint="Click tier bar to filter transcripts"
+                    hint={b('Click tier bar to filter transcripts', 'তালিকা ছাঁকতে ক্লিক করুন')}
                   />
                 }
               />
               <Bar
                 dataKey="count"
-                name="Scholars"
+                name={b('Scholars', 'শিক্ষার্থী')}
                 radius={[6, 6, 0, 0]}
                 cursor="pointer"
                 isAnimationActive={!prefersReducedMotion}
@@ -401,9 +480,9 @@ export function ReportsView({
               >
                 {tierChartData.map((entry) => (
                   <Cell
-                    key={entry.tier}
+                    key={entry.tierKey}
                     fill={entry.color}
-                    fillOpacity={tierFilter !== 'All' && tierFilter !== entry.tier ? 0.35 : 0.92}
+                    fillOpacity={tierFilter !== 'All' && tierFilter !== entry.tierKey ? 0.35 : 0.92}
                   />
                 ))}
               </Bar>
@@ -421,7 +500,7 @@ export function ReportsView({
       </Card>
 
       <Card>
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="relative flex-1">
             <Search
               className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
@@ -431,38 +510,41 @@ export function ReportsView({
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search student, term, or standing..."
-              aria-label="Search report cards"
-              className="theme-input h-10 w-full rounded-[var(--radius-sm)] pl-10 pr-4 text-[14px]"
+              placeholder={b('Search student, term, or standing...', 'শিক্ষার্থী, সাময়িক বা মেধাক্রম খুঁজুন...')}
+              aria-label={b('Search report cards', 'নম্বরপত্র অনুসন্ধান')}
+              className="theme-input min-h-[48px] sm:h-10 sm:min-h-0 w-full rounded-[var(--radius-sm)] pl-10 pr-4 text-base sm:text-[14px]"
             />
           </div>
 
           <select
             id="report-status-filter"
-            aria-label="Filter report cards by status"
+            aria-label={b('Filter report cards by status', 'অবস্থা অনুযায়ী নম্বরপত্র ছাঁকুন')}
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as 'All' | ReportStatus)}
-            className="theme-input h-10 rounded-[var(--radius-sm)] px-3 text-[14px]"
+            className="theme-input min-h-[48px] sm:h-10 sm:min-h-0 w-full sm:w-auto rounded-[var(--radius-sm)] px-3 text-base sm:text-[14px]"
           >
             {STATUS_FILTERS.map((st) => (
               <option key={st} value={st}>
-                {st === 'All' ? 'All Transcripts' : st}
+                {st === 'All' ? b('All Transcripts', 'সকল নম্বরপত্র') : localizeValue(st)}
               </option>
             ))}
           </select>
         </div>
 
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--text-muted)]">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--text-muted)]">
           <span className="tabular-nums">
-            Showing {filteredReports.length} of {reports.length} transcripts
+            {b(
+              `Showing ${filteredReports.length} of ${reports.length} transcripts`,
+              `${n(reports.length)}টির মধ্যে ${n(filteredReports.length)}টি নম্বরপত্র প্রদর্শিত`
+            )}
           </span>
           {hasActiveFilters ? (
             <button
               type="button"
               onClick={resetFilters}
-              className="font-medium text-[var(--accent-text)] hover:underline"
+              className="inline-flex min-h-[40px] items-center font-medium text-[var(--accent-text)] hover:underline"
             >
-              Reset filters
+              {b('Reset filters', 'ফিল্টার মুছুন')}
             </button>
           ) : null}
         </div>
@@ -472,16 +554,19 @@ export function ReportsView({
         data={filteredReports}
         columns={columns}
         getRowKey={(rep) => rep.id}
-        emptyTitle="No transcripts found"
-        emptyMessage="Adjust your filter or generate a new student report card."
+        emptyTitle={b('No transcripts found', 'কোনো নম্বরপত্র পাওয়া যায়নি')}
+        emptyMessage={b(
+          'Adjust your filter or generate a new student report card.',
+          'ফিল্টার পরিবর্তন করুন অথবা নতুন নম্বরপত্র তৈরি করুন।'
+        )}
         emptyAction={
           hasActiveFilters ? (
             <button
               type="button"
               onClick={resetFilters}
-              className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2 text-[14px] font-medium text-[var(--text)] hover:border-[var(--accent)]"
+              className="min-h-[48px] sm:min-h-[38px] rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2 text-[14px] font-medium text-[var(--text)] hover:border-[var(--accent)]"
             >
-              Clear Filters
+              {b('Clear Filters', 'সব ফিল্টার মুছুন')}
             </button>
           ) : undefined
         }
@@ -490,17 +575,20 @@ export function ReportsView({
           <span
             className={`inline-flex items-center rounded-[var(--radius-sm)] px-2 py-0.5 text-[12px] font-medium ${STATUS_BADGE[rep.status]}`}
           >
-            {rep.status}
+            {localizeValue(rep.status)}
           </span>
         )}
       />
 
       <EntityFormModal<ReportFormValues>
         open={formOpen}
-        title={editingReport ? 'Edit Report Card' : 'Create Report Card'}
-        subtitle="Aggregated term GPA and faculty evaluation remarks"
-        submitLabel={editingReport ? 'Save Report Card' : 'Create Report Card'}
-        fields={REPORT_FIELDS}
+        title={editingReport ? b('Edit Report Card', 'নম্বরপত্র সম্পাদনা') : b('Create Report Card', 'নতুন নম্বরপত্র তৈরি')}
+        subtitle={b(
+          'Aggregated term GPA and faculty evaluation remarks',
+          'সাময়িক জিপিএ (৫.০০ স্কেল) এবং শিক্ষকের মূল্যায়ন মন্তব্য'
+        )}
+        submitLabel={editingReport ? b('Save Report Card', 'সংরক্ষণ করুন') : b('Create Report Card', 'তৈরি করুন')}
+        fields={reportFields}
         initialValues={initialValues}
         onClose={() => {
           setFormOpen(false);
@@ -535,10 +623,14 @@ export function ReportsView({
 
       <div className="mt-8 space-y-4">
         <div>
-          <h2 className="text-lg font-bold text-[var(--theme-text)]">Advanced Institutional Analytics (10 Interactive Charts)</h2>
-          <p className="text-xs text-[var(--theme-text-muted)]">Real-time streaming, shuffle, pause/resume, and snapshot export</p>
+          <h2 className="text-lg font-bold text-[var(--theme-text)]">
+            {t('overview.interactiveAnalytics')}
+          </h2>
+          <p className="text-xs text-[var(--theme-text-muted)]">
+            {t('overview.interactiveSubtitle')}
+          </p>
         </div>
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-2">
           <LineDrawingChart />
           <BarGrowthChart />
           <DonutRotationChart />
@@ -554,8 +646,10 @@ export function ReportsView({
 
       <DeleteConfirmModal
         open={deletingReport !== null}
-        entityType="Report Card"
-        itemLabel={deletingReport ? `${deletingReport.studentName} (${deletingReport.term})` : ''}
+        entityType={b('Report Card', 'নম্বরপত্র')}
+        itemLabel={
+          deletingReport ? `${deletingReport.studentName} (${localizeValue(deletingReport.term)})` : ''
+        }
         onClose={() => setDeletingReport(null)}
         onConfirm={() => {
           if (deletingReport) {

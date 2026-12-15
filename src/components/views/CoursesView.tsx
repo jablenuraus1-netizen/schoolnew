@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { BookOpen, GraduationCap, Plus, RotateCcw, Search, Users } from 'lucide-react';
+import { useLanguage } from '../../context/LanguageContext';
 import { PageLayout } from '../../layouts/PageLayout';
 import type { Course, Department } from '../../types/school';
 import { Card, CardGrid } from '../Card';
@@ -8,7 +9,7 @@ import { EmptyState } from '../EmptyState';
 import { EntityFormModal } from '../EntityFormModal';
 import type { FieldConfig } from '../EntityFormModal';
 import { PageHeader } from '../PageHeader';
-import { StatCard } from '../StatCard';
+import { NeuralKpiGrid, StatCard } from '../StatCard';
 import { TableRowActions } from '../TableActionButtons';
 
 export interface CoursesViewProps {
@@ -27,20 +28,6 @@ type CourseFormValues = {
   enrolledCount: number;
 };
 
-const COURSE_FIELDS: Array<FieldConfig<CourseFormValues>> = [
-  { key: 'code', label: 'Course Code', type: 'text', placeholder: 'e.g. MTH-412' },
-  { key: 'title', label: 'Course Title', type: 'text', placeholder: 'e.g. Multivariable Calculus' },
-  { key: 'credits', label: 'Credit Hours', type: 'number', min: 1, max: 6 },
-  {
-    key: 'department',
-    label: 'Department',
-    type: 'select',
-    options: ['STEM', 'Humanities', 'Arts', 'Athletics'],
-  },
-  { key: 'instructor', label: 'Lead Instructor', type: 'text', placeholder: 'e.g. Dr. Elena Rostova' },
-  { key: 'enrolledCount', label: 'Enrolled Students', type: 'number', min: 0, max: 120 },
-];
-
 const EMPTY_FORM: CourseFormValues = {
   code: '',
   title: '',
@@ -54,9 +41,9 @@ const DEPARTMENTS: Array<'All' | Department> = [
   'All',
   'STEM',
   'Humanities',
+  'Commerce',
   'Arts',
   'Athletics',
-  'Commerce',
 ];
 
 const DEPT_BADGE: Record<Department, string> = {
@@ -73,11 +60,57 @@ export function CoursesView({
   onUpdateCourse,
   onDeleteCourse,
 }: CoursesViewProps) {
+  const { b, n, localizeValue } = useLanguage();
+
   const [search, setSearch] = useState<string>('');
   const [departmentFilter, setDepartmentFilter] = useState<'All' | Department>('All');
   const [formOpen, setFormOpen] = useState<boolean>(false);
   const [editingCourse, setEditingCourse] = useState<Course | null>(null);
   const [deletingCourse, setDeletingCourse] = useState<Course | null>(null);
+
+  const courseFields = useMemo<Array<FieldConfig<CourseFormValues>>>(
+    () => [
+      {
+        key: 'code',
+        label: b('Course Code', 'কোর্স কোড'),
+        type: 'text',
+        placeholder: b('e.g. MTH-412', 'যেমন: MTH-৪১২'),
+      },
+      {
+        key: 'title',
+        label: b('Course Title', 'কোর্সের শিরোনাম'),
+        type: 'text',
+        placeholder: b('e.g. Higher Mathematics XI-XII', 'যেমন: উচ্চতর গণিত (একাদশ–দ্বাদশ)'),
+      },
+      {
+        key: 'credits',
+        label: b('Credit Hours', 'ক্রেডিট ঘণ্টা'),
+        type: 'number',
+        min: 1,
+        max: 6,
+      },
+      {
+        key: 'department',
+        label: b('Department', 'বিভাগ'),
+        type: 'select',
+        options: ['STEM', 'Humanities', 'Commerce', 'Arts', 'Athletics'],
+      },
+      {
+        key: 'instructor',
+        label: b('Lead Instructor', 'মূল শিক্ষক'),
+        type: 'text',
+        placeholder: b('e.g. Prof. Kamrul Islam', 'যেমন: অধ্যাপক কামরুল ইসলাম'),
+      },
+      {
+        key: 'enrolledCount',
+        label: b('Enrolled Students', 'ভর্তিকৃত শিক্ষার্থী'),
+        type: 'number',
+        min: 0,
+        max: 120,
+      },
+    ],
+    [b]
+  );
 
   const filteredCourses = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -121,8 +154,11 @@ export function CoursesView({
   return (
     <PageLayout>
       <PageHeader
-        title="Course Catalog"
-        subtitle="Manage curriculum offerings, department credits, and enrolled student seats"
+        title={b('Course Catalog', 'কোর্স ও পাঠ্যক্রম তালিকা')}
+        subtitle={b(
+          'Manage curriculum offerings, department credits, and enrolled student seats',
+          'পাঠ্যক্রম, বিভাগীয় ক্রেডিট এবং শ্রেণিভিত্তিক আসন সংখ্যা ব্যবস্থাপনা করুন'
+        )}
         actions={
           <button
             type="button"
@@ -130,37 +166,51 @@ export function CoursesView({
               setEditingCourse(null);
               setFormOpen(true);
             }}
-            className="inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-[var(--on-accent)] hover:opacity-95"
+            className="inline-flex min-h-[48px] sm:h-10 sm:min-h-0 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-[14px] font-semibold text-[var(--on-accent)] hover:opacity-95"
           >
             <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>Add Course</span>
+            <span>{b('Add Course', 'নতুন কোর্স')}</span>
           </button>
         }
       />
 
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <NeuralKpiGrid totalNeurons={3}>
         <StatCard
-          label="Active Courses"
+          neuronNumber={1}
+          label={b('Active Courses', 'সক্রিয় কোর্স')}
           value={courses.length}
+          line1={b('Curriculum catalog', 'পাঠ্যক্রম তালিকা')}
+          line2={b('Show all courses', 'সকল কোর্স দেখুন')}
           icon={BookOpen}
-          tone="accent"
+          tone="teal"
           active={departmentFilter === 'All'}
           onClick={() => setDepartmentFilter('All')}
         />
-        <StatCard label="Total Enrolled Seats" value={totalSeats} icon={Users} tone="success" />
         <StatCard
-          label="STEM Catalog"
+          neuronNumber={2}
+          label={b('Total Enrolled Seats', 'মোট ভর্তিকৃত আসন')}
+          value={totalSeats}
+          line1={b('Allocated capacity', 'বরাদ্দকৃত আসন')}
+          line2={b('Across active sections', 'সকল সক্রিয় শাখায়')}
+          icon={Users}
+          tone="violet"
+        />
+        <StatCard
+          neuronNumber={3}
+          label={b('STEM Catalog', 'বিজ্ঞান ও প্রযুক্তি কোর্স')}
           value={stemCount}
-          caption="Click to filter STEM"
+          line1={b('STEM coursework', 'বিজ্ঞান পাঠ্যসূচি')}
+          line2={b('Click to filter STEM', 'বিজ্ঞান বিভাগ দেখতে ক্লিক করুন')}
+          caption={b('Click to filter STEM', 'বিজ্ঞান বিভাগ')}
           icon={GraduationCap}
-          tone="accent"
+          tone="gold"
           active={departmentFilter === 'STEM'}
           onClick={() => setDepartmentFilter((prev) => (prev === 'STEM' ? 'All' : 'STEM'))}
         />
-      </section>
+      </NeuralKpiGrid>
 
       <Card>
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="relative flex-1">
             <Search
               className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
@@ -170,21 +220,24 @@ export function CoursesView({
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search course code, title, or instructor..."
-              aria-label="Search courses"
-              className="theme-input h-10 w-full rounded-[var(--radius-sm)] pl-10 pr-4 text-[14px]"
+              placeholder={b(
+                'Search course code, title, or instructor...',
+                'কোর্স কোড, নাম বা শিক্ষক খুঁজুন...'
+              )}
+              aria-label={b('Search courses', 'কোর্স অনুসন্ধান')}
+              className="theme-input min-h-[48px] sm:h-10 sm:min-h-0 w-full rounded-[var(--radius-sm)] pl-10 pr-4 text-base sm:text-[14px]"
             />
           </div>
 
           <select
             value={departmentFilter}
             onChange={(e) => setDepartmentFilter(e.target.value as 'All' | Department)}
-            aria-label="Filter courses by department"
-            className="theme-input h-10 rounded-[var(--radius-sm)] px-3 text-[14px]"
+            aria-label={b('Filter courses by department', 'বিভাগ অনুযায়ী কোর্স ছাঁকুন')}
+            className="theme-input min-h-[48px] sm:h-10 sm:min-h-0 w-full sm:w-auto rounded-[var(--radius-sm)] px-3 text-base sm:text-[14px]"
           >
             {DEPARTMENTS.map((dept) => (
               <option key={dept} value={dept}>
-                {dept === 'All' ? 'All Departments' : dept}
+                {dept === 'All' ? b('All Departments', 'সকল বিভাগ') : localizeValue(dept)}
               </option>
             ))}
           </select>
@@ -192,16 +245,19 @@ export function CoursesView({
 
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--text-muted)]">
           <span>
-            Showing {filteredCourses.length} of {courses.length} courses
+            {b(
+              `Showing ${filteredCourses.length} of ${courses.length} courses`,
+              `${n(courses.length)}টির মধ্যে ${n(filteredCourses.length)}টি কোর্স প্রদর্শিত`
+            )}
           </span>
           {hasFilters ? (
             <button
               type="button"
               onClick={resetFilters}
-              className="inline-flex items-center gap-1 font-medium text-[var(--accent-text)] hover:underline"
+              className="inline-flex min-h-[40px] items-center gap-1 font-medium text-[var(--accent-text)] hover:underline"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Reset filters</span>
+              <span>{b('Reset filters', 'ফিল্টার মুছুন')}</span>
             </button>
           ) : null}
         </div>
@@ -210,8 +266,11 @@ export function CoursesView({
       {filteredCourses.length === 0 ? (
         <EmptyState
           icon={BookOpen}
-          title="No courses found"
-          message="Adjust your department filter or add a new curriculum offering."
+          title={b('No courses found', 'কোনো কোর্স পাওয়া যায়নি')}
+          message={b(
+            'Adjust your department filter or add a new curriculum offering.',
+            'বিভাগীয় ফিল্টার পরিবর্তন করুন অথবা নতুন কোর্স যুক্ত করুন।'
+          )}
           action={
             <button
               type="button"
@@ -219,9 +278,9 @@ export function CoursesView({
                 setSearch('');
                 setDepartmentFilter('All');
               }}
-              className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2 text-[14px] font-medium text-[var(--text)]"
+              className="min-h-[48px] sm:min-h-[38px] rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2 text-[14px] font-medium text-[var(--text)]"
             >
-              Reset Filters
+              {b('Reset Filters', 'ফিল্টার মুছুন')}
             </button>
           }
         />
@@ -233,13 +292,13 @@ export function CoursesView({
               footer={
                 <div className="flex w-full items-center justify-between gap-2 text-[12px]">
                   <div className="flex items-center gap-2 font-mono text-[var(--text-muted)] tabular-nums">
-                    <span>{course.credits} cr</span>
+                    <span>{b(`${course.credits} cr`, `${n(course.credits)} ক্রেডিট`)}</span>
                     <span>·</span>
-                    <span>{course.enrolledCount} seats</span>
+                    <span>{b(`${course.enrolledCount} seats`, `${n(course.enrolledCount)} আসন`)}</span>
                   </div>
                   <TableRowActions
                     compact
-                    entityLabel={course.title}
+                    entityLabel={localizeValue(course.title)}
                     onEdit={() => {
                       setEditingCourse(course);
                       setFormOpen(true);
@@ -255,21 +314,21 @@ export function CoursesView({
                     <BookOpen className="h-4 w-4" aria-hidden="true" />
                   </div>
                   <span className="font-mono text-[12px] font-semibold text-[var(--accent-text)] tabular-nums">
-                    {course.code}
+                    {n(course.code)}
                   </span>
                 </div>
                 <span
                   className={`inline-flex shrink-0 items-center rounded-[var(--radius-sm)] px-2 py-0.5 text-[12px] font-medium ${DEPT_BADGE[course.department]}`}
                 >
-                  {course.department}
+                  {localizeValue(course.department)}
                 </span>
               </div>
 
               <h3 className="m-0 text-[16px] font-semibold text-[var(--text)] wrap-anywhere">
-                {course.title}
+                {localizeValue(course.title)}
               </h3>
               <p className="m-0 text-[12px] text-[var(--text-muted)] wrap-anywhere">
-                Instructor: {course.instructor}
+                {b('Instructor', 'শিক্ষক')}: {localizeValue(course.instructor)}
               </p>
             </Card>
           ))}
@@ -278,10 +337,10 @@ export function CoursesView({
 
       <EntityFormModal<CourseFormValues>
         open={formOpen}
-        title={editingCourse ? 'Edit Course' : 'Add Course'}
-        subtitle="Curriculum catalog and credit hours"
-        submitLabel={editingCourse ? 'Save Course' : 'Create Course'}
-        fields={COURSE_FIELDS}
+        title={editingCourse ? b('Edit Course', 'কোর্স সম্পাদনা') : b('Add Course', 'নতুন কোর্স')}
+        subtitle={b('Curriculum catalog and credit hours', 'পাঠ্যক্রম ও ক্রেডিট ঘণ্টা')}
+        submitLabel={editingCourse ? b('Save Course', 'সংরক্ষণ করুন') : b('Create Course', 'কোর্স তৈরি করুন')}
+        fields={courseFields}
         initialValues={initialValues}
         onClose={() => {
           setFormOpen(false);
@@ -314,12 +373,16 @@ export function CoursesView({
 
       <DeleteConfirmModal
         open={deletingCourse !== null}
-        entityType="Course"
-        itemLabel={deletingCourse ? `${deletingCourse.code} · ${deletingCourse.title}` : ''}
+        entityType={b('Course', 'কোর্স')}
+        itemLabel={
+          deletingCourse
+            ? `${n(deletingCourse.code)} · ${localizeValue(deletingCourse.title)}`
+            : ''
+        }
         onClose={() => setDeletingCourse(null)}
         onConfirm={() => {
           if (deletingCourse) {
-            onDeleteCourse(deletingCourse.id, deletingCourse.title);
+            onDeleteCourse(deletingCourse.id, localizeValue(deletingCourse.title));
           }
         }}
       />

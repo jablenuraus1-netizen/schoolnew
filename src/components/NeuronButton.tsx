@@ -48,8 +48,8 @@ const VARIANT_CLASSES: Record<
 };
 
 const SIZE_CLASSES: Record<NeuronSize, string> = {
-  sm: 'min-h-[38px] px-3.5 py-1.5 text-xs gap-2 rounded-xl',
-  md: 'min-h-[42px] px-4 py-2 text-sm gap-2.5 rounded-xl',
+  sm: 'min-h-[48px] sm:min-h-[38px] px-3.5 py-2 sm:py-1.5 text-xs gap-2 rounded-xl',
+  md: 'min-h-[48px] sm:min-h-[42px] px-4 py-2 text-sm gap-2.5 rounded-xl',
   lg: 'min-h-[48px] px-5 py-2.5 text-sm gap-3 rounded-2xl',
 };
 
@@ -71,7 +71,7 @@ export function NeuronButton({
       type={type}
       disabled={isDisabled}
       aria-busy={isLoading}
-      className={`group relative inline-flex items-center justify-center overflow-hidden font-medium whitespace-nowrap shrink-0 backdrop-blur-md transition-all duration-200 ease-out active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--theme-canvas)] disabled:cursor-not-allowed disabled:opacity-55 motion-reduce:transition-none motion-reduce:active:scale-100 ${palette.surface} ${palette.glow} ${palette.ring} ${SIZE_CLASSES[size]} ${className}`}
+      className={`group relative inline-flex max-w-full items-center justify-center overflow-hidden font-medium whitespace-nowrap shrink-0 backdrop-blur-md transition-all duration-200 ease-out active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--theme-canvas)] disabled:cursor-not-allowed disabled:opacity-55 motion-reduce:transition-none motion-reduce:active:scale-100 ${palette.surface} ${palette.glow} ${palette.ring} ${SIZE_CLASSES[size]} ${className}`}
       {...rest}
     >
       <svg

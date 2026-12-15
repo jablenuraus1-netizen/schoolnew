@@ -26,41 +26,41 @@ export const DEFAULT_SCHOOL_PROFILE: SchoolProfile = {
 
 const DEFAULT_ROUTE_EXTRAS: Record<string, TransportRouteExtra> = {
   'bus-1': {
-    vehicleNumber: 'OR-BUS-404',
-    driverPhone: '(503) 555-0214',
-    zone: 'West Hills Corridor',
+    vehicleNumber: 'DHAKA-METRO-GA-11-404',
+    driverPhone: '+880 1711-224404',
+    zone: 'Uttara – Banani Corridor',
     stops: [
-      { id: 'st-1', stopName: 'Cedar Ridge Overlook', eta: '07:20 AM', studentsCount: 12 },
-      { id: 'st-2', stopName: 'Sylvan Parkway Hub', eta: '07:32 AM', studentsCount: 14 },
-      { id: 'st-3', stopName: 'Oakridge North Gate', eta: '07:48 AM', studentsCount: 12 },
+      { id: 'st-1', stopName: 'Uttara Sector 7 Moor', eta: '07:15 AM', studentsCount: 14 },
+      { id: 'st-2', stopName: 'Airport Road Kurmitola', eta: '07:30 AM', studentsCount: 12 },
+      { id: 'st-3', stopName: 'GemRus Gulshan North Gate', eta: '07:48 AM', studentsCount: 12 },
     ],
   },
   'bus-2': {
-    vehicleNumber: 'OR-BUS-407',
-    driverPhone: '(503) 555-0238',
-    zone: 'Cedar Creek Basin',
+    vehicleNumber: 'DHAKA-METRO-GA-11-407',
+    driverPhone: '+880 1712-335407',
+    zone: 'Dhanmondi – Farmgate Route',
     stops: [
-      { id: 'st-4', stopName: 'Cedar Creek Library', eta: '07:35 AM', studentsCount: 11 },
-      { id: 'st-5', stopName: 'Millpond Commons', eta: '07:47 AM', studentsCount: 13 },
-      { id: 'st-6', stopName: 'Oakridge Main Loop', eta: '08:02 AM', studentsCount: 10 },
+      { id: 'st-4', stopName: 'Dhanmondi 27 Square', eta: '07:25 AM', studentsCount: 11 },
+      { id: 'st-5', stopName: 'Bijoy Sarani Link', eta: '07:42 AM', studentsCount: 13 },
+      { id: 'st-6', stopName: 'GemRus Main Gate', eta: '08:00 AM', studentsCount: 10 },
     ],
   },
   'bus-3': {
-    vehicleNumber: 'OR-BUS-411',
-    driverPhone: '(503) 555-0271',
-    zone: 'Riverfront District',
+    vehicleNumber: 'DHAKA-METRO-GA-11-411',
+    driverPhone: '+880 1814-446411',
+    zone: 'Mirpur – Mohakhali Route',
     stops: [
-      { id: 'st-7', stopName: 'South Waterfront Tram', eta: '07:45 AM', studentsCount: 9 },
-      { id: 'st-8', stopName: 'Harborview Plaza', eta: '07:56 AM', studentsCount: 12 },
+      { id: 'st-7', stopName: 'Mirpur 10 Roundabout', eta: '07:20 AM', studentsCount: 10 },
+      { id: 'st-8', stopName: 'Mohakhali Wireless Gate', eta: '07:50 AM', studentsCount: 11 },
     ],
   },
   'bus-4': {
-    vehicleNumber: 'OR-BUS-415',
-    driverPhone: '(503) 555-0299',
-    zone: 'Eastside Express',
+    vehicleNumber: 'DHAKA-METRO-GA-11-415',
+    driverPhone: '+880 1915-557415',
+    zone: 'Bashundhara – Baridhara Express',
     stops: [
-      { id: 'st-9', stopName: 'Laurelhurst Depot', eta: '08:00 AM', studentsCount: 0 },
-      { id: 'st-10', stopName: 'Maintenance Bay B', eta: '08:20 AM', studentsCount: 0 },
+      { id: 'st-9', stopName: 'Bashundhara Gate Block C', eta: '07:40 AM', studentsCount: 0 },
+      { id: 'st-10', stopName: 'Baridhara Depot Bay B', eta: '08:15 AM', studentsCount: 0 },
     ],
   },
 };
@@ -181,12 +181,12 @@ export function getRouteExtra(routeId: string): TransportRouteExtra {
   const all = getAllRouteExtras();
   return (
     all[routeId] ?? {
-      vehicleNumber: 'OR-BUS-NEW',
-      driverPhone: '(503) 555-0199',
-      zone: 'Campus Feeder',
+      vehicleNumber: 'DHAKA-METRO-GA-NEW',
+      driverPhone: '+880 1711-000199',
+      zone: 'Campus Feeder Corridor',
       stops: [
         { id: `st-${routeId}-1`, stopName: 'Main Pickup Hub', eta: '07:30 AM', studentsCount: 15 },
-        { id: `st-${routeId}-2`, stopName: 'Oakridge Academy Gate', eta: '07:55 AM', studentsCount: 0 },
+        { id: `st-${routeId}-2`, stopName: 'GemRus Academy Gate', eta: '07:55 AM', studentsCount: 0 },
       ],
     }
   );

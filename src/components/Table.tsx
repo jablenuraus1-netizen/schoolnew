@@ -2,6 +2,7 @@ import { useId, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { AlertTriangle, ArrowDown, ArrowUp, ArrowUpDown, RotateCcw } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 import { EmptyState } from './EmptyState';
 import { SkeletonTableRows } from './Skeleton';
 
@@ -46,13 +47,14 @@ export function Table<T>({
   error = null,
   onRetry,
   emptyIcon,
-  emptyTitle = 'No records found',
-  emptyMessage = 'Try adjusting your search or filter criteria, or add a new record.',
+  emptyTitle,
+  emptyMessage,
   emptyAction,
   mobileTitle,
   mobileBadge,
   mobileActions,
 }: TableProps<T>) {
+  const { t } = useLanguage();
   const mobileSortId = useId();
   const [sortState, setSortState] = useState<{
     key: string;
@@ -113,17 +115,17 @@ export function Table<T>({
           <AlertTriangle className="h-5 w-5" aria-hidden="true" />
         </div>
         <h3 className="m-0 mb-1 text-[16px] font-semibold text-[var(--text)]">
-          Unable to load records
+          {t('common.unableLoad')}
         </h3>
         <p className="m-0 max-w-md text-[14px] text-[var(--text-muted)] wrap-anywhere">{error}</p>
         {onRetry ? (
           <button
             type="button"
             onClick={onRetry}
-            className="mt-4 inline-flex min-h-[40px] items-center gap-2 rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 py-2 text-[13px] font-semibold text-[var(--on-accent)] hover:opacity-95"
+            className="mt-4 inline-flex min-h-[48px] sm:min-h-[40px] items-center gap-2 rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 py-2 text-[13px] font-semibold text-[var(--on-accent)] hover:opacity-95"
           >
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
-            <span>Retry</span>
+            <span>{t('common.retry')}</span>
           </button>
         ) : null}
       </div>
@@ -134,8 +136,8 @@ export function Table<T>({
     return (
       <EmptyState
         icon={emptyIcon}
-        title={emptyTitle}
-        message={emptyMessage}
+        title={emptyTitle ?? t('common.noRecords')}
+        message={emptyMessage ?? t('common.noRecordsMsg')}
         action={emptyAction}
       />
     );
@@ -240,17 +242,17 @@ export function Table<T>({
       {/* Mobile Stacked Card List (< 640px) */}
       <div className="flex flex-col gap-4 sm:hidden">
         {sortableColumns.length > 0 ? (
-          <div className="flex items-center justify-between gap-2 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] px-3 py-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] px-3 py-2">
             <label
               htmlFor={mobileSortId}
               className="text-[12px] font-semibold uppercase tracking-[0.05em] text-[var(--text-muted)]"
             >
-              Sort by
+              {t('common.sortBy')}
             </label>
-            <div className="flex items-center gap-1.5">
+            <div className="flex min-w-0 flex-1 items-center justify-end gap-1.5">
               <select
                 id={mobileSortId}
-                aria-label="Sort records by"
+                aria-label={t('common.sortBy')}
                 value={sortState ? `${sortState.key}:${sortState.direction}` : ''}
                 onChange={(e) => {
                   const val = e.target.value;
@@ -261,13 +263,17 @@ export function Table<T>({
                   const [key, dir] = val.split(':');
                   setSortState({ key, direction: dir === 'desc' ? 'desc' : 'asc' });
                 }}
-                className="theme-input h-9 rounded-[var(--radius-sm)] px-2.5 text-[12px]"
+                className="theme-input min-h-[48px] max-w-full flex-1 rounded-[var(--radius-sm)] px-3 text-sm"
               >
-                <option value="">Default Order</option>
+                <option value="">{t('common.defaultOrder')}</option>
                 {sortableColumns.map((col) => (
                   <optgroup key={col.key} label={col.header}>
-                    <option value={`${col.key}:asc`}>{col.header} (Asc)</option>
-                    <option value={`${col.key}:desc`}>{col.header} (Desc)</option>
+                    <option value={`${col.key}:asc`}>
+                      {col.header} ({t('common.asc')})
+                    </option>
+                    <option value={`${col.key}:desc`}>
+                      {col.header} ({t('common.desc')})
+                    </option>
                   </optgroup>
                 ))}
               </select>
@@ -300,7 +306,7 @@ export function Table<T>({
               }`}
             >
               {mobileTitle || mobileBadge ? (
-                <div className="flex items-start justify-between gap-2 border-b border-[var(--border)] pb-3">
+                <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[var(--border)] pb-3">
                   <div className="min-w-0 flex-1 text-[16px] font-semibold text-[var(--text)] wrap-anywhere">
                     {mobileTitle ? mobileTitle(row) : null}
                   </div>

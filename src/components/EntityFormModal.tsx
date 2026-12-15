@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { X } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 import { NeuronButton } from './NeuronButton';
 import { PhotoUploadField } from './PhotoUploadField';
 
@@ -55,6 +56,7 @@ export function EntityFormModal<TForm extends Record<string, FieldValue>>({
   onClose,
   onSubmit,
 }: EntityFormModalProps<TForm>) {
+  const { t, b, n, localizeValue } = useLanguage();
   const [values, setValues] = useState<TForm>(initialValues);
   const [arrayDrafts, setArrayDrafts] = useState<Record<string, string>>({});
   const [errors, setErrors] = useState<Partial<Record<keyof TForm & string, string>>>({});
@@ -127,7 +129,10 @@ export function EntityFormModal<TForm extends Record<string, FieldValue>>({
       if (field.type === 'array') {
         const parsed = parseTagList(arrayDrafts[field.key] ?? '');
         if (isRequired && parsed.length === 0) {
-          nextErrors[field.key] = `Enter at least one item for ${field.label.toLowerCase()}.`;
+          nextErrors[field.key] = b(
+            `Enter at least one item for ${field.label.toLowerCase()}.`,
+            `${field.label}-এর জন্য কমপক্ষে একটি তথ্য লিখুন।`
+          );
         } else {
           finalizedValues[field.key] = parsed as TForm[typeof field.key];
         }
@@ -143,19 +148,25 @@ export function EntityFormModal<TForm extends Record<string, FieldValue>>({
       if (field.type === 'number') {
         const num = Number(raw);
         if (Number.isNaN(num)) {
-          nextErrors[field.key] = `Enter a valid number for ${field.label.toLowerCase()}.`;
+          nextErrors[field.key] = t('common.validationNumber', { label: field.label });
           continue;
         }
         if (field.min !== undefined && num < field.min) {
-          nextErrors[field.key] = `${field.label} must be at least ${field.min}.`;
+          nextErrors[field.key] = t('common.validationMin', {
+            label: field.label,
+            min: n(field.min),
+          });
           continue;
         }
         if (field.max !== undefined && num > field.max) {
-          nextErrors[field.key] = `${field.label} must be at most ${field.max}.`;
+          nextErrors[field.key] = t('common.validationMax', {
+            label: field.label,
+            max: n(field.max),
+          });
           continue;
         }
       } else if (isRequired && String(raw ?? '').trim().length === 0) {
-        nextErrors[field.key] = `${field.label} is required.`;
+        nextErrors[field.key] = t('common.validationRequired', { label: field.label });
       }
     }
 
@@ -173,14 +184,14 @@ export function EntityFormModal<TForm extends Record<string, FieldValue>>({
       role="dialog"
       aria-modal="true"
       aria-labelledby="entity-form-title"
-      className="fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-center"
+      className="fixed inset-0 z-50 flex items-end justify-center p-2 sm:items-center sm:p-4"
     >
       <div
         onClick={onClose}
         className="ui-modal-backdrop fixed inset-0 bg-black/75 backdrop-blur-sm animate-fade-in motion-reduce:animate-none"
       />
 
-      <div className="ui-modal-panel theme-surface-card relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl p-5 shadow-2xl animate-fade-in-up sm:p-6 motion-reduce:animate-none">
+      <div className="ui-modal-panel theme-surface-card relative z-10 max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-[22px] p-4 shadow-2xl animate-fade-in-up sm:p-6 motion-reduce:animate-none">
         <div className="flex items-start justify-between gap-4 border-b border-[var(--theme-border)] pb-4">
           <div className="min-w-0">
             <h2
@@ -197,8 +208,8 @@ export function EntityFormModal<TForm extends Record<string, FieldValue>>({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close form modal"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface-alt)] text-[var(--theme-text-subtle)] transition-colors hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none"
+            aria-label={t('common.close')}
+            className="flex h-12 w-12 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface-alt)] text-[var(--theme-text-subtle)] transition-colors hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -218,7 +229,13 @@ export function EntityFormModal<TForm extends Record<string, FieldValue>>({
                     label={field.label}
                     value={String(val ?? '')}
                     onChange={(nextUrl) => updateField(field.key, nextUrl)}
-                    helperText={field.placeholder ?? 'Upload JPG or PNG portrait for directories & ID cards'}
+                    helperText={
+                      field.placeholder ??
+                      b(
+                        'Upload JPG or PNG portrait for directories & ID cards',
+                        'তালিকা ও পরিচয়পত্রের জন্য ছবি আপলোড করুন'
+                      )
+                    }
                   />
                 </div>
               );
@@ -240,11 +257,11 @@ export function EntityFormModal<TForm extends Record<string, FieldValue>>({
                     aria-invalid={Boolean(error)}
                     aria-describedby={error ? errorId : undefined}
                     onChange={(e) => updateField(field.key, e.target.value)}
-                    className="theme-input mt-1.5 h-11 w-full rounded-xl px-3.5 text-sm aria-[invalid=true]:border-rose-500/70"
+                    className="theme-input mt-1.5 min-h-[48px] sm:h-11 sm:min-h-0 w-full rounded-xl px-3.5 text-base sm:text-sm aria-[invalid=true]:border-rose-500/70"
                   >
                     {(field.options ?? []).map((opt) => (
                       <option key={opt} value={opt}>
-                        {opt}
+                        {localizeValue(opt)}
                       </option>
                     ))}
                   </select>
@@ -257,7 +274,7 @@ export function EntityFormModal<TForm extends Record<string, FieldValue>>({
                     aria-invalid={Boolean(error)}
                     aria-describedby={error ? errorId : undefined}
                     onChange={(e) => updateField(field.key, e.target.value)}
-                    className="theme-input mt-1.5 w-full rounded-xl px-3.5 py-2.5 text-sm aria-[invalid=true]:border-rose-500/70"
+                    className="theme-input mt-1.5 w-full rounded-xl px-3.5 py-2.5 text-base sm:text-sm aria-[invalid=true]:border-rose-500/70"
                   />
                 ) : field.type === 'number' ? (
                   <input
@@ -276,7 +293,7 @@ export function EntityFormModal<TForm extends Record<string, FieldValue>>({
                         e.target.value === '' ? 0 : Number(e.target.value)
                       )
                     }
-                    className="theme-input mt-1.5 h-11 w-full rounded-xl px-3.5 font-mono text-sm tabular-nums aria-[invalid=true]:border-rose-500/70"
+                    className="theme-input mt-1.5 min-h-[48px] sm:h-11 sm:min-h-0 w-full rounded-xl px-3.5 font-mono text-base sm:text-sm tabular-nums aria-[invalid=true]:border-rose-500/70"
                   />
                 ) : field.type === 'array' ? (
                   <>
@@ -284,7 +301,9 @@ export function EntityFormModal<TForm extends Record<string, FieldValue>>({
                       id={inputId}
                       type="text"
                       value={arrayDrafts[field.key] ?? ''}
-                      placeholder={field.placeholder ?? 'Separate entries with commas'}
+                      placeholder={
+                        field.placeholder ?? b('Separate entries with commas', 'কমা দিয়ে আলাদা করে লিখুন')
+                      }
                       aria-invalid={Boolean(error)}
                       aria-describedby={error ? errorId : undefined}
                       onChange={(e) => {
@@ -292,7 +311,7 @@ export function EntityFormModal<TForm extends Record<string, FieldValue>>({
                         setArrayDrafts((prev) => ({ ...prev, [field.key]: rawText }));
                         updateField(field.key, parseTagList(rawText));
                       }}
-                      className="theme-input mt-1.5 h-11 w-full rounded-xl px-3.5 text-sm aria-[invalid=true]:border-rose-500/70"
+                      className="theme-input mt-1.5 min-h-[48px] sm:h-11 sm:min-h-0 w-full rounded-xl px-3.5 text-base sm:text-sm aria-[invalid=true]:border-rose-500/70"
                     />
                     {parseTagList(arrayDrafts[field.key] ?? '').length > 0 ? (
                       <div className="mt-2 flex flex-wrap gap-1.5">
@@ -301,7 +320,7 @@ export function EntityFormModal<TForm extends Record<string, FieldValue>>({
                             key={`${tag}-${idx}`}
                             className="theme-segment-active inline-flex items-center rounded-md px-2 py-0.5 text-xs"
                           >
-                            {tag}
+                            {localizeValue(tag)}
                           </span>
                         ))}
                       </div>
@@ -316,7 +335,7 @@ export function EntityFormModal<TForm extends Record<string, FieldValue>>({
                     aria-invalid={Boolean(error)}
                     aria-describedby={error ? errorId : undefined}
                     onChange={(e) => updateField(field.key, e.target.value)}
-                    className="theme-input mt-1.5 h-11 w-full rounded-xl px-3.5 text-sm aria-[invalid=true]:border-rose-500/70"
+                    className="theme-input mt-1.5 min-h-[48px] sm:h-11 sm:min-h-0 w-full rounded-xl px-3.5 text-base sm:text-sm aria-[invalid=true]:border-rose-500/70"
                   />
                 )}
 
@@ -329,13 +348,13 @@ export function EntityFormModal<TForm extends Record<string, FieldValue>>({
             );
           })}
 
-          <div className="flex items-center justify-end gap-3 border-t border-[var(--theme-border)] pt-4">
+          <div className="flex flex-wrap items-center justify-end gap-3 border-t border-[var(--theme-border)] pt-4">
             <button
               type="button"
               onClick={onClose}
-              className="min-h-[42px] rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface-alt)] px-4 py-2 text-sm font-medium text-[var(--theme-text-muted)] transition-colors hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none"
+              className="min-h-[48px] sm:min-h-[42px] rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface-alt)] px-4 py-2 text-sm font-medium text-[var(--theme-text-muted)] transition-colors hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none"
             >
-              Cancel
+              {t('common.cancel')}
             </button>
             <NeuronButton type="submit" variant="cyan" size="md">
               {submitLabel}

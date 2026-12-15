@@ -23,6 +23,7 @@ import {
   HeartPulse,
   Home,
   IdCard,
+  Languages,
   LayoutDashboard,
   Library,
   Link,
@@ -42,7 +43,9 @@ import {
   X,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 import type { UiTheme } from '../data/themes';
+import type { TranslationKey } from '../i18n/translations';
 import type { SchoolProfile, ViewKey } from '../types/school';
 import { AnimatedProgressBar } from './ProgressBar';
 import { SchoolLogoMark } from './SchoolLogoMark';
@@ -65,7 +68,6 @@ interface NavItemConfig {
 interface SectionMeta {
   id: Exclude<SidebarSection, 'Workspace'>;
   label: string;
-  shortLabel: string;
   icon: LucideIcon;
 }
 
@@ -119,13 +121,6 @@ export interface SidebarProps {
   onSignOut: () => void;
 }
 
-const GROUPED_SECTIONS: readonly SectionMeta[] = [
-  { id: 'Academics', label: 'Academics', shortLabel: 'Academics', icon: GraduationCap },
-  { id: 'Finance', label: 'Finance & Admin', shortLabel: 'Finance', icon: Wallet },
-  { id: 'Operations', label: 'Operations', shortLabel: 'Operations', icon: Box },
-  { id: 'Community', label: 'Community & Events', shortLabel: 'Community', icon: Sparkles },
-];
-
 export function Sidebar({
   activeView,
   onNavigate,
@@ -147,192 +142,49 @@ export function Sidebar({
   onOpenSettings,
   onSignOut,
 }: SidebarProps) {
+  const { lang, isBangla, setLanguage, t, b, n, localizeValue } = useLanguage();
+
+  const groupedSections: readonly SectionMeta[] = useMemo(
+    () => [
+      { id: 'Academics', label: t('nav.section.Academics'), icon: GraduationCap },
+      { id: 'Finance', label: t('nav.section.Finance'), icon: Wallet },
+      { id: 'Operations', label: t('nav.section.Operations'), icon: Box },
+      { id: 'Community', label: t('nav.section.Community'), icon: Sparkles },
+    ],
+    [t]
+  );
+
   const navItems: NavItemConfig[] = useMemo(
     () => [
-      { key: 'overview', label: 'Overview', section: 'Workspace', icon: LayoutDashboard },
-      {
-        key: 'students',
-        label: 'Student Directory',
-        section: 'Academics',
-        icon: GraduationCap,
-        badge: counts.students,
-      },
-      {
-        key: 'faculty',
-        label: 'Faculty & Load',
-        section: 'Academics',
-        icon: Users,
-        badge: counts.faculty,
-      },
-      {
-        key: 'assignments',
-        label: 'Subject Assignments',
-        section: 'Academics',
-        icon: Link,
-        badge: counts.assignments,
-      },
-      {
-        key: 'attendance',
-        label: 'Attendance',
-        section: 'Academics',
-        icon: CalendarCheck,
-        badge: counts.absent > 0 ? counts.absent : undefined,
-      },
-      {
-        key: 'courses',
-        label: 'Courses',
-        section: 'Academics',
-        icon: BookOpen,
-        badge: counts.courses,
-      },
-      {
-        key: 'exams',
-        label: 'Exams & Grading',
-        section: 'Academics',
-        icon: FileText,
-        badge: counts.exams,
-      },
-      {
-        key: 'timetable',
-        label: 'Timetable',
-        section: 'Academics',
-        icon: Clock,
-        badge: counts.timetable,
-      },
-      {
-        key: 'homework',
-        label: 'Homework & LMS',
-        section: 'Academics',
-        icon: ClipboardList,
-        badge: counts.homework,
-      },
-      {
-        key: 'reports',
-        label: 'Report Cards',
-        section: 'Academics',
-        icon: Award,
-        badge: counts.reports,
-      },
-      {
-        key: 'finance',
-        label: 'Finance & Billing',
-        section: 'Finance',
-        icon: CreditCard,
-        badge: counts.invoicesPending > 0 ? counts.invoicesPending : undefined,
-      },
-      {
-        key: 'hr',
-        label: 'Staff HR & Payroll',
-        section: 'Finance',
-        icon: Briefcase,
-        badge: counts.staff,
-      },
-      {
-        key: 'substitutes',
-        label: 'Substitute Teachers',
-        section: 'Finance',
-        icon: UserCog,
-        badge: counts.substitutes,
-      },
-      {
-        key: 'admissions',
-        label: 'Admissions',
-        section: 'Finance',
-        icon: UserPlus,
-        badge: counts.admissionsPending > 0 ? counts.admissionsPending : undefined,
-      },
-      {
-        key: 'leave',
-        label: 'Staff Leave',
-        section: 'Finance',
-        icon: CalendarOff,
-        badge: counts.leavePending > 0 ? counts.leavePending : undefined,
-      },
-      {
-        key: 'documents',
-        label: 'ID & Print Center',
-        section: 'Finance',
-        icon: IdCard,
-      },
-      {
-        key: 'library',
-        label: 'Library',
-        section: 'Operations',
-        icon: Library,
-        badge: counts.books,
-      },
-      {
-        key: 'transport',
-        label: 'Transport',
-        section: 'Operations',
-        icon: Bus,
-        badge: counts.routes,
-      },
-      {
-        key: 'hostel',
-        label: 'Hostel & Dorms',
-        section: 'Operations',
-        icon: Home,
-        badge: counts.dormRooms,
-      },
-      {
-        key: 'cafeteria',
-        label: 'Cafeteria Menus',
-        section: 'Operations',
-        icon: Coffee,
-        badge: counts.menus,
-      },
-      {
-        key: 'inventory',
-        label: 'Inventory & Assets',
-        section: 'Operations',
-        icon: Box,
-        badge: counts.inventory,
-      },
-      {
-        key: 'medical',
-        label: 'Health & Medical',
-        section: 'Operations',
-        icon: HeartPulse,
-        badge: counts.medical,
-      },
-      {
-        key: 'clubs',
-        label: 'Clubs & Activities',
-        section: 'Community',
-        icon: Trophy,
-        badge: counts.clubs,
-      },
-      {
-        key: 'behavior',
-        label: 'Behavior & Discipline',
-        section: 'Community',
-        icon: ShieldAlert,
-        badge: counts.incidents,
-      },
-      {
-        key: 'events',
-        label: 'Events & Calendar',
-        section: 'Community',
-        icon: Calendar,
-        badge: counts.events,
-      },
-      {
-        key: 'announcements',
-        label: 'Announcements',
-        section: 'Community',
-        icon: Megaphone,
-        badge: counts.announcements,
-      },
-      {
-        key: 'parents',
-        label: 'Parent Directory',
-        section: 'Community',
-        icon: UserCheck,
-        badge: counts.parents,
-      },
+      { key: 'overview', label: t('nav.overview'), section: 'Workspace', icon: LayoutDashboard },
+      { key: 'students', label: t('nav.students'), section: 'Academics', icon: GraduationCap, badge: counts.students },
+      { key: 'faculty', label: t('nav.faculty'), section: 'Academics', icon: Users, badge: counts.faculty },
+      { key: 'assignments', label: t('nav.assignments'), section: 'Academics', icon: Link, badge: counts.assignments },
+      { key: 'attendance', label: t('nav.attendance'), section: 'Academics', icon: CalendarCheck, badge: counts.absent > 0 ? counts.absent : undefined },
+      { key: 'courses', label: t('nav.courses'), section: 'Academics', icon: BookOpen, badge: counts.courses },
+      { key: 'exams', label: t('nav.exams'), section: 'Academics', icon: FileText, badge: counts.exams },
+      { key: 'timetable', label: t('nav.timetable'), section: 'Academics', icon: Clock, badge: counts.timetable },
+      { key: 'homework', label: t('nav.homework'), section: 'Academics', icon: ClipboardList, badge: counts.homework },
+      { key: 'reports', label: t('nav.reports'), section: 'Academics', icon: Award, badge: counts.reports },
+      { key: 'finance', label: t('nav.finance'), section: 'Finance', icon: CreditCard, badge: counts.invoicesPending > 0 ? counts.invoicesPending : undefined },
+      { key: 'hr', label: t('nav.hr'), section: 'Finance', icon: Briefcase, badge: counts.staff },
+      { key: 'substitutes', label: t('nav.substitutes'), section: 'Finance', icon: UserCog, badge: counts.substitutes },
+      { key: 'admissions', label: t('nav.admissions'), section: 'Finance', icon: UserPlus, badge: counts.admissionsPending > 0 ? counts.admissionsPending : undefined },
+      { key: 'leave', label: t('nav.leave'), section: 'Finance', icon: CalendarOff, badge: counts.leavePending > 0 ? counts.leavePending : undefined },
+      { key: 'documents', label: t('nav.documents'), section: 'Finance', icon: IdCard },
+      { key: 'library', label: t('nav.library'), section: 'Operations', icon: Library, badge: counts.books },
+      { key: 'transport', label: t('nav.transport'), section: 'Operations', icon: Bus, badge: counts.routes },
+      { key: 'hostel', label: t('nav.hostel'), section: 'Operations', icon: Home, badge: counts.dormRooms },
+      { key: 'cafeteria', label: t('nav.cafeteria'), section: 'Operations', icon: Coffee, badge: counts.menus },
+      { key: 'inventory', label: t('nav.inventory'), section: 'Operations', icon: Box, badge: counts.inventory },
+      { key: 'medical', label: t('nav.medical'), section: 'Operations', icon: HeartPulse, badge: counts.medical },
+      { key: 'clubs', label: t('nav.clubs'), section: 'Community', icon: Trophy, badge: counts.clubs },
+      { key: 'behavior', label: t('nav.behavior'), section: 'Community', icon: ShieldAlert, badge: counts.incidents },
+      { key: 'events', label: t('nav.events'), section: 'Community', icon: Calendar, badge: counts.events },
+      { key: 'announcements', label: t('nav.announcements'), section: 'Community', icon: Megaphone, badge: counts.announcements },
+      { key: 'parents', label: t('nav.parents'), section: 'Community', icon: UserCheck, badge: counts.parents },
     ],
-    [counts]
+    [counts, t]
   );
 
   const activeSection = useMemo<Exclude<SidebarSection, 'Workspace'> | null>(() => {
@@ -413,15 +265,21 @@ export function Sidebar({
     onCloseMobile();
   };
 
-  const userInitials =
-    (userName && userName.trim().length > 0
-      ? userName
-          .trim()
-          .split(/\s+/)
-          .slice(0, 2)
-          .map((p) => p[0]?.toUpperCase() ?? '')
-          .join('')
-      : 'RK') || 'RK';
+  const userInitials = isBangla
+    ? 'র‍্যা.কি'
+    : (userName && userName.trim().length > 0
+        ? userName
+            .trim()
+            .split(/\s+/)
+            .slice(0, 2)
+            .map((p) => p[0]?.toUpperCase() ?? '')
+            .join('')
+        : 'RK') || 'RK';
+
+  const displaySchoolName =
+    schoolProfile.name === 'GemRus Academy' || schoolProfile.name === 'Oakridge Academy'
+      ? b('GemRus Academy', 'জেমরাস একাডেমি')
+      : localizeValue(schoolProfile.name);
 
   const overviewItem = navItems[0];
 
@@ -432,16 +290,16 @@ export function Sidebar({
         className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl"
       >
         <div
-          className="absolute -left-10 -top-12 h-36 w-36 rounded-full blur-3xl opacity-30"
+          className="absolute -left-10 -top-12 h-36 w-36 rounded-full opacity-30 blur-3xl"
           style={{ backgroundColor: activeTheme.primary }}
         />
         <div
-          className="absolute -bottom-12 -right-10 h-36 w-36 rounded-full blur-3xl opacity-25"
+          className="absolute -bottom-12 -right-10 h-36 w-36 rounded-full opacity-25 blur-3xl"
           style={{ backgroundColor: activeTheme.secondary }}
         />
       </div>
 
-      {/* Top: Brand Header + Navigation (Zero Scrollbar) */}
+      {/* Top: Brand Header + Navigation */}
       <div className="relative z-10 flex min-h-0 flex-col">
         <div
           className={`flex shrink-0 items-center border-b border-[var(--theme-border)] px-3 py-3 ${
@@ -452,7 +310,7 @@ export function Sidebar({
             <button
               type="button"
               onClick={() => handleSelectView('overview')}
-              title={`${schoolProfile.name} Overview`}
+              title={`${displaySchoolName} ${t('nav.overview')}`}
               className="shrink-0 rounded-xl transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none"
             >
               <SchoolLogoMark profile={schoolProfile} size="sm" />
@@ -463,18 +321,22 @@ export function Sidebar({
               }`}
             >
               <p className="truncate font-display text-sm font-semibold tracking-tight text-[var(--theme-text)]">
-                {schoolProfile.name}
+                {displaySchoolName}
               </p>
               {onOpenSchoolSettings ? (
                 <button
                   type="button"
                   onClick={onOpenSchoolSettings}
-                  className="block max-w-full truncate text-left text-xs text-[var(--theme-text-subtle)] transition-colors hover:text-[var(--theme-primary-text)]"
+                  className={`block max-w-full truncate text-left text-xs text-[var(--theme-text-subtle)] transition-colors hover:text-[var(--theme-primary-text)] ${
+                    isMobileDrawer ? 'min-h-[36px] py-1' : ''
+                  }`}
                 >
-                  {schoolProfile.schoolCode} · Edit Logo & Info
+                  {n(schoolProfile.schoolCode)} · {t('sidebar.editLogo')}
                 </button>
               ) : (
-                <p className="truncate text-xs text-[var(--theme-text-subtle)]">27-Module ERP</p>
+                <p className="truncate text-xs text-[var(--theme-text-subtle)]">
+                  {b('27-Module ERP', '২৭-বিভাগ ব্যবস্থাপনা')}
+                </p>
               )}
             </div>
           </div>
@@ -483,8 +345,8 @@ export function Sidebar({
             <button
               type="button"
               onClick={onCloseMobile}
-              aria-label="Close navigation drawer"
-              className="flex h-10 w-10 items-center justify-center rounded-xl text-[var(--theme-text-subtle)] transition-colors hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none"
+              aria-label={t('topbar.closeMenu')}
+              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-[var(--theme-text-subtle)] transition-colors hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none"
             >
               <X className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -492,8 +354,8 @@ export function Sidebar({
             <button
               type="button"
               onClick={onToggleCollapse}
-              aria-label="Collapse sidebar to icon rail"
-              title="Collapse sidebar to icon rail"
+              aria-label={t('sidebar.collapse')}
+              title={t('sidebar.collapse')}
               className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface-alt)] text-[var(--theme-text-subtle)] transition-all duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-105 hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] lg:flex motion-reduce:transition-none"
             >
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
@@ -506,8 +368,8 @@ export function Sidebar({
                 setPinnedFlyout(false);
                 onToggleCollapse();
               }}
-              aria-label="Expand sidebar into frosted card"
-              title="Expand sidebar into frosted card"
+              aria-label={t('sidebar.expand')}
+              title={t('sidebar.expand')}
               className="flex h-7 w-9 items-center justify-center rounded-lg border border-[var(--theme-border)] bg-[var(--theme-surface-alt)] text-[var(--theme-text-subtle)] transition-all duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-110 hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none"
             >
               <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -515,17 +377,57 @@ export function Sidebar({
           )}
         </div>
 
-        <nav aria-label="Primary Navigation" className="relative z-10 min-h-0 flex-1 overflow-y-auto px-2 py-3">
+        {/* Mobile Drawer Language Quick Switcher */}
+        {isMobileDrawer ? (
+          <div className="border-b border-[var(--theme-border)] px-3 py-2.5">
+            <div className="flex items-center justify-between gap-2 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] p-1">
+              <span className="flex items-center gap-1.5 pl-2 text-xs font-semibold text-[var(--theme-text-muted)]">
+                <Languages className="h-4 w-4 text-[var(--theme-primary-text)]" aria-hidden="true" />
+                {t('lang.label')}
+              </span>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => setLanguage('en')}
+                  aria-pressed={lang === 'en'}
+                  className={`min-h-[44px] rounded-lg px-3 text-xs font-semibold transition-all ${
+                    lang === 'en'
+                      ? 'theme-segment-active'
+                      : 'text-[var(--theme-text-subtle)] hover:bg-[var(--theme-surface-hover)]'
+                  }`}
+                >
+                  English
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLanguage('bn')}
+                  aria-pressed={lang === 'bn'}
+                  className={`min-h-[44px] rounded-lg px-3 text-xs font-semibold transition-all ${
+                    lang === 'bn'
+                      ? 'theme-segment-active'
+                      : 'text-[var(--theme-text-subtle)] hover:bg-[var(--theme-surface-hover)]'
+                  }`}
+                >
+                  বাংলা
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : null}
+
+        <nav
+          aria-label={b('Primary Navigation', 'প্রধান তালিকা')}
+          className="relative z-10 min-h-0 flex-1 overflow-y-auto px-2 py-3"
+        >
           {isCompact ? (
             <div className="flex flex-col items-center gap-2">
-              {/* Workspace Overview Button */}
               {overviewItem ? (
                 <button
                   type="button"
                   onClick={() => handleSelectView(overviewItem.key)}
                   aria-current={activeView === 'overview' ? 'page' : undefined}
-                  title="Overview"
-                  aria-label="Overview"
+                  title={overviewItem.label}
+                  aria-label={overviewItem.label}
                   className={`group/nav relative flex h-10 w-11 items-center justify-center rounded-xl transition-all duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none ${
                     activeView === 'overview'
                       ? 'theme-glass-pill-active'
@@ -542,8 +444,7 @@ export function Sidebar({
 
               <div className="my-0.5 h-px w-6 bg-[var(--theme-border)]" aria-hidden="true" />
 
-              {/* 4 Section Hub Icons with Floating Glass Flyout Popover */}
-              {GROUPED_SECTIONS.map((section, sectionIdx) => {
+              {groupedSections.map((section, sectionIdx) => {
                 const SectionIcon = section.icon;
                 const items = navItems.filter((item) => item.section === section.id);
                 const containsActive = items.some((item) => item.key === activeView);
@@ -577,8 +478,8 @@ export function Sidebar({
                       }}
                       aria-expanded={isFlyoutOpen}
                       aria-haspopup="menu"
-                      title={`${section.label} (${items.length} modules)`}
-                      aria-label={`${section.label} modules`}
+                      title={`${section.label} (${t('sidebar.modulesCount', { count: n(items.length) })})`}
+                      aria-label={section.label}
                       className={`group/nav relative flex h-10 w-11 items-center justify-center rounded-xl transition-all duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none ${
                         containsActive || isFlyoutOpen
                           ? 'theme-glass-pill-active'
@@ -611,15 +512,15 @@ export function Sidebar({
                       >
                         <div
                           role="menu"
-                          aria-label={`${section.label} modules`}
-                          className="theme-floating-rail max-h-[calc(100vh-2rem)] w-60 overflow-y-auto rounded-2xl p-2.5 shadow-2xl"
+                          aria-label={section.label}
+                          className="theme-floating-rail max-h-[calc(100vh-2rem)] w-64 overflow-y-auto rounded-2xl p-2.5 shadow-2xl"
                         >
                           <div className="mb-2 flex items-center justify-between border-b border-[var(--theme-border)] px-2 pb-1.5">
                             <span className="font-display text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-muted)]">
                               {section.label}
                             </span>
                             <span className="font-mono text-xs text-[var(--theme-text-subtle)]">
-                              {items.length} modules
+                              {t('sidebar.modulesCount', { count: n(items.length) })}
                             </span>
                           </div>
                           <div className="space-y-0.5">
@@ -656,7 +557,7 @@ export function Sidebar({
                                       }`}
                                       style={isActive ? { color: activeTheme.onPrimary } : undefined}
                                     >
-                                      {item.badge}
+                                      {n(item.badge)}
                                     </span>
                                   ) : null}
                                 </button>
@@ -672,13 +573,14 @@ export function Sidebar({
             </div>
           ) : (
             <div className="space-y-2">
-              {/* Overview Top Card */}
               {overviewItem ? (
                 <button
                   type="button"
                   onClick={() => handleSelectView(overviewItem.key)}
                   aria-current={activeView === 'overview' ? 'page' : undefined}
-                  className={`group/nav flex w-full items-center gap-2.5 rounded-2xl px-3 py-2 text-sm transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none ${
+                  className={`group/nav flex w-full items-center gap-2.5 rounded-2xl px-3 ${
+                    isMobileDrawer ? 'min-h-[48px] py-2.5' : 'py-2'
+                  } text-sm transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none ${
                     activeView === 'overview'
                       ? 'theme-glass-pill-active font-semibold'
                       : 'theme-folder-card text-[var(--theme-text-muted)] hover:text-[var(--theme-text)]'
@@ -689,20 +591,19 @@ export function Sidebar({
                     style={activeView === 'overview' ? { color: activeTheme.onPrimary } : undefined}
                     aria-hidden="true"
                   />
-                  <span className="flex-1 truncate text-left">Overview</span>
+                  <span className="flex-1 truncate text-left">{overviewItem.label}</span>
                   <span
                     className={`font-mono text-xs ${
                       activeView === 'overview' ? 'opacity-85' : 'text-[var(--theme-text-subtle)]'
                     }`}
                   >
-                    Hub
+                    {t('sidebar.hub')}
                   </span>
                 </button>
               ) : null}
 
-              {/* Layered Accordion Folder Stack */}
-              <div className="space-y-1.5" role="list" aria-label="Module Folder Stack">
-                {GROUPED_SECTIONS.map((section, sectionIdx) => {
+              <div className="space-y-1.5" role="list" aria-label={b('Module Categories', 'বিভাগসমূহ')}>
+                {groupedSections.map((section, sectionIdx) => {
                   const items = navItems.filter((item) => item.section === section.id);
                   const isOpen = openAccordion === section.id;
                   const containsActive = items.some((item) => item.key === activeView);
@@ -712,14 +613,11 @@ export function Sidebar({
                     <div
                       key={section.id}
                       role="listitem"
-                      style={{ zIndex: GROUPED_SECTIONS.length - sectionIdx }}
+                      style={{ zIndex: groupedSections.length - sectionIdx }}
                       className={`ui-no-lift relative rounded-2xl transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                        isOpen
-                          ? 'theme-folder-open'
-                          : 'theme-folder-card'
+                        isOpen ? 'theme-folder-open' : 'theme-folder-card'
                       }`}
                     >
-                      {/* Subtle Top Folder Tab Notch */}
                       <div
                         aria-hidden="true"
                         className="mx-auto h-0.5 w-10 rounded-b-full transition-all duration-300"
@@ -738,7 +636,9 @@ export function Sidebar({
                         onClick={() => setOpenAccordion(isOpen ? null : section.id)}
                         aria-expanded={isOpen}
                         aria-controls={`folder-panel-${section.id}`}
-                        className="flex w-full items-center justify-between gap-2 rounded-2xl px-3 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)]"
+                        className={`flex w-full items-center justify-between gap-2 rounded-2xl px-3 ${
+                          isMobileDrawer ? 'min-h-[48px] py-2.5' : 'py-2'
+                        } text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)]`}
                       >
                         <span className="flex min-w-0 items-center gap-2.5">
                           <span
@@ -769,7 +669,7 @@ export function Sidebar({
 
                         <span className="flex shrink-0 items-center gap-1.5">
                           <span className="font-mono text-xs text-[var(--theme-text-subtle)] tabular-nums">
-                            {items.length}
+                            {n(items.length)}
                           </span>
                           <ChevronDown
                             className={`h-3.5 w-3.5 text-[var(--theme-text-subtle)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
@@ -802,7 +702,9 @@ export function Sidebar({
                                   style={{
                                     transitionDelay: isOpen ? `${Math.min(itemIdx * 16, 96)}ms` : '0ms',
                                   }}
-                                  className={`group/nav flex w-full items-center gap-2.5 rounded-xl px-2.5 py-1 text-[13px] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none ${
+                                  className={`group/nav flex w-full items-center gap-2.5 rounded-xl px-2.5 ${
+                                    isMobileDrawer ? 'min-h-[48px] py-2' : 'py-1'
+                                  } text-[13px] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none ${
                                     isActive
                                       ? 'theme-glass-pill-active font-semibold'
                                       : 'border border-transparent text-[var(--theme-text-subtle)] hover:translate-x-0.5 hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)] motion-reduce:hover:translate-x-0'
@@ -818,11 +720,11 @@ export function Sidebar({
                                   <span className="flex-1 truncate text-left">{item.label}</span>
                                   {item.badge !== undefined ? (
                                     <span
-                                      className={`tabular-nums font-mono text-xs ${
+                                      className={`font-mono text-xs tabular-nums ${
                                         isActive ? 'opacity-90' : 'text-[var(--theme-text-subtle)]'
                                       }`}
                                     >
-                                      {item.badge}
+                                      {n(item.badge)}
                                     </span>
                                   ) : null}
                                 </button>
@@ -845,9 +747,11 @@ export function Sidebar({
         {!isCompact ? (
           <div className="mb-2 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface)] px-2.5 py-2">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-medium text-[var(--theme-text-subtle)]">Enrollment goal</span>
+              <span className="font-medium text-[var(--theme-text-subtle)]">
+                {t('sidebar.enrollmentGoal')}
+              </span>
               <span className="font-mono font-semibold text-[var(--theme-text)] tabular-nums">
-                {counts.students} / 25
+                {n(counts.students)} / {n(25)}
               </span>
             </div>
             <AnimatedProgressBar
@@ -855,7 +759,7 @@ export function Sidebar({
               color={activeTheme.primary}
               trackClassName="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--theme-surface-alt)]"
               fillClassName="h-full rounded-full"
-              ariaLabel="Enrollment goal"
+              ariaLabel={t('sidebar.enrollmentGoal')}
             />
           </div>
         ) : null}
@@ -866,10 +770,12 @@ export function Sidebar({
             onOpenAddStudent();
             onCloseMobile();
           }}
-          title="Enroll New Student"
-          aria-label="Enroll New Student"
+          title={t('sidebar.enrollStudent')}
+          aria-label={t('sidebar.enrollStudent')}
           className={`mb-2 flex items-center justify-center gap-2 rounded-full font-medium shadow-lg transition-transform duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none ${
-            isCompact ? 'mx-auto h-10 w-10' : 'w-full px-3 py-1.5 text-xs'
+            isCompact
+              ? 'mx-auto h-10 w-10'
+              : `w-full px-3 text-xs ${isMobileDrawer ? 'min-h-[48px] py-2.5' : 'py-1.5'}`
           }`}
           style={{
             backgroundColor: activeTheme.primary,
@@ -878,7 +784,7 @@ export function Sidebar({
           }}
         >
           <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
-          {!isCompact ? <span>Enroll Student</span> : null}
+          {!isCompact ? <span>{t('sidebar.enrollStudent')}</span> : null}
         </button>
 
         {onOpenDriveBackup ? (
@@ -888,10 +794,12 @@ export function Sidebar({
               onOpenDriveBackup();
               onCloseMobile();
             }}
-            title={driveConnected ? 'Google Drive Connected · Save or Restore' : 'Save Data to Google Drive'}
-            aria-label="Save Data to Google Drive"
-            className={`mb-1.5 flex w-full items-center gap-2 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface-alt)] px-2.5 py-1.5 text-xs transition-all duration-200 hover:border-[var(--theme-border-strong)] hover:bg-[var(--theme-surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none ${
-              isCompact ? 'justify-center px-2 py-2' : 'justify-between'
+            title={t('topbar.driveBackup')}
+            aria-label={t('topbar.driveBackup')}
+            className={`mb-1.5 flex w-full items-center gap-2 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface-alt)] px-2.5 text-xs transition-all duration-200 hover:border-[var(--theme-border-strong)] hover:bg-[var(--theme-surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none ${
+              isCompact
+                ? 'justify-center px-2 py-2'
+                : `justify-between ${isMobileDrawer ? 'min-h-[48px] py-2.5' : 'py-1.5'}`
             }`}
           >
             <span className="flex min-w-0 items-center gap-2">
@@ -903,13 +811,13 @@ export function Sidebar({
               />
               {!isCompact ? (
                 <span className="truncate font-medium text-[var(--theme-text)]">
-                  Save to Drive
+                  {t('sidebar.saveToDrive')}
                 </span>
               ) : null}
             </span>
             {!isCompact && driveConnected ? (
               <span className="shrink-0 rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-300">
-                Synced
+                {t('sidebar.synced')}
               </span>
             ) : null}
           </button>
@@ -921,9 +829,11 @@ export function Sidebar({
             onOpenThemes();
             onCloseMobile();
           }}
-          title={`UI Theme: ${activeTheme.name} (16 themes)`}
-          className={`group/theme mb-1.5 flex w-full items-center gap-2 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface-alt)] px-2.5 py-1.5 text-xs transition-all duration-200 hover:border-[var(--theme-border-strong)] hover:bg-[var(--theme-surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none ${
-            isCompact ? 'justify-center px-2 py-2' : 'justify-between'
+          title={t('prefs.title')}
+          className={`group/theme mb-1.5 flex w-full items-center gap-2 rounded-xl border border-[var(--theme-border)] bg-[var(--theme-surface-alt)] px-2.5 text-xs transition-all duration-200 hover:border-[var(--theme-border-strong)] hover:bg-[var(--theme-surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none ${
+            isCompact
+              ? 'justify-center px-2 py-2'
+              : `justify-between ${isMobileDrawer ? 'min-h-[48px] py-2.5' : 'py-1.5'}`
           }`}
         >
           <span className="flex min-w-0 items-center gap-2">
@@ -934,7 +844,7 @@ export function Sidebar({
             />
             {!isCompact ? (
               <span className="truncate font-medium text-[var(--theme-text)]">
-                {activeTheme.name}
+                {localizeValue(activeTheme.name)}
               </span>
             ) : null}
           </span>
@@ -961,25 +871,33 @@ export function Sidebar({
         >
           <button
             type="button"
-            onClick={onOpenSettings}
-            title="Workspace themes & preferences"
-            className={`flex items-center justify-center gap-1.5 rounded-xl px-2 py-1.5 text-xs text-[var(--theme-text-subtle)] transition-colors hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none ${
-              isCompact ? 'w-full' : 'flex-1'
+            onClick={() => {
+              onOpenSettings();
+              onCloseMobile();
+            }}
+            title={t('prefs.title')}
+            className={`flex items-center justify-center gap-1.5 rounded-xl px-2 text-xs text-[var(--theme-text-subtle)] transition-colors hover:bg-[var(--theme-surface-hover)] hover:text-[var(--theme-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-primary)] motion-reduce:transition-none ${
+              isCompact ? 'w-full py-1.5' : `flex-1 ${isMobileDrawer ? 'min-h-[48px] py-2.5' : 'py-1.5'}`
             }`}
           >
             <Settings className="h-4 w-4 shrink-0" aria-hidden="true" />
-            {!isCompact ? <span className="truncate">Preferences</span> : null}
+            {!isCompact ? <span className="truncate">{t('sidebar.preferences')}</span> : null}
           </button>
           <button
             type="button"
-            onClick={onSignOut}
-            title={`${userName && userName.trim().length > 0 ? userName : 'Dr. Rachel Kim'} · ${userRoleLabel} (${isSignedIn ? 'Sign out' : 'Sign in with Google'})`}
-            aria-label={isSignedIn ? 'Sign out' : 'Sign in with Google'}
-            className="flex items-center justify-center gap-1.5 rounded-xl px-2 py-1.5 text-xs text-[var(--theme-text-subtle)] transition-colors hover:bg-rose-500/12 hover:text-rose-700 dark:hover:text-rose-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 motion-reduce:transition-none"
+            onClick={() => {
+              onSignOut();
+              onCloseMobile();
+            }}
+            title={`${userName && userName.trim().length > 0 ? localizeValue(userName) : b('Dr. Rachel Kim', 'ড. র‍্যাচেল কিম')} · ${localizeValue(userRoleLabel)}`}
+            aria-label={isSignedIn ? t('sidebar.signOut') : t('topbar.signInGoogle')}
+            className={`flex items-center justify-center gap-1.5 rounded-xl px-2 text-xs text-[var(--theme-text-subtle)] transition-colors hover:bg-rose-500/12 hover:text-rose-700 dark:hover:text-rose-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 motion-reduce:transition-none ${
+              isMobileDrawer ? 'min-h-[48px] py-2.5' : 'py-1.5'
+            }`}
           >
             {!isCompact ? (
               <span
-                className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md font-display text-xs font-semibold ring-1"
+                className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md font-display text-[10px] font-semibold ring-1"
                 style={{
                   backgroundColor: `rgba(${activeTheme.secondaryRgb}, 0.16)`,
                   color: activeTheme.secondaryText,
@@ -991,7 +909,9 @@ export function Sidebar({
             ) : null}
             <LogOut className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             {!isCompact ? (
-              <span className="truncate">{isSignedIn ? 'Sign out' : 'Account'}</span>
+              <span className="truncate">
+                {isSignedIn ? t('sidebar.signOut') : t('sidebar.account')}
+              </span>
             ) : null}
           </button>
         </div>
@@ -1003,8 +923,8 @@ export function Sidebar({
     <>
       <aside
         ref={desktopAsideRef}
-        aria-label="Desktop Navigation"
-        className={`theme-floating-rail m-2.5 mr-0 hidden shrink-0 flex-col rounded-2xl transition-[width,transform,box-shadow] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] lg:sticky lg:top-2.5 lg:z-30 lg:flex lg:max-h-[calc(100vh-1.5rem)] lg:min-h-[calc(100vh-3.25rem)] lg:self-start motion-reduce:transition-none ${
+        aria-label={b('Desktop Navigation', 'মূল মেনু')}
+        className={`theme-floating-rail m-2.5 mr-0 hidden shrink-0 flex-col rounded-[22px] transition-[width,transform,box-shadow] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] lg:sticky lg:top-2.5 lg:z-30 lg:flex lg:max-h-[calc(100vh-1.5rem)] lg:min-h-[calc(100vh-3.25rem)] lg:self-start motion-reduce:transition-none ${
           collapsed ? 'w-[72px]' : 'w-[258px]'
         }`}
       >
@@ -1024,8 +944,8 @@ export function Sidebar({
           }`}
         />
         <aside
-          aria-label="Mobile Navigation Drawer"
-          className={`theme-floating-rail fixed inset-y-3 left-3 z-50 flex w-72 max-w-[calc(100vw-1.5rem)] flex-col overflow-y-auto rounded-2xl shadow-2xl transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none ${
+          aria-label={b('Mobile Navigation Drawer', 'মোবাইল মেনু')}
+          className={`theme-floating-rail fixed inset-y-2 left-2 z-50 flex w-[min(19rem,calc(100vw-1rem))] flex-col overflow-y-auto rounded-[22px] shadow-2xl transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none ${
             mobileOpen ? 'translate-x-0' : '-translate-x-[115%]'
           }`}
         >

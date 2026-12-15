@@ -13,6 +13,8 @@ import { StudentDrawerModal } from './components/StudentDrawerModal';
 import { ThemePickerModal } from './components/ThemePickerModal';
 import { Toast } from './components/Toast';
 import { TopBar } from './components/TopBar';
+import { useLanguage } from './context/LanguageContext';
+import { useNeural } from './context/NeuralContext';
 import { AdmissionsView } from './components/views/AdmissionsView';
 import { AnnouncementsView } from './components/views/AnnouncementsView';
 import { AttendanceView } from './components/views/AttendanceView';
@@ -78,12 +80,14 @@ import {
   ensureUserWorkspace,
   fetchModuleDocs,
   fetchSyncedModules,
+  fetchUserLanguagePreference,
   persistModuleCreate,
   persistModuleDelete,
   persistModuleUpdate,
   replaceModuleBatch,
+  saveUserLanguagePreference,
 } from './lib/erpFirestore';
-import type { ErpCollectionName } from './lib/erpFirestore';
+import type { AppLanguage, ErpCollectionName } from './lib/erpFirestore';
 import {
   auth,
   clearDriveAccessToken,
@@ -181,7 +185,21 @@ export default function App() {
   const [announcements, setAnnouncements] = useState<Announcement[]>(INITIAL_ANNOUNCEMENTS);
   const [parents, setParents] = useState<ParentProfile[]>(INITIAL_PARENTS);
 
-  const activeTheme = useMemo(() => getThemeById(themeId), [themeId]);
+  const { isDarkMode, setDarkMode } = useNeural();
+  const { lang, syncFromRemote, t, b, localizeValue } = useLanguage();
+  const workspaceReadyUidRef = useRef<string | null>(null);
+  const lastRemoteLangRef = useRef<AppLanguage | null>(null);
+
+  const resolvedTheme = useMemo(() => {
+    const base = getThemeById(themeId);
+    if (base.id === 'neural-kpi-dark' && !isDarkMode) return getThemeById('neural-kpi-light');
+    if (base.id === 'neural-kpi-light' && isDarkMode) return getThemeById('neural-kpi-dark');
+    if (base.mode === 'dark' && !isDarkMode) return getThemeById('neural-kpi-light');
+    if (base.mode === 'light' && isDarkMode) return getThemeById('neural-kpi-dark');
+    return base;
+  }, [themeId, isDarkMode]);
+
+  const activeTheme = resolvedTheme;
 
   useEffect(() => {
     applyThemeToDocument(activeTheme);
@@ -215,6 +233,16 @@ export default function App() {
     setSyncError(null);
     try {
       await ensureUserWorkspace(currentUser);
+      workspaceReadyUidRef.current = currentUser.uid;
+      const remotePref = await fetchUserLanguagePreference(currentUser.uid);
+      if (remotePref) {
+        lastRemoteLangRef.current = remotePref;
+        syncFromRemote(remotePref);
+      } else {
+        lastRemoteLangRef.current = lang;
+        await saveUserLanguagePreference(currentUser.uid, lang);
+      }
+
       const synced = await fetchSyncedModules(currentUser.uid);
       syncedModulesRef.current = synced;
 
@@ -260,13 +288,20 @@ export default function App() {
 
       await Promise.all(loaders);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Unable to synchronize cloud campus records.';
+      const msg = err instanceof Error ? err.message : b('Unable to synchronize cloud campus records.', 'ক্লাউড ক্যাম্পাস তথ্য সমন্বয় করা সম্ভব হয়নি।');
       setSyncError(msg);
       console.warn('Firestore hydration skipped:', err);
     } finally {
       setSyncLoading(false);
     }
-  }, []);
+  }, [b, lang, syncFromRemote]);
+
+  useEffect(() => {
+    if (!user || workspaceReadyUidRef.current !== user.uid) return;
+    if (lastRemoteLangRef.current === lang) return;
+    lastRemoteLangRef.current = lang;
+    void saveUserLanguagePreference(user.uid, lang);
+  }, [lang, user]);
 
   // Hydrate Firestore collections when signed in
   useEffect(() => {
@@ -276,6 +311,8 @@ export default function App() {
       if (!currentUser) {
         clearDriveAccessToken();
         syncedModulesRef.current.clear();
+        workspaceReadyUidRef.current = null;
+        lastRemoteLangRef.current = null;
         setSyncError(null);
         setSyncLoading(false);
         return;
@@ -288,9 +325,20 @@ export default function App() {
   const handleSignIn = async () => {
     try {
       const cred = await signInWithGoogle();
-      pushToast('Signed In', `Connected as ${cred.user.displayName ?? cred.user.email}`, 'success');
+      pushToast(
+        b('Signed In', 'লগইন সম্পন্ন'),
+        b(
+          `Connected as ${cred.user.displayName ?? cred.user.email}`,
+          `${cred.user.displayName ?? cred.user.email} হিসেবে সংযুক্ত হয়েছে।`
+        ),
+        'success'
+      );
     } catch {
-      pushToast('Sign In Cancelled', 'Continuing in local studio session.', 'info');
+      pushToast(
+        b('Sign In Cancelled', 'প্রবেশ বাতিল করা হয়েছে'),
+        b('Continuing in local studio session.', 'স্থানীয় কর্মক্ষেত্রে কার্যক্রম চলমান রয়েছে।'),
+        'info'
+      );
     }
   };
 
@@ -301,9 +349,17 @@ export default function App() {
     }
     try {
       await signOutUser();
-      pushToast('Signed Out', 'Switched to local campus session.', 'info');
+      pushToast(
+        b('Signed Out', 'প্রস্থান সম্পন্ন'),
+        b('Switched to local campus session.', 'স্থানীয় ক্যাম্পাস সেশনে পরিবর্তন করা হয়েছে।'),
+        'info'
+      );
     } catch {
-      pushToast('Error', 'Could not sign out cleanly.', 'danger');
+      pushToast(
+        b('Error', 'ত্রুটি'),
+        b('Could not sign out cleanly.', 'সঠিকভাব প্রস্থান করা সম্ভব হয়নি।'),
+        'danger'
+      );
     }
   };
 
@@ -320,7 +376,11 @@ export default function App() {
       if (user) {
         void persistModuleCreate(user.uid, collectionKey, item, next, syncedModulesRef.current);
       }
-      pushToast(`${entityLabel} Added`, 'Record added to active workspace.', 'success');
+      pushToast(
+        b(`${entityLabel} Added`, `${entityLabel} যুক্ত হয়েছে`),
+        b('Record added to active workspace.', 'নতুন তথ্য সক্রিয় কর্মক্ষেত্রে সংরক্ষিত হয়েছে।'),
+        'success'
+      );
     },
     update: (item: T) => {
       const next = items.map((x) => (x.id === item.id ? item : x));
@@ -335,7 +395,11 @@ export default function App() {
           syncedModulesRef.current
         );
       }
-      pushToast(`${entityLabel} Updated`, 'Changes saved.', 'info');
+      pushToast(
+        b(`${entityLabel} Updated`, `${entityLabel} হালনাগাদ সম্পন্ন`),
+        b('Changes saved.', 'পরিবর্তনসমূহ সংরক্ষিত হয়েছে।'),
+        'info'
+      );
     },
     remove: (id: string, label: string) => {
       const next = items.filter((x) => x.id !== id);
@@ -343,35 +407,39 @@ export default function App() {
       if (user) {
         void persistModuleDelete(user.uid, collectionKey, id, next, syncedModulesRef.current);
       }
-      pushToast(`${entityLabel} Removed`, `Deleted ${label}.`, 'warning');
+      pushToast(
+        b(`${entityLabel} Removed`, `${entityLabel} অপসারণ সম্পন্ন`),
+        b(`Deleted ${label}.`, `${localizeValue(label)} তালিকা থেকে মুছে ফেলা হয়েছে।`),
+        'warning'
+      );
     },
   });
 
-  const studentCrud = makeCrud('students', students, setStudents, 'Student');
-  const facultyCrud = makeCrud('faculty', faculty, setFaculty, 'Faculty Member');
-  const assignmentCrud = makeCrud('assignments', assignments, setAssignments, 'Subject Assignment');
-  const noticeCrud = makeCrud('notices', notices, setNotices, 'Campus Notice');
-  const courseCrud = makeCrud('courses', courses, setCourses, 'Course');
-  const examCrud = makeCrud('exams', exams, setExams, 'Exam');
-  const timetableCrud = makeCrud('timetable', timetable, setTimetable, 'Timetable Slot');
-  const homeworkCrud = makeCrud('homework', homework, setHomework, 'Assignment');
-  const reportCrud = makeCrud('reports', reports, setReports, 'Report Card');
-  const invoiceCrud = makeCrud('invoices', invoices, setInvoices, 'Invoice');
-  const staffCrud = makeCrud('staff', staff, setStaff, 'Staff Record');
-  const subCrud = makeCrud('substitutes', substitutes, setSubstitutes, 'Substitute');
-  const admissionCrud = makeCrud('admissions', admissions, setAdmissions, 'Application');
-  const leaveCrud = makeCrud('leaveRequests', leaveRequests, setLeaveRequests, 'Leave Request');
-  const bookCrud = makeCrud('books', books, setBooks, 'Library Book');
-  const routeCrud = makeCrud('routes', routes, setRoutes, 'Bus Route');
-  const dormCrud = makeCrud('dormRooms', dormRooms, setDormRooms, 'Dorm Room');
-  const menuCrud = makeCrud('menus', menus, setMenus, 'Cafeteria Menu');
-  const inventoryCrud = makeCrud('inventory', inventory, setInventory, 'Asset');
-  const medicalCrud = makeCrud('medicalRecords', medicalRecords, setMedicalRecords, 'Medical Record');
-  const clubCrud = makeCrud('clubs', clubs, setClubs, 'Club');
-  const incidentCrud = makeCrud('incidents', incidents, setIncidents, 'Behavior Log');
-  const eventCrud = makeCrud('events', events, setEvents, 'Event');
-  const announcementCrud = makeCrud('announcements', announcements, setAnnouncements, 'Announcement');
-  const parentCrud = makeCrud('parents', parents, setParents, 'Parent Profile');
+  const studentCrud = makeCrud('students', students, setStudents, b('Student', 'শিক্ষার্থী'));
+  const facultyCrud = makeCrud('faculty', faculty, setFaculty, b('Faculty Member', 'শিক্ষক'));
+  const assignmentCrud = makeCrud('assignments', assignments, setAssignments, b('Subject Assignment', 'বিষয় বণ্টন'));
+  const noticeCrud = makeCrud('notices', notices, setNotices, b('Campus Notice', 'ক্যাম্পাস বিজ্ঞপ্তি'));
+  const courseCrud = makeCrud('courses', courses, setCourses, b('Course', 'পাঠ্যক্রম'));
+  const examCrud = makeCrud('exams', exams, setExams, b('Exam', 'পরীক্ষা'));
+  const timetableCrud = makeCrud('timetable', timetable, setTimetable, b('Timetable Slot', 'সময়সূচি পিরিয়ড'));
+  const homeworkCrud = makeCrud('homework', homework, setHomework, b('Assignment', 'বাড়ির কাজ'));
+  const reportCrud = makeCrud('reports', reports, setReports, b('Report Card', 'নম্বরপত্র'));
+  const invoiceCrud = makeCrud('invoices', invoices, setInvoices, b('Invoice', 'বেতন চালান'));
+  const staffCrud = makeCrud('staff', staff, setStaff, b('Staff Record', 'কর্মচারী নথি'));
+  const subCrud = makeCrud('substitutes', substitutes, setSubstitutes, b('Substitute', 'বদলি শিক্ষক'));
+  const admissionCrud = makeCrud('admissions', admissions, setAdmissions, b('Application', 'ভর্তি আবেদন'));
+  const leaveCrud = makeCrud('leaveRequests', leaveRequests, setLeaveRequests, b('Leave Request', 'ছুটির আবেদন'));
+  const bookCrud = makeCrud('books', books, setBooks, b('Library Book', 'গ্রন্থাগার বই'));
+  const routeCrud = makeCrud('routes', routes, setRoutes, b('Bus Route', 'পরিবহন পথ'));
+  const dormCrud = makeCrud('dormRooms', dormRooms, setDormRooms, b('Dorm Room', 'আবাসিক কক্ষ'));
+  const menuCrud = makeCrud('menus', menus, setMenus, b('Cafeteria Menu', 'খাদ্যতালিকা'));
+  const inventoryCrud = makeCrud('inventory', inventory, setInventory, b('Asset', 'সম্পদ'));
+  const medicalCrud = makeCrud('medicalRecords', medicalRecords, setMedicalRecords, b('Medical Record', 'স্বাস্থ্য নথি'));
+  const clubCrud = makeCrud('clubs', clubs, setClubs, b('Club', 'ক্লাব'));
+  const incidentCrud = makeCrud('incidents', incidents, setIncidents, b('Behavior Log', 'আচরণ বিবরণী'));
+  const eventCrud = makeCrud('events', events, setEvents, b('Event', 'অনুষ্ঠান'));
+  const announcementCrud = makeCrud('announcements', announcements, setAnnouncements, b('Announcement', 'ঘোষণা'));
+  const parentCrud = makeCrud('parents', parents, setParents, b('Parent Profile', 'অভিভাবক তথ্য'));
 
   const counts: SidebarCounts = useMemo(
     () => ({
@@ -486,7 +554,11 @@ export default function App() {
         syncedModulesRef.current
       );
     }
-    pushToast('Roll Call Updated', 'Attendance & participation saved.', 'info');
+    pushToast(
+      b('Roll Call Updated', 'হাজিরা হালনাগাদ হয়েছে'),
+      b('Attendance & participation saved.', 'উপস্থিতি ও অংশগ্রহণের নম্বর সংরক্ষিত হয়েছে।'),
+      'info'
+    );
   };
 
   const handleResetAttendanceSample = () => {
@@ -499,7 +571,11 @@ export default function App() {
         syncedModulesRef.current
       );
     }
-    pushToast('Roster Restored', 'Student roll call reset to default sample.', 'info');
+    pushToast(
+      b('Roster Restored', 'তালিকা পুনরুদ্ধার হয়েছে'),
+      b('Student roll call reset to default sample.', 'শিক্ষার্থী হাজিরা তালিকা পূর্বাবস্থায় ফেরানো হয়েছে।'),
+      'info'
+    );
   };
 
   const backupCollections = useMemo<CampusBackupCollections>(
@@ -634,8 +710,8 @@ export default function App() {
   );
 
   return (
-    <div className="ui-page-shell min-h-screen bg-[var(--theme-stage)] p-0 sm:p-2.5 lg:p-3">
-      <div className="ui-page-shell mx-auto flex min-h-[calc(100vh-1.5rem)] max-w-[1640px] rounded-none border-0 bg-[var(--theme-canvas)] shadow-2xl sm:rounded-3xl sm:border sm:border-[var(--theme-border)]">
+    <div className="ui-page-shell min-h-screen bg-[var(--theme-stage)] p-0 sm:p-2.5 lg:p-3 transition-colors">
+      <div className="ui-page-shell mx-auto flex min-h-[calc(100vh-1.5rem)] max-w-[1640px] rounded-none border-0 bg-[var(--theme-canvas)] shadow-2xl sm:rounded-[22px] sm:border sm:border-[var(--theme-border)]">
         <Sidebar
           activeView={activeView}
           onNavigate={setActiveView}
@@ -652,6 +728,7 @@ export default function App() {
           onOpenDriveBackup={() => setDriveBackupOpen(true)}
           driveConnected={driveConnected}
           userName={user?.displayName ?? null}
+          userRoleLabel={b('Dean of Academics', 'শিক্ষা কার্যক্রম প্রধান')}
           isSignedIn={Boolean(user)}
           onOpenSettings={() => setThemeModalOpen(true)}
           onSignOut={() => void handleSignOut()}
@@ -664,6 +741,8 @@ export default function App() {
             schoolName={schoolProfile.name}
             userName={user?.displayName ?? null}
             students={students}
+            scheduledBlocksCount={timetable.length}
+            upcomingExamsCount={exams.filter((e) => e.status === 'Scheduled').length || exams.length}
             unreadCount={announcements.length}
             onNavigate={setActiveView}
             onSelectStudent={(stu) => setSelectedStudent(stu)}
@@ -686,16 +765,16 @@ export default function App() {
               >
                 <span className="flex min-w-0 items-center gap-2 wrap-anywhere">
                   <AlertTriangle className="h-4 w-4 shrink-0 text-amber-500" aria-hidden="true" />
-                  <span>Cloud sync paused: {syncError}. Local records remain active.</span>
+                  <span>{t('common.syncPaused', { error: syncError })}</span>
                 </span>
                 <button
                   type="button"
                   disabled={syncLoading}
                   onClick={() => void hydrateFromFirestore(user)}
-                  className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] px-3 text-[12px] font-semibold text-[var(--text)] hover:border-[var(--accent)] disabled:opacity-50"
+                  className="inline-flex min-h-[48px] shrink-0 items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--surface)] px-3 text-[12px] font-semibold text-[var(--text)] hover:border-[var(--accent)] disabled:opacity-50 sm:min-h-[34px]"
                 >
                   <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{syncLoading ? 'Retrying...' : 'Retry Sync'}</span>
+                  <span>{syncLoading ? t('common.retrying') : t('common.retrySync')}</span>
                 </button>
               </div>
             ) : null}
@@ -1014,10 +1093,15 @@ export default function App() {
 
       <ThemePickerModal
         open={themeModalOpen}
-        activeThemeId={themeId}
+        activeThemeId={activeTheme.id}
         onSelectTheme={(id) => {
           setThemeId(id);
-          pushToast('Theme Applied', `Switched to ${getThemeById(id).name}.`, 'info');
+          setDarkMode(getThemeById(id).mode === 'dark');
+          pushToast(
+            b('Theme Applied', 'থিম প্রয়োগ সম্পন্ন'),
+            b(`Switched to ${getThemeById(id).name}.`, `${getThemeById(id).name} থিম সক্রিয় করা হয়েছে।`),
+            'info'
+          );
         }}
         onClose={() => setThemeModalOpen(false)}
       />
@@ -1028,7 +1112,11 @@ export default function App() {
         onClose={() => setSchoolSettingsOpen(false)}
         onSave={(next) => {
           saveSchoolProfile(next);
-          pushToast('Campus Profile Saved', `${next.name} details updated.`, 'success');
+          pushToast(
+            b('Campus Profile Saved', 'প্রতিষ্ঠানের তথ্য সংরক্ষিত'),
+            b(`${next.name} details updated.`, `${localizeValue(next.name)}-এর তথ্য হালনাগাদ করা হয়েছে।`),
+            'success'
+          );
         }}
       />
 

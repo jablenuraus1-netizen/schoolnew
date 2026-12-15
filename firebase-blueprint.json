@@ -24,6 +24,17 @@
       },
       "required": ["uid", "email", "updatedAt"]
     },
+    "UserPreferences": {
+      "title": "UserPreferences",
+      "description": "User UI and locale preferences stored privately per account.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "language": { "type": "string", "enum": ["en", "bn"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "language", "updatedAt"]
+    },
     "ModuleSyncState": {
       "title": "ModuleSyncState",
       "description": "Tracks whether an ERP module collection has been synced to Firestore.",
@@ -71,7 +82,7 @@
         "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "name": { "type": "string", "minLength": 2, "maxLength": 120 },
         "role": { "type": "string", "minLength": 2, "maxLength": 120 },
-        "department": { "type": "string", "enum": ["STEM", "Humanities", "Arts", "Athletics"] },
+        "department": { "type": "string", "enum": ["STEM", "Humanities", "Arts", "Athletics", "Commerce"] },
         "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 254 },
         "room": { "type": "string", "minLength": 1, "maxLength": 60 },
         "subjects": { "type": "array" },
@@ -94,7 +105,7 @@
         "subject": { "type": "string", "minLength": 2, "maxLength": 120 },
         "gradeLevel": { "type": "string", "minLength": 1, "maxLength": 40 },
         "room": { "type": "string", "minLength": 1, "maxLength": 60 },
-        "department": { "type": "string", "enum": ["STEM", "Humanities", "Arts", "Athletics"] },
+        "department": { "type": "string", "enum": ["STEM", "Humanities", "Arts", "Athletics", "Commerce"] },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
@@ -129,7 +140,7 @@
         "code": { "type": "string", "minLength": 2, "maxLength": 24 },
         "title": { "type": "string", "minLength": 2, "maxLength": 140 },
         "credits": { "type": "integer" },
-        "department": { "type": "string", "enum": ["STEM", "Humanities", "Arts", "Athletics"] },
+        "department": { "type": "string", "enum": ["STEM", "Humanities", "Arts", "Athletics", "Commerce"] },
         "instructor": { "type": "string", "minLength": 2, "maxLength": 120 },
         "enrolledCount": { "type": "integer" },
         "createdAt": { "type": "string", "format": "date-time" },
@@ -168,7 +179,7 @@
         "subject": { "type": "string", "minLength": 2, "maxLength": 140 },
         "teacher": { "type": "string", "minLength": 2, "maxLength": 120 },
         "room": { "type": "string", "minLength": 1, "maxLength": 60 },
-        "department": { "type": "string", "enum": ["STEM", "Humanities", "Arts", "Athletics"] },
+        "department": { "type": "string", "enum": ["STEM", "Humanities", "Arts", "Athletics", "Commerce"] },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
@@ -503,6 +514,10 @@
     "/users/{userId}/private/info": {
       "schema": { "$ref": "#/entities/UserPrivateInfo" },
       "description": "Private PII document for user email"
+    },
+    "/users/{userId}/private/preferences": {
+      "schema": { "$ref": "#/entities/UserPreferences" },
+      "description": "Private user language preference document"
     },
     "/users/{userId}/modules/{moduleKey}": {
       "schema": { "$ref": "#/entities/ModuleSyncState" },
