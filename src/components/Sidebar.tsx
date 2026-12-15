@@ -922,8 +922,18 @@ driveConnected = false,
           }`}
         >
           {renderNavContent(false, true)}
-              <div data-role-hierarchy="school-levels" style={{ padding: '0.5rem 0.75rem' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.25rem' }}>
+                    <div
+        data-role-hierarchy="school-levels"
+        style={{
+          padding: '0.5rem 0.75rem',
+          marginTop: '0.5rem',
+          borderTop: '1px solid rgba(148, 163, 184, 0.2)',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '0.35rem'
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <label htmlFor="sidebar-school-role-select" style={{ fontSize: '0.75rem', fontWeight: 600 }}>
             Role
           </label>
@@ -940,7 +950,7 @@ driveConnected = false,
                 onRoleChange(e.target.value);
               }
             }}
-            style={{ width: '100%' }}
+            style={{ width: '100%', fontSize: '0.75rem' }}
           >
             <option value="admin">Admin (Lv 100)</option>
             <option value="principal">Principal (Lv 70)</option>
@@ -954,7 +964,7 @@ driveConnected = false,
           </div>
         )}
         <PermissionGate role={currentRole} minRole="admin">
-          <div data-admin-badge="true" style={{ fontSize: '0.7rem', marginTop: '0.25rem' }}>
+          <div data-admin-badge="true" style={{ fontSize: '0.7rem' }}>
             Admin Access (Lv 100)
           </div>
         </PermissionGate>
