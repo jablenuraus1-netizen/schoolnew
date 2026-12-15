@@ -176,7 +176,6 @@ export function NeuralKpiCard({
         }}
       />
 
-      {/* Header: Label + Neuron State */}
       <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[var(--border)] pb-3">
         <div className="flex min-w-0 flex-1 items-center gap-2">
           {Icon ? (
@@ -197,9 +196,7 @@ export function NeuralKpiCard({
             className={`h-1.5 w-1.5 rounded-full ${neuronsPaused ? 'bg-slate-500' : 'animate-nucleus'}`}
             style={{ backgroundColor: neuronsPaused ? '#64748B' : toneGlowColor }}
           />
-          <span className="tabular-nums">
-            {formattedNumber} · {neuronsPaused ? t('neural.paused') : t('neural.live')}
-          </span>
+
         </div>
       </div>
 
@@ -371,11 +368,7 @@ export function NeuralKpiGrid({
             /
           </span>
           <p className="m-0 text-xs text-[var(--text-muted)]">{resolvedSubtitle}</p>
-          {selectedNeuronId ? (
-            <span className="ml-1 inline-flex items-center gap-1 rounded-full border border-[var(--theme-tertiary)]/45 bg-[var(--theme-tertiary)]/12 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--theme-tertiary)]">
-              {t('neural.signalLocked', { id: selectedNeuronId })}
-            </span>
-          ) : null}
+
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 font-mono text-xs font-semibold text-[var(--text)] shadow-sm">
@@ -384,7 +377,7 @@ export function NeuralKpiGrid({
               neuronsPaused ? 'bg-slate-500' : 'animate-ping bg-[var(--theme-primary)]'
             }`}
           />
-          <span className="tabular-nums">{t('neural.neuronsOnline', { count: n(count) })}</span>
+
         </div>
       </div>
 
