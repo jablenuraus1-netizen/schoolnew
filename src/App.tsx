@@ -1,7 +1,104 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AlertTriangle, RotateCcw } from 'lucide-react';
+import type { User } from 'firebase/auth';
+import { onAuthStateChanged } from 'firebase/auth';
+import { AddStudentModal } from './components/AddStudentModal';
+import { GoogleDriveBackupModal } from './components/GoogleDriveBackupModal';
+import { PrintDocumentModal } from './components/PrintDocumentModal';
+import { RightPresenceRail } from './components/RightPresenceRail';
+import { SchoolProfileModal } from './components/SchoolProfileModal';
+import { Sidebar } from './components/Sidebar';
+import type { SidebarCounts } from './components/Sidebar';
+import { StudentDrawerModal } from './components/StudentDrawerModal';
+import { ThemePickerModal } from './components/ThemePickerModal';
+import { Toast } from './components/Toast';
+import { TopBar } from './components/TopBar';
+import { useLanguage } from './context/LanguageContext';
+import { useNeural } from './context/NeuralContext';
+import { AdmissionsView } from './components/views/AdmissionsView';
+import { AnnouncementsView } from './components/views/AnnouncementsView';
+import { AttendanceView } from './components/views/AttendanceView';
+import { BehaviorView } from './components/views/BehaviorView';
+import { CafeteriaView } from './components/views/CafeteriaView';
+import { ClubsView } from './components/views/ClubsView';
+import { CoursesView } from './components/views/CoursesView';
+import { DocumentsView } from './components/views/DocumentsView';
+import { EventsView } from './components/views/EventsView';
+import { ExamsView } from './components/views/ExamsView';
+import { FacultyView } from './components/views/FacultyView';
+import { FeesView } from './components/views/FeesView';
+import { HRView } from './components/views/HRView';
+import { HomeworkView } from './components/views/HomeworkView';
+import { HostelView } from './components/views/HostelView';
+import { InventoryView } from './components/views/InventoryView';
+import { LeaveView } from './components/views/LeaveView';
+import { LibraryView } from './components/views/LibraryView';
+import { MedicalView } from './components/views/MedicalView';
+import { OverviewView } from './components/views/OverviewView';
+import { ParentsView } from './components/views/ParentsView';
+import { ReportsView } from './components/views/ReportsView';
+import { StudentsView } from './components/views/StudentsView';
+import { SubjectAssignmentsView } from './components/views/SubjectAssignmentsView';
+import { SubstitutesView } from './components/views/SubstitutesView';
+import { TimetableView } from './components/views/TimetableView';
+import { TransportView } from './components/views/TransportView';
+import {
+  CAMPUS_NOTICES,
+  FACULTY_MEMBERS,
+  INITIAL_ADMISSIONS,
+  INITIAL_ANNOUNCEMENTS,
+  INITIAL_BOOKS,
+  INITIAL_BUS_ROUTES,
+  INITIAL_CLUBS,
+  INITIAL_COURSES,
+  INITIAL_DORM_ROOMS,
+  INITIAL_EVENTS,
+  INITIAL_EXAMS,
+  INITIAL_HOMEWORK,
+  INITIAL_INCIDENTS,
+  INITIAL_INVENTORY,
+  INITIAL_INVOICES,
+  INITIAL_LEAVE_REQUESTS,
+  INITIAL_MEAL_MENUS,
+  INITIAL_MEDICAL_RECORDS,
+  INITIAL_PARENTS,
+  INITIAL_REPORT_CARDS,
+  INITIAL_STAFF_MEMBERS,
+  INITIAL_STUDENTS,
+  INITIAL_SUBJECT_ASSIGNMENTS,
+  INITIAL_SUBSTITUTES,
+  INITIAL_TIMETABLE } from './data/mockSchoolData';
+import {
+  THEME_STORAGE_KEY,
+  applyThemeToDocument,
+  getInitialThemeId,
+  getThemeById } from './data/themes';
+import type { ThemeId } from './data/themes';
+import {
+  ensureUserWorkspace,
+  fetchModuleDocs,
+  fetchSyncedModules,
+  fetchUserLanguagePreference,
+  persistModuleCreate,
+  persistModuleDelete,
+  persistModuleUpdate,
+  replaceModuleBatch,
+  saveUserLanguagePreference } from './lib/erpFirestore';
+import type { AppLanguage, ErpCollectionName } from './lib/erpFirestore';
+import {
+  auth,
+  clearDriveAccessToken,
+  signInWithGoogle,
+  signOutUser,
+  subscribeDriveAccessToken } from './lib/firebase';
+import {
+  applyExtrasFromBackup,
+  applySchoolProfileFromBackup } from './lib/googleDriveBackup';
 import type {
   CampusBackupCollections,
-  CampusBackupSnapshot,import { useSchoolProfile } from './lib/mediaStorage';
+  CampusBackupSnapshot } from './lib/googleDriveBackup';
+import { useSchoolProfile } from './lib/mediaStorage';
+import type {
   AdmissionApplication,
   Announcement,
   Book,
@@ -30,7 +127,9 @@ import type {
   TimetableSession,
   ToastMessage,
   ToastTone,
-  ViewKey,import { useAuth } from './context/AuthContext';
+  ViewKey } from './types/school';
+
+import { useAuth } from './context/AuthContext';
 import { StudentPortal } from './portals/student/StudentPortal';
 import { ParentPortal } from './portals/parent/ParentPortal';
 import { StaffPortal } from './portals/staff/StaffPortal';
@@ -204,7 +303,8 @@ export default function App() {
     const unsub = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
       setAuthReady(true);
-      if (!currentUser) {syncedModulesRef.current.clear();
+      if (!currentUser) {
+syncedModulesRef.current.clear();
         workspaceReadyUidRef.current = null;
         lastRemoteLangRef.current = null;
         setSyncError(null);
@@ -306,8 +406,7 @@ export default function App() {
         b(`Deleted ${label}.`, `${localizeValue(label)} তালিকা থেকে মুছে ফেলা হয়েছে।`),
         'warning'
       );
-    },
-  });
+    } });
 
   const studentCrud = makeCrud('students', students, setStudents, b('Student', 'শিক্ষার্থী'));
   const facultyCrud = makeCrud('faculty', faculty, setFaculty, b('Faculty Member', 'শিক্ষক'));
@@ -362,8 +461,7 @@ export default function App() {
       incidents: incidents.length,
       events: events.length,
       announcements: announcements.length,
-      parents: parents.length,
-    }),
+      parents: parents.length }),
     [
       students,
       faculty,
@@ -490,7 +588,6 @@ export default function App() {
           onOpenSchoolSettings={() => setSchoolSettingsOpen(true)}
           onOpenThemes={() => setThemeModalOpen(true)}
           onOpenAddStudent={() => setAddStudentOpen(true)}
-driveConnected={driveConnected}
           userName={user?.displayName ?? null}
           userRoleLabel={b('Dean of Academics', 'শিক্ষা কার্যক্রম প্রধান')}
           isSignedIn={Boolean(user)}
@@ -513,7 +610,6 @@ driveConnected={driveConnected}
             onOpenThemes={() => setThemeModalOpen(true)}
             onOpenMobileMenu={() => setMobileMenuOpen(true)}
             onOpenAddStudent={() => setAddStudentOpen(true)}
-driveConnected={driveConnected}
             authReady={authReady}
             userEmail={user?.email ?? null}
             onSignIn={() => void handleSignIn()}
@@ -566,7 +662,6 @@ driveConnected={driveConnected}
                 onOpenThemes={() => setThemeModalOpen(true)}
                 onOpenAddStudent={() => setAddStudentOpen(true)}
                 onOpenSchoolSettings={() => setSchoolSettingsOpen(true)}
-driveConnected={driveConnected}
                 onPrintDocument={(payload) => setPrintPayload(payload)}
                 onNavigate={setActiveView}
               />
@@ -892,3 +987,4 @@ driveConnected={driveConnected}
     </div>
   );
 }
+
