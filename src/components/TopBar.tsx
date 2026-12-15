@@ -14,7 +14,8 @@ import {
   Sun,
   UserPlus,
   X,
-} from 'lucide-react';
+} from "lucide-react";
+import { UserProfileMenu } from "./UserProfileMenu";
 import { useLanguage } from '../context/LanguageContext';
 import { useNeural } from '../context/NeuralContext';
 import type { UiTheme } from '../data/themes';
@@ -461,6 +462,14 @@ export function TopBar({
                 </span>
               ) : null}
             </button>
+
+            {/* Account / Profile Menu */}
+            <UserProfileMenu
+              onSignOut={onSignOut}
+              onOpenDriveBackup={onOpenDriveBackup}
+              driveConnected={driveConnected}
+              userEmail={userEmail}
+            />
 
             {/* Avatar RK */}
             <div
