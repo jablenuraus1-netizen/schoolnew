@@ -640,16 +640,6 @@ syncedModulesRef.current.clear();
           activeRoleLevel={activeRoleLevel}
           onRoleChange={(r) => setActiveRole(r)}
         />
-      {(() => {
-        const lang: 'en' | 'bn' = typeof document !== 'undefined' && document.documentElement.lang.startsWith('bn') ? 'bn' : 'en';
-        return (
-          <>
-            {activeView === 'gradebook_transcripts' && <GradebookTranscriptsView role={activeRole} lang={lang} />}
-            {activeView === 'fee_ledger_scholarships' && <FeeLedgerScholarshipsView role={activeRole} lang={lang} />}
-            {activeView === 'audit_log_center' && <AuditLogCenterView role={activeRole} lang={lang} events={auditLogs} />}
-          </>
-        );
-      })()}
 
         <div className="flex min-w-0 flex-1 flex-col">
           <TopBar
@@ -673,6 +663,16 @@ syncedModulesRef.current.clear();
           />
 
           <main className="flex-1 min-w-0">
+          {(() => {
+            const lang: 'en' | 'bn' = typeof document !== 'undefined' && document.documentElement.lang.startsWith('bn') ? 'bn' : 'en';
+            return (
+              <>
+          {activeView === 'gradebook_transcripts' && <GradebookTranscriptsView role={activeRole} lang={lang} />}
+          {activeView === 'fee_ledger_scholarships' && <FeeLedgerScholarshipsView role={activeRole} lang={lang} />}
+          {activeView === 'audit_log_center' && <AuditLogCenterView role={activeRole} lang={lang} events={auditLogs} />}
+              </>
+            );
+          })()}
             {syncError && user ? (
               <div
                 role="alert"

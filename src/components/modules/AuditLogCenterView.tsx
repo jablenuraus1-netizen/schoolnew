@@ -32,6 +32,21 @@ const DEFAULT_EVENTS: AuditEventItem[] = [
   },
 ];
 
+const CARD_STYLE: React.CSSProperties = {
+  background: "var(--surface)",
+  color: "var(--text)",
+  border: "1px solid var(--border)",
+  borderRadius: "var(--radius)",
+  boxShadow: "var(--shadow)",
+};
+
+const SUBCARD_STYLE: React.CSSProperties = {
+  background: "var(--surface-2)",
+  color: "var(--text)",
+  border: "1px solid var(--border)",
+  borderRadius: "var(--radius)",
+};
+
 export const AuditLogCenterView: React.FC<AuditLogCenterViewProps> = ({
   role,
   lang = "en",
@@ -41,27 +56,79 @@ export const AuditLogCenterView: React.FC<AuditLogCenterViewProps> = ({
 
   if (!allowed) {
     return (
-      <section style={{ padding: "1rem", fontSize: "0.85rem" }}>
-        {lang === "bn"
-          ? `অডিট লগ দেখতে কমপক্ষে Principal (Lv 70) প্রয়োজন। বর্তমান রোল: ${role} (Lv ${ROLE_LEVEL[role]})।`
-          : `Audit log requires Principal (Lv 70) or higher. Current role: ${role} (Lv ${ROLE_LEVEL[role]}).`}
+      <section style={{ padding: "1.25rem", maxWidth: "1280px", margin: "0 auto" }}>
+        <div
+          style={{
+            ...CARD_STYLE,
+            padding: "1rem 1.25rem",
+            fontSize: "0.88rem",
+            color: "var(--text)",
+          }}
+        >
+          {lang === "bn"
+            ? `অডিট লগ দেখতে কমপক্ষে Principal (Lv 70) প্রয়োজন। বর্তমান রোল: ${role} (Lv ${ROLE_LEVEL[role]})।`
+            : `Audit log requires Principal (Lv 70) or higher. Current role: ${role} (Lv ${ROLE_LEVEL[role]}).`}
+        </div>
       </section>
     );
   }
 
   return (
-    <section style={{ padding: "1rem", display: "flex", flexDirection: "column", gap: "0.6rem" }}>
-      <h2 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 700 }}>
-        {lang === "bn" ? "অডিট ও কার্যক্রম লগ" : "Audit & Activity Log"}
-      </h2>
-      <ul style={{ margin: 0, paddingLeft: "1.1rem", display: "flex", flexDirection: "column", gap: "0.4rem", fontSize: "0.85rem" }}>
+    <section
+      style={{
+        padding: "1.25rem",
+        display: "flex",
+        flexDirection: "column",
+        gap: "0.95rem",
+        maxWidth: "1280px",
+        margin: "0 auto",
+        color: "var(--text)",
+      }}
+    >
+      <div style={{ ...CARD_STYLE, padding: "1rem 1.25rem" }}>
+        <h2 style={{ margin: 0, fontSize: "1.15rem", fontWeight: 700, color: "var(--text)" }}>
+          {lang === "bn" ? "অডিট ও কার্যক্রম লগ" : "Audit & Activity Log"}
+        </h2>
+        <p style={{ margin: "0.25rem 0 0", fontSize: "0.82rem", color: "var(--text-muted)" }}>
+          {lang === "bn"
+            ? `মোট ${events.length}টি কার্যক্রম রেকর্ড রয়েছে`
+            : `${events.length} recorded activity events`}
+        </p>
+      </div>
+
+      <div style={{ display: "flex", flexDirection: "column", gap: "0.7rem" }}>
         {events.map((ev) => (
-          <li key={ev.id}>
-            <strong>[{ev.actorRole} · Lv {ROLE_LEVEL[ev.actorRole]}]</strong>{" "}
-            {lang === "bn" ? ev.summaryBn : ev.summaryEn} <span>({ev.timestamp})</span>
-          </li>
+          <article
+            key={ev.id}
+            style={{
+              ...CARD_STYLE,
+              padding: "0.9rem 1.15rem",
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "0.6rem",
+              fontSize: "0.86rem",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", flexWrap: "wrap" }}>
+              <span
+                style={{
+                  ...SUBCARD_STYLE,
+                  padding: "0.2rem 0.55rem",
+                  fontSize: "0.75rem",
+                  fontWeight: 700,
+                  color: "var(--accent-text, var(--accent))",
+                }}
+              >
+                {ev.actorRole} · Lv {ROLE_LEVEL[ev.actorRole]}
+              </span>
+              <span style={{ color: "var(--text)" }}>{lang === "bn" ? ev.summaryBn : ev.summaryEn}</span>
+            </div>
+            <span style={{ fontSize: "0.78rem", color: "var(--text-muted)" }}>{ev.timestamp}</span>
+          </article>
         ))}
-      </ul>
+      </div>
     </section>
   );
 };
