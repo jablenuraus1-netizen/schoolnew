@@ -66,7 +66,7 @@ export const FeeLedgerScholarshipsView: React.FC<FeeLedgerScholarshipsViewProps>
   return (
     <section
       style={{
-        padding: "1.25rem",
+        padding: "clamp(0.85rem, 3vw, 1.25rem)",
         display: "flex",
         flexDirection: "column",
         gap: "1rem",
@@ -163,12 +163,10 @@ export const FeeLedgerScholarshipsView: React.FC<FeeLedgerScholarshipsViewProps>
                 </div>
               </div>
 
-              <button
-                type="button"
+              <button type="button"
                 disabled={!enabled}
                 onClick={() => grantExtraWaiver(r.id)}
-                style={{
-                  padding: "0.48rem 0.8rem",
+                style={{ minHeight: "44px", touchAction: "manipulation", padding: "0.48rem 0.8rem",
                   borderRadius: "var(--radius-sm, var(--radius))",
                   border: "1px solid var(--border)",
                   background: enabled ? "var(--accent)" : "var(--surface-2)",
@@ -176,9 +174,7 @@ export const FeeLedgerScholarshipsView: React.FC<FeeLedgerScholarshipsViewProps>
                   fontSize: "0.8rem",
                   fontWeight: 600,
                   cursor: enabled ? "pointer" : "not-allowed",
-                  opacity: enabled ? 1 : 0.65,
-                }}
-              >
+                  opacity: enabled ? 1 : 0.65, }}>
                 {lang === "bn" ? "+৫০০ ছাড় দিন" : "+500 Waiver"}
               </button>
             </article>

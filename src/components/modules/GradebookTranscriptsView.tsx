@@ -65,7 +65,7 @@ export const GradebookTranscriptsView: React.FC<GradebookTranscriptsViewProps> =
   return (
     <section
       style={{
-        padding: "1.25rem",
+        padding: "clamp(0.85rem, 3vw, 1.25rem)",
         display: "flex",
         flexDirection: "column",
         gap: "1rem",

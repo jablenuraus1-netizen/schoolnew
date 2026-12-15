@@ -1,3 +1,4 @@
+import "./styles/android-ui.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, RotateCcw } from 'lucide-react';
 import type { User } from 'firebase/auth';
@@ -662,7 +663,7 @@ syncedModulesRef.current.clear();
             onSignOut={() => void handleSignOut()}
           />
 
-          <main className="flex-1 min-w-0">
+          <main className="flex-1 min-w-0 android-main-content">
           {(() => {
             const lang: 'en' | 'bn' = typeof document !== 'undefined' && document.documentElement.lang.startsWith('bn') ? 'bn' : 'en';
             return (
@@ -979,6 +980,30 @@ syncedModulesRef.current.clear();
               />
             )}
           </main>
+      <nav className="android-bottom-nav" aria-label="Android bottom navigation">
+        {(
+          [
+            { key: "overview", en: "Home", bn: "হোম" },
+            { key: "gradebook_transcripts", en: "Grades", bn: "নম্বরপত্র" },
+            { key: "fee_ledger_scholarships", en: "Fees", bn: "ফি লেজার" },
+            { key: "audit_log_center", en: "Audit", bn: "অডিট লগ" },
+          ] as const
+        ).map((item) => {
+          const isBn = typeof document !== "undefined" && document.documentElement.lang.startsWith("bn");
+          const active = activeView === item.key;
+          return (
+            <button
+              key={item.key}
+              type="button"
+              aria-current={active ? "page" : undefined}
+              onClick={() => setActiveView(item.key)}
+              className="android-bottom-nav-btn"
+            >
+              <span>{isBn ? item.bn : item.en}</span>
+            </button>
+          );
+        })}
+      </nav>
         </div>
 
         <RightPresenceRail

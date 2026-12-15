@@ -56,7 +56,7 @@ export const AuditLogCenterView: React.FC<AuditLogCenterViewProps> = ({
 
   if (!allowed) {
     return (
-      <section style={{ padding: "1.25rem", maxWidth: "1280px", margin: "0 auto" }}>
+      <section style={{ padding: "clamp(0.85rem, 3vw, 1.25rem)", maxWidth: "1280px", margin: "0 auto" }}>
         <div
           style={{
             ...CARD_STYLE,
@@ -76,7 +76,7 @@ export const AuditLogCenterView: React.FC<AuditLogCenterViewProps> = ({
   return (
     <section
       style={{
-        padding: "1.25rem",
+        padding: "clamp(0.85rem, 3vw, 1.25rem)",
         display: "flex",
         flexDirection: "column",
         gap: "0.95rem",
