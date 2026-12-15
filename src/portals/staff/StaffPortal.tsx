@@ -18,6 +18,7 @@ export const StaffPortal: React.FC = () => {
         onOpenAddStudent={() => {}}
         onSignOut={() => void signOut()}
         userName={user?.displayName ?? null}
+        userRole={role}
         userEmail={user?.email ?? null}
       />
       <div className="bg-[var(--surface)] border-b border-[var(--border)] px-6 py-3 flex items-center justify-between">
@@ -35,6 +36,8 @@ export const StaffPortal: React.FC = () => {
           >
             <option value="admin">Role: Admin</option>
             <option value="staff">Role: Staff</option>
+            <option value="teacher">Role: Teacher</option>
+            <option value="worker">Role: Worker</option>
             <option value="student">Role: Student</option>
             <option value="parent">Role: Parent</option>
           </select>

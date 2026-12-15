@@ -3,7 +3,7 @@ import { User, onAuthStateChanged } from 'firebase/auth';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { auth, db, signOutUser, clearDriveAccessToken } from '../lib/firebase';
 
-export type UserRole = 'admin' | 'staff' | 'student' | 'parent';
+export type UserRole = 'admin' | 'staff' | 'teacher' | 'worker' | 'student' | 'parent';
 
 interface AuthContextType {
   user: User | null;
@@ -35,7 +35,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           const userSnap = await getDoc(userDocRef);
           if (userSnap.exists()) {
             const data = userSnap.data();
-            if (data.role && ['admin', 'staff', 'student', 'parent'].includes(data.role)) {
+            if (data.role && ['admin', 'staff', 'teacher', 'worker', 'student', 'parent'].includes(data.role)) {
               setRoleState(data.role as UserRole);
             }
           } else {

@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 export interface AccountMenuProps {
   userEmail?: string | null;
   userName?: string | null;
+  role?: string | null;
   driveConnected?: boolean;
   onOpenDrive?: () => void;
   onSignIn?: () => void;

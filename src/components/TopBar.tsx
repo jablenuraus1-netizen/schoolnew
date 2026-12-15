@@ -16,7 +16,6 @@ import {
   X,
 } from "lucide-react";
 import { AccountMenu } from "./AccountMenu";
-import { UserProfileMenu } from "./UserProfileMenu";
 import { useLanguage } from '../context/LanguageContext';
 import { useNeural } from '../context/NeuralContext';
 import type { UiTheme } from '../data/themes';
@@ -28,6 +27,7 @@ export interface TopBarProps {
   activeTheme: UiTheme;
   schoolName?: string;
   userName?: string | null;
+  userRole?: string | null;
   students?: Student[];
   scheduledBlocksCount?: number;
   upcomingExamsCount?: number;
@@ -92,6 +92,8 @@ export function TopBar({
   driveConnected = false,
   authReady = true,
   userEmail = null,
+  userName = null,
+  userRole = null,
   onSignIn,
   onSignOut,
 }: TopBarProps) {
@@ -439,10 +441,6 @@ export function TopBar({
             >
               <Palette className="h-4 w-4" style={{ color: activeTheme.primaryText }} aria-hidden="true" />
             </button>
-              </button>
-            ) : null}
-
-            {/* Notifications Bell Icon Button */}
             <button
               type="button"
               onClick={() => onNavigate('announcements')}
@@ -468,6 +466,7 @@ export function TopBar({
             <AccountMenu
               userEmail={userEmail}
               userName={userName}
+              role={userRole}
               driveConnected={driveConnected}
               onOpenDrive={onOpenDriveBackup}
               onSignIn={onSignIn}
