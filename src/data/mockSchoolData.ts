@@ -529,5 +529,5 @@ export const INITIAL_LEAVE_REQUESTS: LeaveRequest[] = [
 
 export const INITIAL_AUDIT_LOGS: AuditLogEntry[] = [
   { id: 'adt-1', actionType: 'PAYMENT', module: 'Fees & Payments', targetId: 'pay-1', summary: 'Recorded bKash payment of ৳5,200 for Tanvir Ahmed (INV-2026-001)', actorName: 'Nazrul Islam (Accounts)', actorRole: 'clerk', actorEmail: 'accounts@gemrus.edu.bd', timestamp: '2026-12-05 10:30 AM', metadata: { method: 'bKash', referenceNo: 'BKASH98237465' } },
-  { id: 'adt-2', actionType: 'ADMISSION_APPROVE', module: 'Admissions', targetId: 'adm-1', summary: 'Approved admission application for Fahim Faisal (Grade 9)', actorName: 'Dr. Principal', actorRole: 'principal', actorEmail: 'principal@gemrus.edu.bd', timestamp: '2026-12-08 02:15 PM' },
+  { id: 'adt-2', actionType: 'ADMISSION_APPROVE', module: 'Admissions', targetId: 'adm-1', summary: 'Approved admission application for Fahim Faisal (Grade 9)', actorName: 'Dr. Mahbubur Rahman', actorRole: 'principal', actorEmail: 'principal@gemrus.edu.bd', timestamp: '2026-12-08 02:15 PM' },
 ];
